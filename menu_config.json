@@ -1,0 +1,55 @@
+{
+  "categories": [
+    {
+      "id": "video",
+      "title": "Frame Çekme İşlemleri",
+      "theme": "red",
+      "items": [
+        {"module": "frame_islemleri.video_indir", "func": "arayuzden_calistir", "text": "Video İndir", "icon": "📥", "is_new": false},
+        {"module": "frame_islemleri.frame_cek", "func": "arayuzden_calistir", "text": "Videodan Frame Çek", "icon": "🎬", "is_new": false}
+      ]
+    },
+    {
+      "id": "resim",
+      "title": "Veriseti Oluşturma İşlemleri",
+      "theme": "blue",
+      "items": [
+        {"module": "etiket_islemleri.model_karsilastir", "func": "arayuzden_calistir", "text": "Model Karşılaştır", "icon": "⚖️", "is_new": false},
+        {"module": "veriseti_olusturma.bolgesel_veri_madencisi", "func": "arayuzden_calistir", "text": "Bölgesel Veri Madencisi", "icon": "⛏️", "is_new": false}
+      ]
+    },
+    {
+      "id": "etiket",
+      "title": "Etiket İşlemleri",
+      "theme": "purple",
+      "items": [
+        {"module": "etiket_islemleri.frame_etiketle", "func": "arayuzden_calistir", "text": "Frame Etiketle", "icon": "🎯", "is_new": false}
+      ]
+    },
+    {
+      "id": "analiz",
+      "title": "Analiz & Temizlik",
+      "theme": "green",
+      "items": [
+        {"module": "analiz.dataset_saglik", "func": "arayuzden_calistir", "text": "Dataset Sağlık Analizi", "icon": "📊", "is_new": false},
+        {"module": "analiz.mukerrer_temizleme", "func": "arayuzden_calistir", "text": "Cloud Temizlik", "icon": "☁️", "is_new": false}
+      ]
+    },
+    {
+      "id": "eklenecek_turuncu",
+      "title": "Uygulamalar",
+      "theme": "orange",
+      "items": [
+        {"module": "uygulamalar.evren_platformu", "func": "arayuzden_calistir", "text": "EVREN", "icon": "🪐", "is_new": false}
+      ]
+    },
+    {
+      "id": "eklenecek_gri",
+      "title": "Otomasyonlar",
+      "theme": "gray",
+      "items": [
+        {"module": "otomasyonlar.hef_donusturucu", "func": "arayuzden_calistir", "text": "POYRAZ HEF Dönüştürücü", "icon": "🔄", "is_new": false}
+      ]
+    }
+  ]
+}

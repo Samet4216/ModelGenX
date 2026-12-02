@@ -1,1 +1,2 @@
-# modül1) indirme modülü
+"""Video ve frame hazirlama araclari."""
+#frame işlemleri

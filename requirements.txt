@@ -1,3 +1,15 @@
-PyQt6
-yt-dlp
+opencv-python>=4.8.0
+matplotlib
+customtkinter
+numpy>=1.24.0
+torch>=2.7.1
+ultralytics>=8.4.50
+yt-dlp[default]>=2026.3.17
+Pillow
+scipy
+roboflow
+plyer
 psutil
+python-dotenv
+keyring>=25.0
+openpyxl>=3.1.2

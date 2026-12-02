@@ -1,0 +1,15 @@
+{
+  "supabase": {
+    "url": "https://ornek-proje.supabase.co",
+    "publishable_key": "sb_publishable_ornek_anahtar",
+    "app_login": {
+      "email": "ornek@gmail.com",
+      "password": "GucluSifre123"
+    },
+    "database_dashboard_login": {
+      "email": "ornek@gmail.com",
+      "password": "GucluSifre123"
+    }
+  },
+  "drive_hedef": "G:\\Drive'ım\\POYRAZ-ModelArşivi\\Dataset_Hazırlık"
+}

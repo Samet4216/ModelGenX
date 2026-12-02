@@ -1,0 +1,1 @@
+"""Ozelliklerden bagimsiz ortak altyapi."""
