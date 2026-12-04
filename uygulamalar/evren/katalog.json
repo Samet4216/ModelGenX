@@ -1,0 +1,754 @@
+{
+  "AUG_PRESETS": {
+    "none": {
+      "label": "Kapalı",
+      "values": {
+        "hsv_h": 0.0,
+        "hsv_s": 0.0,
+        "hsv_v": 0.0,
+        "degrees": 0.0,
+        "translate": 0.0,
+        "scale": 0.0,
+        "shear": 0.0,
+        "perspective": 0.0,
+        "flipud": 0.0,
+        "fliplr": 0.0,
+        "mosaic": 0.0,
+        "mixup": 0.0,
+        "copy_paste": 0.0,
+        "erasing": 0.0,
+        "close_mosaic": 0,
+        "dropout": 0.0
+      }
+    },
+    "light": {
+      "label": "Hafif",
+      "values": {
+        "hsv_h": 0.01,
+        "hsv_s": 0.3,
+        "hsv_v": 0.2,
+        "degrees": 5.0,
+        "translate": 0.05,
+        "scale": 0.2,
+        "flipud": 0.0,
+        "fliplr": 0.5,
+        "mosaic": 0.0,
+        "erasing": 0.1
+      }
+    },
+    "moderate": {
+      "label": "Orta",
+      "values": {
+        "hsv_h": 0.015,
+        "hsv_s": 0.7,
+        "hsv_v": 0.4,
+        "degrees": 10.0,
+        "translate": 0.1,
+        "scale": 0.5,
+        "flipud": 0.0,
+        "fliplr": 0.5,
+        "mosaic": 1.0,
+        "erasing": 0.4,
+        "close_mosaic": 10
+      }
+    },
+    "heavy": {
+      "label": "Agresif",
+      "values": {
+        "hsv_h": 0.03,
+        "hsv_s": 0.9,
+        "hsv_v": 0.6,
+        "degrees": 30.0,
+        "translate": 0.2,
+        "scale": 0.9,
+        "shear": 10.0,
+        "perspective": 0.001,
+        "flipud": 0.3,
+        "fliplr": 0.5,
+        "mosaic": 1.0,
+        "mixup": 0.15,
+        "copy_paste": 0.1,
+        "erasing": 0.5,
+        "close_mosaic": 15,
+        "dropout": 0.05
+      }
+    }
+  },
+  "EVREN_PARAM_GROUPS": [
+    [
+      "temel",
+      "🎛️ Temel Eğitim & Mimari"
+    ],
+    [
+      "optimizer",
+      "⚡ Optimizer & Öğrenme Hızı (LR)"
+    ],
+    [
+      "kayip",
+      "🎯 Kayıp Fonksiyonu (Loss)"
+    ],
+    [
+      "onislem",
+      "🗂️ Ön İşleme & Veri Kontrolü"
+    ],
+    [
+      "aug_renk",
+      "🎨 Veri Artırma — Renk (HSV)"
+    ],
+    [
+      "aug_geo",
+      "📐 Veri Artırma — Geometri"
+    ],
+    [
+      "aug_mix",
+      "🧩 Veri Artırma — Karıştırma & Düzenlileştirme"
+    ]
+  ],
+  "EVREN_PARAM_SPECS": [
+    {
+      "key": "epochs",
+      "label": "Epoch",
+      "group": "temel",
+      "type": "int",
+      "default": 100,
+      "min": 1,
+      "max": 1000,
+      "example": "50, 100"
+    },
+    {
+      "key": "batch",
+      "label": "Batch (-1=Oto)",
+      "group": "temel",
+      "type": "int",
+      "default": -1,
+      "min": -1,
+      "max": 256,
+      "example": "16, 32"
+    },
+    {
+      "key": "imgsz",
+      "label": "Görsel Boyutu",
+      "group": "temel",
+      "type": "int_combo",
+      "default": 640,
+      "choices": [
+        320,
+        416,
+        512,
+        640,
+        768,
+        800,
+        1024,
+        1280,
+        1536,
+        2048
+      ],
+      "min": 32,
+      "max": 2048,
+      "example": "640, 768, 1280"
+    },
+    {
+      "key": "patience",
+      "label": "Patience (Sabır)",
+      "group": "temel",
+      "type": "int",
+      "default": 50,
+      "min": 0,
+      "max": 1000,
+      "example": "25, 50"
+    },
+    {
+      "key": "size",
+      "label": "Model Boyutu",
+      "group": "temel",
+      "type": "size",
+      "default": "s",
+      "choices": [
+        "n",
+        "s",
+        "m",
+        "l",
+        "x"
+      ],
+      "example": "n, s, m"
+    },
+    {
+      "key": "arch",
+      "label": "Model Mimarisi",
+      "group": "temel",
+      "type": "arch",
+      "default": "yolo11",
+      "choices": [
+        "yolo11",
+        "yolo26",
+        "yolov10",
+        "yolov9",
+        "yolov8",
+        "rtdetr",
+        "rfdetr",
+        "dfine"
+      ],
+      "example": "yolo11, yolo26"
+    },
+    {
+      "key": "workers",
+      "label": "Worker Sayısı",
+      "group": "temel",
+      "type": "int",
+      "default": 8,
+      "min": 0,
+      "max": 32,
+      "example": "4, 8"
+    },
+    {
+      "key": "seed",
+      "label": "Seed (Tohum)",
+      "group": "temel",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 999999,
+      "example": "0, 42"
+    },
+    {
+      "key": "save_period",
+      "label": "Kayıt Aralığı (-1=Son)",
+      "group": "temel",
+      "type": "int",
+      "default": -1,
+      "min": -1,
+      "max": 500,
+      "example": "10, 25"
+    },
+    {
+      "key": "val_period",
+      "label": "Doğrulama Aralığı",
+      "group": "temel",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "example": "1, 5"
+    },
+    {
+      "key": "freeze",
+      "label": "Freeze Katmanı",
+      "group": "temel",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "example": "0, 10"
+    },
+    {
+      "key": "target_steps",
+      "label": "Adım/Epoch Hedefi",
+      "group": "temel",
+      "type": "int",
+      "default": 3,
+      "min": 1,
+      "max": 50,
+      "example": "3, 5"
+    },
+    {
+      "key": "optimizer",
+      "label": "Optimizer",
+      "group": "optimizer",
+      "type": "choice",
+      "default": "Otomatik",
+      "choices": [
+        "Otomatik",
+        "SGD",
+        "Adam",
+        "AdamW",
+        "NAdam",
+        "RAdam"
+      ],
+      "example": "AdamW, SGD"
+    },
+    {
+      "key": "lr0",
+      "label": "LR₀ (Başlangıç)",
+      "group": "optimizer",
+      "type": "float",
+      "default": 0.01,
+      "min": 1e-05,
+      "max": 1.0,
+      "example": "0.001, 0.002"
+    },
+    {
+      "key": "lrf",
+      "label": "LR Final",
+      "group": "optimizer",
+      "type": "float",
+      "default": 0.01,
+      "min": 0.0001,
+      "max": 1.0,
+      "example": "0.01, 0.001"
+    },
+    {
+      "key": "momentum",
+      "label": "Momentum",
+      "group": "optimizer",
+      "type": "float",
+      "default": 0.937,
+      "min": 0.0,
+      "max": 1.0,
+      "example": "0.9, 0.937"
+    },
+    {
+      "key": "weight_decay",
+      "label": "Weight Decay",
+      "group": "optimizer",
+      "type": "float",
+      "default": 0.0005,
+      "min": 0.0,
+      "max": 0.1,
+      "example": "0.0005, 0.001"
+    },
+    {
+      "key": "warmup_epochs",
+      "label": "Warmup Epoch",
+      "group": "optimizer",
+      "type": "int",
+      "default": 3,
+      "min": 0,
+      "max": 20,
+      "example": "1, 3, 5"
+    },
+    {
+      "key": "warmup_momentum",
+      "label": "Warmup Mom.",
+      "group": "optimizer",
+      "type": "float",
+      "default": 0.8,
+      "min": 0.0,
+      "max": 1.0,
+      "example": "0.5, 0.8"
+    },
+    {
+      "key": "warmup_bias_lr",
+      "label": "Warmup Bias LR",
+      "group": "optimizer",
+      "type": "float",
+      "default": 0.1,
+      "min": 0.0,
+      "max": 1.0,
+      "example": "0.05, 0.1"
+    },
+    {
+      "key": "grad_accum",
+      "label": "Gradient Birikimi (DETR)",
+      "group": "optimizer",
+      "type": "int",
+      "default": 1,
+      "min": 1,
+      "max": 64,
+      "example": "1, 2",
+      "non_ultra": true
+    },
+    {
+      "key": "cos_lr",
+      "label": "Kosinüs LR",
+      "group": "optimizer",
+      "type": "bool",
+      "default": false,
+      "example": "False, True"
+    },
+    {
+      "key": "amp",
+      "label": "AMP (Mixed Precision)",
+      "group": "optimizer",
+      "type": "bool",
+      "default": true,
+      "example": "True, False"
+    },
+    {
+      "key": "use_ema",
+      "label": "EMA (DETR/RT)",
+      "group": "optimizer",
+      "type": "bool",
+      "default": true,
+      "example": "True, False",
+      "non_ultra": true
+    },
+    {
+      "key": "box",
+      "label": "Kutu Kaybı (box)",
+      "group": "kayip",
+      "type": "float",
+      "default": 7.5,
+      "min": 0.0,
+      "max": 50.0,
+      "example": "5.0, 7.5, 10.0"
+    },
+    {
+      "key": "cls",
+      "label": "Sınıf Kaybı (cls)",
+      "group": "kayip",
+      "type": "float",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 50.0,
+      "example": "0.5, 1.0"
+    },
+    {
+      "key": "dfl",
+      "label": "DFL Kaybı (dfl)",
+      "group": "kayip",
+      "type": "float",
+      "default": 1.5,
+      "min": 0.0,
+      "max": 10.0,
+      "example": "1.0, 1.5"
+    },
+    {
+      "key": "label_smoothing",
+      "label": "Etiket Yumuşatma",
+      "group": "kayip",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "example": "0.0, 0.1"
+    },
+    {
+      "key": "mask_ratio",
+      "label": "Maske Oranı (Seg)",
+      "group": "kayip",
+      "type": "int",
+      "default": 4,
+      "min": 1,
+      "max": 10,
+      "example": "2, 4",
+      "task_only": "segment"
+    },
+    {
+      "key": "overlap_mask",
+      "label": "Örtüşen Maske (Seg)",
+      "group": "kayip",
+      "type": "bool",
+      "default": true,
+      "example": "True, False",
+      "task_only": "segment"
+    },
+    {
+      "key": "kobj",
+      "label": "Anahtar Nokta Obj. (Pose)",
+      "group": "kayip",
+      "type": "float",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 50.0,
+      "example": "1.0, 2.0",
+      "task_only": "pose"
+    },
+    {
+      "key": "pose",
+      "label": "Poz Kaybı (Pose)",
+      "group": "kayip",
+      "type": "float",
+      "default": 12.0,
+      "min": 0.0,
+      "max": 50.0,
+      "example": "8.0, 12.0",
+      "task_only": "pose"
+    },
+    {
+      "key": "cache",
+      "label": "Önbellek (Cache)",
+      "group": "onislem",
+      "type": "cache",
+      "default": "Disk (NVMe)",
+      "choices": [
+        "Disk (NVMe)",
+        "RAM",
+        "Kapalı"
+      ],
+      "example": "disk, ram"
+    },
+    {
+      "key": "fraction",
+      "label": "Veri Oranı",
+      "group": "onislem",
+      "type": "float",
+      "default": 1.0,
+      "min": 0.01,
+      "max": 1.0,
+      "example": "0.5, 1.0"
+    },
+    {
+      "key": "rect",
+      "label": "Dikdörtgen (Rect)",
+      "group": "onislem",
+      "type": "bool",
+      "default": false,
+      "example": "False, True"
+    },
+    {
+      "key": "multi_scale",
+      "label": "Çoklu Ölçek",
+      "group": "onislem",
+      "type": "bool",
+      "default": false,
+      "example": "False, True"
+    },
+    {
+      "key": "single_cls",
+      "label": "Tek Sınıf",
+      "group": "onislem",
+      "type": "bool",
+      "default": false,
+      "example": "False, True"
+    },
+    {
+      "key": "tags",
+      "label": "Etiketler (Tags)",
+      "group": "onislem",
+      "type": "tags",
+      "default": "",
+      "example": "v1, test"
+    },
+    {
+      "key": "hsv_h",
+      "label": "HSV Ton",
+      "group": "aug_renk",
+      "type": "float",
+      "default": 0.015,
+      "min": 0.0,
+      "max": 1.0,
+      "example": "0.0, 0.015"
+    },
+    {
+      "key": "hsv_s",
+      "label": "HSV Doygunluk",
+      "group": "aug_renk",
+      "type": "float",
+      "default": 0.7,
+      "min": 0.0,
+      "max": 1.0,
+      "example": "0.3, 0.7"
+    },
+    {
+      "key": "hsv_v",
+      "label": "HSV Parlaklık",
+      "group": "aug_renk",
+      "type": "float",
+      "default": 0.4,
+      "min": 0.0,
+      "max": 1.0,
+      "example": "0.2, 0.4"
+    },
+    {
+      "key": "degrees",
+      "label": "Dönüş (°)",
+      "group": "aug_geo",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 180.0,
+      "example": "0.0, 15.0"
+    },
+    {
+      "key": "translate",
+      "label": "Öteleme",
+      "group": "aug_geo",
+      "type": "float",
+      "default": 0.1,
+      "min": 0.0,
+      "max": 1.0,
+      "example": "0.05, 0.1"
+    },
+    {
+      "key": "scale",
+      "label": "Ölçek",
+      "group": "aug_geo",
+      "type": "float",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "example": "0.2, 0.5"
+    },
+    {
+      "key": "shear",
+      "label": "Eğim (Shear)",
+      "group": "aug_geo",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 90.0,
+      "example": "0.0, 10.0"
+    },
+    {
+      "key": "perspective",
+      "label": "Perspektif",
+      "group": "aug_geo",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 0.01,
+      "example": "0.0, 0.001"
+    },
+    {
+      "key": "flipud",
+      "label": "Dikey Çevir",
+      "group": "aug_geo",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "example": "0.0, 0.5"
+    },
+    {
+      "key": "fliplr",
+      "label": "Yatay Çevir",
+      "group": "aug_geo",
+      "type": "float",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "example": "0.0, 0.5"
+    },
+    {
+      "key": "mosaic",
+      "label": "Mozaik",
+      "group": "aug_mix",
+      "type": "float",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "example": "0.0, 1.0"
+    },
+    {
+      "key": "mixup",
+      "label": "Karıştırma (Mixup)",
+      "group": "aug_mix",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "example": "0.0, 0.15"
+    },
+    {
+      "key": "copy_paste",
+      "label": "Kopyala-Yapıştır",
+      "group": "aug_mix",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "example": "0.0, 0.2"
+    },
+    {
+      "key": "erasing",
+      "label": "Silme (Erasing)",
+      "group": "aug_mix",
+      "type": "float",
+      "default": 0.4,
+      "min": 0.0,
+      "max": 1.0,
+      "example": "0.0, 0.4"
+    },
+    {
+      "key": "close_mosaic",
+      "label": "Mozaik Kapatma",
+      "group": "aug_mix",
+      "type": "int",
+      "default": 10,
+      "min": 0,
+      "max": 100,
+      "example": "0, 10"
+    },
+    {
+      "key": "dropout",
+      "label": "Seyreltme (Dropout)",
+      "group": "aug_mix",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "example": "0.0, 0.1"
+    }
+  ],
+  "BUILTIN_PRESETS": {
+    "quick": {
+      "display_name": "Hızlı Deneme",
+      "epochs": 10,
+      "batch": 32,
+      "imgsz": 640,
+      "optimizer": "auto",
+      "lr0": 0.01,
+      "lrf": 0.01,
+      "patience": 5,
+      "warmup_epochs": 1,
+      "grad_accum": 1,
+      "use_ema": true,
+      "val_period": 0,
+      "workers": 4
+    },
+    "balanced": {
+      "display_name": "Standart",
+      "epochs": 100,
+      "batch": -1,
+      "imgsz": 640,
+      "optimizer": "auto",
+      "lr0": 0.01,
+      "lrf": 0.01,
+      "patience": 50,
+      "warmup_epochs": 3,
+      "grad_accum": 1,
+      "use_ema": true,
+      "val_period": 0,
+      "workers": 8
+    },
+    "quality": {
+      "display_name": "Kaliteli",
+      "epochs": 300,
+      "batch": 16,
+      "imgsz": 640,
+      "optimizer": "AdamW",
+      "lr0": 0.01,
+      "lrf": 0.001,
+      "patience": 100,
+      "warmup_epochs": 5,
+      "mosaic": 1.0,
+      "mixup": 0.15,
+      "degrees": 10.0,
+      "fliplr": 0.5,
+      "scale": 0.5,
+      "translate": 0.1,
+      "momentum": 0.937,
+      "weight_decay": 0.001,
+      "cos_lr": true,
+      "grad_accum": 2,
+      "use_ema": true,
+      "val_period": 0,
+      "workers": 4,
+      "freeze": 0
+    },
+    "highres": {
+      "display_name": "Yüksek Çözünürlük",
+      "epochs": 200,
+      "batch": 8,
+      "imgsz": 1280,
+      "optimizer": "AdamW",
+      "lr0": 0.005,
+      "lrf": 0.001,
+      "patience": 80,
+      "warmup_epochs": 5,
+      "mosaic": 1.0,
+      "mixup": 0.1,
+      "degrees": 5.0,
+      "fliplr": 0.5,
+      "scale": 0.9,
+      "translate": 0.1,
+      "momentum": 0.937,
+      "weight_decay": 0.001,
+      "cos_lr": true,
+      "grad_accum": 2,
+      "use_ema": true,
+      "val_period": 0,
+      "workers": 4
+    }
+  }
+}

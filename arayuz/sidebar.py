@@ -1,8 +1,6 @@
 """ModelGenX açılır/kapanır hamburger menü yapısına sahip sol gezinme çubuğu."""
-
 import tkinter as tk
 import customtkinter as ctk
-
 from arayuz.tema import (
     BG_SIDEBAR,
     CARD_BG,
@@ -11,12 +9,9 @@ from arayuz.tema import (
     TEXT,
 )
 from ortak.kaydirma import canvas_tekerlek_kaydir, tuval_tekerlek_bagla
-
-
 class Sidebar(ctk.CTkFrame):
     COLLAPSED_WIDTH = 64
     EXPANDED_WIDTH = 280
-
     def __init__(self, master, menu_data, on_home, on_module, on_toggle=None):
         super().__init__(
             master,
@@ -30,22 +25,16 @@ class Sidebar(ctk.CTkFrame):
         self.on_home = on_home
         self.on_module = on_module
         self.on_toggle = on_toggle
-
         self.is_expanded = True
         self._buttons = []
         self._section_headers = []
         self._active_button = None
         self._animation_running = False
-
-        # 1. En Üst Hamburger & Logo Kontrol Bloğu
         self._top_control_olustur()
-
-        # 2. Kaydırılabilir Menü Konteyneri (Özel Canvas + Görünür Scrollbar)
         scroll_wrap = ctk.CTkFrame(self, corner_radius=0, fg_color=BG_SIDEBAR)
         scroll_wrap.pack(fill="both", expand=True, padx=4, pady=(2, 4))
         scroll_wrap.grid_rowconfigure(0, weight=1)
         scroll_wrap.grid_columnconfigure(0, weight=1)
-
         self._canvas = tk.Canvas(
             scroll_wrap,
             bg=BG_SIDEBAR,
@@ -54,7 +43,6 @@ class Sidebar(ctk.CTkFrame):
             yscrollincrement=16,
         )
         self._canvas.grid(row=0, column=0, sticky="nsew")
-
         self._scrollbar = ctk.CTkScrollbar(
             scroll_wrap,
             orientation="vertical",
@@ -68,38 +56,25 @@ class Sidebar(ctk.CTkFrame):
         )
         self._scrollbar.grid(row=0, column=1, sticky="ns", padx=(2, 0), pady=2)
         self._canvas.configure(yscrollcommand=self._scrollbar.set)
-
         self.scroller = ctk.CTkFrame(
             self._canvas,
             corner_radius=0,
             fg_color=BG_SIDEBAR,
         )
         self._canvas_window = self._canvas.create_window((0, 0), window=self.scroller, anchor="nw")
-
         self.scroller.bind("<Configure>", self._scrollregion_guncelle)
         self._canvas.bind("<Configure>", self._on_canvas_configure)
-
-        # Modülleri Oluştur
         self._kategorileri_olustur(menu_data, on_module)
-
-        # Alt kısımda son kartın kesilmemesi için küçük tampon boşluk
         tk.Frame(self.scroller, height=8, bg=BG_SIDEBAR).pack(fill="x")
-
-        # Fare tekerleğini hem doğrudan alt widget'lara hem de güvenli tuval dinleyicisine bağla
         self._bind_wheel_to_children(self._canvas)
         self._bind_wheel_to_children(self.scroller)
         tuval_tekerlek_bagla(self._canvas, adim_piksel=72)
-
-        # 3. En Alt Çıkış Butonu
         self._bottom_exit_olustur()
-
         self.after_idle(self._scrollregion_guncelle)
-
     def _on_canvas_configure(self, event):
         if event.width > 1:
             self._canvas.itemconfigure(self._canvas_window, width=event.width)
         self._scrollregion_guncelle()
-
     def _scrollregion_guncelle(self, _event=None):
         if not self._canvas.winfo_exists():
             return
@@ -109,14 +84,11 @@ class Sidebar(ctk.CTkFrame):
         w = max(self._canvas.winfo_width(), 1)
         h = max(bbox[3], 1)
         self._canvas.configure(scrollregion=(0, 0, w, h))
-
     def _top_control_olustur(self):
         """ModelGenX tarzı üst hamburger ve logo butonları."""
         self.top_box = ctk.CTkFrame(self, height=84, corner_radius=0, fg_color=BG_SIDEBAR)
         self.top_box.pack(fill="x", padx=6, pady=(8, 4))
         self.top_box.pack_propagate(False)
-
-        # Hamburger Butonu (☰)
         self.toggle_btn = ctk.CTkButton(
             self.top_box,
             text="☰",
@@ -129,8 +101,6 @@ class Sidebar(ctk.CTkFrame):
             command=self.toggle_menu,
         )
         self.toggle_btn.pack(fill="x", padx=4, pady=(0, 4))
-
-        # Dashboard / Logo Butonu
         self.logo_btn = ctk.CTkButton(
             self.top_box,
             text="⌂  Ana Menü",
@@ -145,17 +115,13 @@ class Sidebar(ctk.CTkFrame):
             command=self.on_home,
         )
         self.logo_btn.pack(fill="x", padx=4, pady=(0, 2))
-
-        # İnce ayırıcı çizgi
         sep = ctk.CTkFrame(self, height=1, fg_color="#101E33", corner_radius=0)
         sep.pack(fill="x", padx=8, pady=(2, 6))
-
     def _bottom_exit_olustur(self):
         """En alttaki çıkış butonu."""
         bottom_box = ctk.CTkFrame(self, height=44, corner_radius=0, fg_color=BG_SIDEBAR)
         bottom_box.pack(fill="x", padx=6, pady=6)
         bottom_box.pack_propagate(False)
-
         self.exit_btn = ctk.CTkButton(
             bottom_box,
             text="✕  Çıkış",
@@ -170,7 +136,6 @@ class Sidebar(ctk.CTkFrame):
             command=lambda: self.winfo_toplevel().destroy(),
         )
         self.exit_btn.pack(fill="x", padx=4)
-
     def toggle_menu(self):
         """Menüyü daraltır veya genişletir (bozulmasız, anında ve net geçiş)."""
         self.is_expanded = not self.is_expanded
@@ -180,7 +145,6 @@ class Sidebar(ctk.CTkFrame):
         if self.on_toggle:
             self.on_toggle(target_width)
         self.after_idle(self._scrollregion_guncelle)
-
     def _update_text_states(self):
         """Genişleme durumuna göre buton ve başlık metinlerini günceller."""
         if self.is_expanded:
@@ -201,7 +165,6 @@ class Sidebar(ctk.CTkFrame):
                 data = getattr(btn, "_btn_data", None)
                 if data:
                     btn.configure(text=data['icon'], anchor="center")
-
     def _kategorileri_olustur(self, menu_data, on_module):
         for kategori in menu_data.get("categories", []):
             tema = kategori.get("theme", "general")
@@ -215,17 +178,14 @@ class Sidebar(ctk.CTkFrame):
                     tema,
                 )
                 dugme._poyraz_item = oge
-
     def _scroll_with_wheel(self, event):
         return canvas_tekerlek_kaydir(self._canvas, event, 72)
-
     def _bind_wheel_to_children(self, widget):
         widget.bind("<MouseWheel>", self._scroll_with_wheel, add="+")
         widget.bind("<Button-4>", self._scroll_with_wheel, add="+")
         widget.bind("<Button-5>", self._scroll_with_wheel, add="+")
         for child in widget.winfo_children():
             self._bind_wheel_to_children(child)
-
     def _section(self, title, theme):
         renkler = SECTION_COLORS.get(theme, SECTION_COLORS["general"])
         bolum = ctk.CTkFrame(
@@ -236,11 +196,9 @@ class Sidebar(ctk.CTkFrame):
             border_color=CARD_BORDER,
         )
         bolum.pack(fill="x", padx=3, pady=(5, 4))
-
         baslik = ctk.CTkFrame(bolum, height=26, fg_color="transparent")
         baslik.pack(fill="x", padx=8, pady=(4, 2))
         baslik.pack_propagate(False)
-
         dot = ctk.CTkLabel(
             baslik,
             text="●",
@@ -249,7 +207,6 @@ class Sidebar(ctk.CTkFrame):
             font=("Segoe UI", 11, "bold"),
         )
         dot.pack(side="left", padx=(0, 5))
-
         header_lbl = ctk.CTkLabel(
             baslik,
             text=title,
@@ -259,16 +216,12 @@ class Sidebar(ctk.CTkFrame):
         )
         header_lbl.pack(side="left", fill="both", expand=True)
         self._section_headers.append(header_lbl)
-
         return bolum
-
     def _menu_button(self, parent, icon, text, command, theme):
         renkler = SECTION_COLORS.get(theme, SECTION_COLORS["general"])
-
         def calistir():
             self._set_active(dugme)
             command()
-
         dugme = ctk.CTkButton(
             parent,
             text=f"{icon}   {text}" if self.is_expanded else icon,
@@ -286,18 +239,15 @@ class Sidebar(ctk.CTkFrame):
         dugme._btn_data = {"icon": icon, "text": text}
         self._buttons.append(dugme)
         return dugme
-
     def _set_active(self, selected):
         for dugme in self._buttons:
             dugme.configure(fg_color=dugme._poyraz_colors["base"])
         selected.configure(fg_color=selected._poyraz_colors["active"])
         self._active_button = selected
-
     def select_home(self):
         for dugme in self._buttons:
             dugme.configure(fg_color=dugme._poyraz_colors["base"])
         self._active_button = None
-
     def select_item(self, item):
         for dugme in self._buttons:
             menu_item = getattr(dugme, "_poyraz_item", None)
@@ -305,7 +255,6 @@ class Sidebar(ctk.CTkFrame):
                 self._set_active(dugme)
                 self.after_idle(lambda secili=dugme: self._bring_into_view(secili))
                 return
-
     def _bring_into_view(self, button):
         if not button.winfo_exists() or not self._canvas.winfo_exists():
             return

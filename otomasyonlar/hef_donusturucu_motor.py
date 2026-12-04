@@ -13,9 +13,7 @@ Bu motor:
 6. Yerel Linux, WSL2 (Ubuntu) veya Docker uzerindeki Hailo Dataflow Compiler'i (DFC)
    otomatik tetikleyerek .hef dosyasini derler.
 """
-
 from __future__ import annotations
-
 import concurrent.futures
 import json
 import os
@@ -27,41 +25,33 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
-
 import cv2
 import numpy as np
-
 from analiz.mukerrer_temizleme_motor import etiket_yolunu_bul, group_prefix
-
 RESIM_UZANTILARI = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
-
-
 @dataclass
 class HefDonusumAyarlari:
     """Kullanicinin arayuzden sectigi tum .pt -> .hef donusum parametreleri."""
-
     pt_yolu: str
     kalibrasyon_klasoru: str
     cikti_klasoru: str
-    model_ailesi: str = "yolo11"          # yolo11, yolov8, yolov10, yolov9
-    hedef_cip: str = "hailo8"             # hailo8 (26 TOPS) veya hailo8l (13 TOPS)
-    genislik: int = 768                   # Kod icindeki genislik (W)
-    yukseklik: int = 576                  # Kod icindeki yukseklik (H) -> Export sirasi: (576, 768)
+    model_ailesi: str = "yolo11"
+    hedef_cip: str = "hailo8"
+    genislik: int = 768
+    yukseklik: int = 576
     sinif_sayisi: int = 1
     sinif_isimleri: List[str] = field(default_factory=lambda: ["target"])
-    kalibrasyon_adedi: int = 256          # 256 (Önerilen Hızlı & Doğru), 512, 1024
-    on_isleme_modu: str = "direct"        # "direct" -> cv2.resize((768, 576)), "letterbox" -> Oran Korumali
-    optimizasyon_seviyesi: int = 0        # 0: Hızlı & Yüksek Kalite INT8 Kuantizasyon (1-2 dk), 2: AdaRound
-    sikistirma_seviyesi: int = 0          # 0: Sıkıştırma Yok (Maksimum mAP)
-    bias_correction: bool = False         # Bias Correction (Açık: saatler sürebilir, Kapalı: 1-2 dakikada hızlı derleme)
-    hassas_16bit_kutu: bool = False       # False: Standart INT8 (SRAM taşmasını ve 45 dk beklemeyi önler)
-    nms_modu: str = "code"                # "code": NMS Kod Icinde (Ham Tensor), "hef": HEF Cihaz Ici NMS
+    kalibrasyon_adedi: int = 256
+    on_isleme_modu: str = "direct"
+    optimizasyon_seviyesi: int = 0
+    sikistirma_seviyesi: int = 0
+    bias_correction: bool = False
+    hassas_16bit_kutu: bool = False
+    nms_modu: str = "code"
     nms_score_esigi: float = 0.25
     nms_iou_esigi: float = 0.45
     opset: int = 11
-    sadece_hef_cikti: bool = True         # True: Başarılı derleme sonrası .onnx, .npy, .har, .alls, logları temizler, sadece .hef bırakır
-
-
+    sadece_hef_cikti: bool = True
 def pt_model_bilgisi_oku(pt_yolu: str) -> Dict[str, object]:
     """Secilen .pt modelinden mimari versiyonunu, sinif sayisini ve sinif adlarini okur."""
     bilgi = {
@@ -75,8 +65,6 @@ def pt_model_bilgisi_oku(pt_yolu: str) -> Dict[str, object]:
     yol = Path(pt_yolu)
     if not yol.is_file():
         return bilgi
-
-    # Dosya adindan on tahmin
     dosya_adi = yol.stem.lower()
     if "yolo11" in dosya_adi or "v11" in dosya_adi:
         bilgi["model_ailesi"] = "yolo11"
@@ -86,17 +74,14 @@ def pt_model_bilgisi_oku(pt_yolu: str) -> Dict[str, object]:
         bilgi["model_ailesi"] = "yolov10"
     elif "yolov9" in dosya_adi or "v9" in dosya_adi:
         bilgi["model_ailesi"] = "yolov9"
-
     try:
         import torch
-
         ckpt = torch.load(str(yol), map_location="cpu", weights_only=False)
         if isinstance(ckpt, dict):
             model_obj = ckpt.get("model") or ckpt.get("ema")
             names = ckpt.get("names")
             if names is None and model_obj is not None:
                 names = getattr(model_obj, "names", None)
-
             if isinstance(names, dict):
                 isimler = [str(names[k]) for k in sorted(names.keys())]
                 bilgi["sinif_isimleri"] = isimler
@@ -105,8 +90,6 @@ def pt_model_bilgisi_oku(pt_yolu: str) -> Dict[str, object]:
                 isimler = [str(x) for x in names]
                 bilgi["sinif_isimleri"] = isimler
                 bilgi["sinif_sayisi"] = max(1, len(isimler))
-
-            # Train args kontrolu
             train_args = ckpt.get("train_args") or {}
             if isinstance(train_args, dict):
                 model_str = str(train_args.get("model", "")).lower()
@@ -118,12 +101,9 @@ def pt_model_bilgisi_oku(pt_yolu: str) -> Dict[str, object]:
                     bilgi["model_ailesi"] = "yolov10"
                 elif "yolov9" in model_str:
                     bilgi["model_ailesi"] = "yolov9"
-
                 imgsz_arg = train_args.get("imgsz")
                 if imgsz_arg:
                     bilgi["egitim_imgsz"] = imgsz_arg
-
-            # Model katmanlarindan C3k2 (YOLO11) vs C2f (YOLOv8) tespiti
             if model_obj is not None:
                 katman_tipleri = " ".join(type(m).__name__ for m in model_obj.modules())
                 if "C3k2" in katman_tipleri or "C2PSA" in katman_tipleri:
@@ -132,7 +112,6 @@ def pt_model_bilgisi_oku(pt_yolu: str) -> Dict[str, object]:
                     bilgi["model_ailesi"] = "yolov10"
                 elif "C2f" in katman_tipleri:
                     bilgi["model_ailesi"] = "yolov8"
-
         isim_ozet = ", ".join(bilgi["sinif_isimleri"][:4])
         if len(bilgi["sinif_isimleri"]) > 4:
             isim_ozet += "..."
@@ -142,10 +121,7 @@ def pt_model_bilgisi_oku(pt_yolu: str) -> Dict[str, object]:
         )
     except Exception as exc:
         bilgi["ozet"] = f"Model seçildi ({yol.name}) - Detay: {exc}"
-
     return bilgi
-
-
 def letterbox_uygula(
     img_rgb: np.ndarray,
     hedef_genislik: int = 768,
@@ -156,24 +132,19 @@ def letterbox_uygula(
     h, w = img_rgb.shape[:2]
     if w == hedef_genislik and h == hedef_yukseklik:
         return img_rgb
-
     oran = min(hedef_genislik / max(1, w), hedef_yukseklik / max(1, h))
     yeni_w = int(round(w * oran))
     yeni_h = int(round(h * oran))
-
     if (w, h) != (yeni_w, yeni_h):
         img_resized = cv2.resize(img_rgb, (yeni_w, yeni_h), interpolation=cv2.INTER_LINEAR)
     else:
         img_resized = img_rgb
-
     dw = (hedef_genislik - yeni_w) / 2.0
     dh = (hedef_yukseklik - yeni_h) / 2.0
-
     top = int(round(dh - 0.1))
     bottom = int(round(dh + 0.1))
     left = int(round(dw - 0.1))
     right = int(round(dw + 0.1))
-
     return cv2.copyMakeBorder(
         img_resized,
         top,
@@ -183,23 +154,17 @@ def letterbox_uygula(
         cv2.BORDER_CONSTANT,
         value=dolgu_rengi,
     )
-
-
 def kalibrasyon_resimlerini_bul(klasor_yolu: str) -> List[Path]:
     """Verilen klasordeki (ve alt images/ dizinlerindeki) tum resimleri bulur."""
     kok = Path(klasor_yolu)
     if not kok.is_dir():
         return []
-
     resimler: List[Path] = []
     for yol in kok.rglob("*"):
         if yol.is_file() and yol.suffix.lower() in RESIM_UZANTILARI:
             resimler.append(yol)
-
     resimler.sort()
     return resimler
-
-
 def _hizli_dhash_ve_isik_analizi(yol: Path) -> Tuple[int, float, float]:
     """Bir resmin 64-bit dHash parmak izini, ortalama parlakligini ve kontrastini hizlica hesaplar."""
     try:
@@ -207,11 +172,9 @@ def _hizli_dhash_ve_isik_analizi(yol: Path) -> Tuple[int, float, float]:
         gri = cv2.imdecode(raw, cv2.IMREAD_GRAYSCALE)
         if gri is None:
             return 0, 128.0, 32.0
-        # 64x64 uzerinden isik ve kontrast
         kucuk = cv2.resize(gri, (64, 64), interpolation=cv2.INTER_AREA)
         parlaklik = float(np.mean(kucuk))
         kontrast = float(np.std(kucuk))
-        # 9x8 uzerinden 64-bit dHash
         d_img = cv2.resize(kucuk, (9, 8), interpolation=cv2.INTER_AREA)
         fark = d_img[:, 1:] > d_img[:, :-1]
         h_val = 0
@@ -220,8 +183,6 @@ def _hizli_dhash_ve_isik_analizi(yol: Path) -> Tuple[int, float, float]:
         return h_val, parlaklik, kontrast
     except Exception:
         return 0, 128.0, 32.0
-
-
 def _etiket_olcek_sinifi_bul(resim_yolu: Path, kok_dizin: Path) -> Tuple[str, int, float]:
     """Resmin YOLO etiketini (.txt) okuyarak hedef olcek sinifini belirler:
     - 'negatif' : 0 kutu (Bos arka plan - False Positive onleyici)
@@ -232,12 +193,10 @@ def _etiket_olcek_sinifi_bul(resim_yolu: Path, kok_dizin: Path) -> Tuple[str, in
     et_yol = etiket_yolunu_bul(resim_yolu, kok_dizin)
     if not et_yol or not et_yol.is_file():
         return "negatif", 0, 0.0
-
     try:
         icerik = et_yol.read_text(encoding="utf-8", errors="ignore").strip()
         if not icerik:
             return "negatif", 0, 0.0
-
         alanlar = []
         for satir in icerik.splitlines():
             parcalar = satir.strip().split()
@@ -246,14 +205,11 @@ def _etiket_olcek_sinifi_bul(resim_yolu: Path, kok_dizin: Path) -> Tuple[str, in
                 h = float(parcalar[4])
                 if 0.0 < w <= 1.0 and 0.0 < h <= 1.0:
                     alanlar.append(w * h)
-
         if not alanlar:
             return "negatif", 0, 0.0
-
         min_alan = min(alanlar)
         max_alan = max(alanlar)
         kutu_sayisi = len(alanlar)
-
         if min_alan < 0.015:
             return "kucuk", kutu_sayisi, min_alan
         if max_alan > 0.08 or kutu_sayisi >= 2:
@@ -261,37 +217,25 @@ def _etiket_olcek_sinifi_bul(resim_yolu: Path, kok_dizin: Path) -> Tuple[str, in
         return "orta", kutu_sayisi, max_alan
     except Exception:
         return "orta", 1, 0.03
-
-
 def _uzak_dhash_sec(adaylar: List[dict], hedef_sayi: int) -> List[dict]:
     """Aday resimler arasindan birbirine en benzemeyen (Hamming mesafesi en uzak)
     ve farkli video/isik kosullarini temsil eden hedef_sayi kadar kareyi secer.
     """
     if len(adaylar) <= hedef_sayi:
         return list(adaylar)
-
-    # Video gruplarina ve parlaklik dilimlerine gore sirala (Round-Robin + Hamming Filtresi)
     video_gruplari = defaultdict(list)
     for item in adaylar:
         video_gruplari[item["video_grubu"]].append(item)
-
-    # Her video grubunun icinde parlakliga gore sirala ki farkli isik kosullari gelsin
     for v_adi in video_gruplari:
         video_gruplari[v_adi].sort(key=lambda x: (x["parlaklik"], x["kontrast"]))
-
     secilenler: List[dict] = []
     secilen_hashler: List[int] = []
-
-    # Kademeli Hamming esigi: Ilk turda en az 10 bit farkli olanlari al, yetmezse esigi gevset
     for min_hamming in (10, 6, 3, 0):
         grup_anahtarlari = sorted(video_gruplari.keys())
         if not grup_anahtarlari:
             break
-
-        # Her gruptan esit aralikli indekslerle cek
         max_len = max(len(video_gruplari[k]) for k in grup_anahtarlari)
         adim = max(1, max_len // max(1, (hedef_sayi // max(1, len(grup_anahtarlari)))))
-
         for offset in range(adim):
             for idx in range(offset, max_len, adim):
                 for g_key in grup_anahtarlari:
@@ -303,24 +247,18 @@ def _uzak_dhash_sec(adaylar: List[dict], hedef_sayi: int) -> List[dict]:
                     aday = g_list[idx]
                     if aday.get("_secildi"):
                         continue
-
                     h_aday = aday["dhash"]
                     if min_hamming > 0 and secilen_hashler:
-                        # Son secilen 64 kareye cok benziyorsa atla
                         cok_benzer = any(
                             (h_aday ^ h_prev).bit_count() < min_hamming
                             for h_prev in secilen_hashler[-64:]
                         )
                         if cok_benzer:
                             continue
-
                     aday["_secildi"] = True
                     secilenler.append(aday)
                     secilen_hashler.append(h_aday)
-
     return secilenler[:hedef_sayi]
-
-
 def akilli_kalibrasyon_secici(
     klasor_yolu: str,
     hedef_adet: int = 1024,
@@ -337,28 +275,22 @@ def akilli_kalibrasyon_secici(
     tum_resimler = kalibrasyon_resimlerini_bul(klasor_yolu)
     if not tum_resimler:
         raise FileNotFoundError(f"{klasor_yolu} içinde resim bulunamadı!")
-
     toplam_mevcut = len(tum_resimler)
     hedef_adet = min(hedef_adet, toplam_mevcut)
-
-    # Eger 15.000'den fazla resim varsa tarama hizini korumak icin 8.000'lik homojen aday havuzu al
     if toplam_mevcut > max(hedef_adet * 6, 8000):
         havuz_boyutu = max(hedef_adet * 5, 6000)
         indeksler = np.linspace(0, toplam_mevcut - 1, havuz_boyutu, dtype=int)
         aday_havuzu = [tum_resimler[i] for i in indeksler]
     else:
         aday_havuzu = tum_resimler
-
     log(
         f"🧠 [Akıllı Kalibrasyon Arama Motoru] {toplam_mevcut:,} resim içinden "
         f"{len(aday_havuzu):,} aday kare çok boyutlu taranıyor..."
     )
-
     def _aday_analiz_et(yol: Path) -> dict:
         olcek_sinifi, kutu_sayisi, alan = _etiket_olcek_sinifi_bul(yol, kok)
         dhash, parlaklik, kontrast = _hizli_dhash_ve_isik_analizi(yol)
         v_grup = group_prefix(yol.name)
-        # Split bilgisi (train / valid / test)
         parcalar_lower = {p.lower() for p in yol.parts}
         if "valid" in parcalar_lower or "val" in parcalar_lower:
             split_adi = "valid"
@@ -366,7 +298,6 @@ def akilli_kalibrasyon_secici(
             split_adi = "test"
         else:
             split_adi = "train"
-
         return {
             "yol": yol,
             "olcek": olcek_sinifi,
@@ -378,7 +309,6 @@ def akilli_kalibrasyon_secici(
             "video_grubu": f"{split_adi}_{v_grup}",
             "split": split_adi,
         }
-
     analiz_edilenler: List[dict] = []
     workers = max(4, (os.cpu_count() or 4) * 2)
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
@@ -386,45 +316,32 @@ def akilli_kalibrasyon_secici(
             analiz_edilenler.append(meta)
             if progress_fn and (idx % 100 == 0 or idx == len(aday_havuzu) - 1):
                 progress_fn(idx + 1, len(aday_havuzu))
-
-    # Olcek gruplarina ayir
     gruplar = {
         "kucuk": [m for m in analiz_edilenler if m["olcek"] == "kucuk"],
         "orta": [m for m in analiz_edilenler if m["olcek"] == "orta"],
         "buyuk": [m for m in analiz_edilenler if m["olcek"] == "buyuk"],
         "negatif": [m for m in analiz_edilenler if m["olcek"] == "negatif"],
     }
-
-    # Etiket dosyasi hic yoksa (tumu negatif gorunuyorsa) isik/kontrast ve dHash cesitliligine gore sec
     etiket_var = (len(gruplar["kucuk"]) + len(gruplar["orta"]) + len(gruplar["buyuk"])) > 0
-
     if not etiket_var:
         secilen_meta = _uzak_dhash_sec(analiz_edilenler, hedef_adet)
     else:
-        # Hedef kotalar: %35 Kucuk, %35 Orta, %22 Buyuk/Coklu, %8 Negatif (Bos Arka Plan)
         kota_kucuk = int(round(hedef_adet * 0.35))
         kota_orta = int(round(hedef_adet * 0.35))
         kota_buyuk = int(round(hedef_adet * 0.22))
         kota_negatif = max(0, hedef_adet - (kota_kucuk + kota_orta + kota_buyuk))
-
         sec_kucuk = _uzak_dhash_sec(gruplar["kucuk"], kota_kucuk)
         sec_orta = _uzak_dhash_sec(gruplar["orta"], kota_orta)
         sec_buyuk = _uzak_dhash_sec(gruplar["buyuk"], kota_buyuk)
         sec_negatif = _uzak_dhash_sec(gruplar["negatif"], kota_negatif)
-
         secilen_meta = sec_kucuk + sec_orta + sec_buyuk + sec_negatif
-
-        # Eger bir grupta yeterli resim yoksa kalan kontenjani diger gruplardan tamamla
         if len(secilen_meta) < hedef_adet:
             eksik = hedef_adet - len(secilen_meta)
             kalan_adaylar = [m for m in analiz_edilenler if not m.get("_secildi")]
             secilen_meta.extend(_uzak_dhash_sec(kalan_adaylar, eksik))
-
-    # Istatistik ozeti cikar
     dagilim_olcek = defaultdict(int)
     dagilim_isik = {"karanlik": 0, "normal": 0, "parlak": 0}
     video_sayisi = len({m["video_grubu"] for m in secilen_meta})
-
     for m in secilen_meta:
         dagilim_olcek[m["olcek"]] += 1
         if m["parlaklik"] < 85:
@@ -433,7 +350,6 @@ def akilli_kalibrasyon_secici(
             dagilim_isik["parlak"] += 1
         else:
             dagilim_isik["normal"] += 1
-
     ozet_metin = (
         f"Seçilen: {len(secilen_meta)} Benzersiz Kare ({video_sayisi} Farklı Video/Sahne)  |  "
         f"Küçük Hedef: {dagilim_olcek['kucuk']} · Orta: {dagilim_olcek['orta']} · "
@@ -441,7 +357,6 @@ def akilli_kalibrasyon_secici(
         f"Işık (Karanlık/Normal/Parlak): {dagilim_isik['karanlik']}/{dagilim_isik['normal']}/{dagilim_isik['parlak']}"
     )
     log(f"[OK] Akıllı Kalibrasyon Seçimi: {ozet_metin}")
-
     return {
         "secilen_yollar": [m["yol"] for m in secilen_meta],
         "toplam_taranan": toplam_mevcut,
@@ -451,8 +366,6 @@ def akilli_kalibrasyon_secici(
         "etiket_kullanildi": etiket_var,
         "ozet": ozet_metin,
     }
-
-
 def onnx_son_katmanlari_bul(onnx_yolu: str) -> Dict[str, List[str]]:
     """ONNX grafigini inceleyerek YOLO Detect basligina giren son 6 Conv katmanini
     (3 olcek x [cv2 kutu regresyonu + cv3 sinif olasiligi]) otomatik tespit eder.
@@ -463,24 +376,16 @@ def onnx_son_katmanlari_bul(onnx_yolu: str) -> Dict[str, List[str]]:
         "cls_nodes": [],
         "input_name": "images",
     }
-
     try:
         import onnx
-
         model = onnx.load(str(onnx_yolu))
         graph = model.graph
-
         if graph.input:
             sonuc["input_name"] = graph.input[0].name
-
-        # YOLO cv2 (box) ve cv3 (cls) son konvolusyonlarini yakala
-        # Ornek dugum adi: /model.22/cv2.0/cv2.0.2/Conv veya /model.23/cv3.2/cv3.2.2/Conv
         desen_box = re.compile(r"^/model\.(\d+)/cv2\.(\d+)/cv2\.\2\.2/Conv$")
         desen_cls = re.compile(r"^/model\.(\d+)/cv3\.(\d+)/cv3\.\2\.2/Conv$")
-
         box_map: Dict[int, str] = {}
         cls_map: Dict[int, str] = {}
-
         for node in graph.node:
             if node.op_type != "Conv":
                 continue
@@ -494,8 +399,6 @@ def onnx_son_katmanlari_bul(onnx_yolu: str) -> Dict[str, List[str]]:
             if m_cls:
                 idx = int(m_cls.group(2))
                 cls_map[idx] = ad
-
-        # Eger standart regex ile 3 olcek bulunduysa sirayla ekle:
         if len(box_map) >= 3 and len(cls_map) >= 3:
             end_nodes = []
             box_nodes = []
@@ -511,13 +414,10 @@ def onnx_son_katmanlari_bul(onnx_yolu: str) -> Dict[str, List[str]]:
             sonuc["box_nodes"] = box_nodes
             sonuc["cls_nodes"] = cls_nodes
             return sonuc
-
-        # Alternatif: Reshape dugumlerinden hemen onceki Conv dugumlerini bul
         output_to_node = {}
         for node in graph.node:
             for out_t in node.output:
                 output_to_node[out_t] = node
-
         aday_convlar = []
         for node in graph.node:
             if node.op_type == "Reshape" and node.input:
@@ -526,18 +426,14 @@ def onnx_son_katmanlari_bul(onnx_yolu: str) -> Dict[str, List[str]]:
                     ad = parent.name or parent.output[0]
                     if ad not in aday_convlar:
                         aday_convlar.append(ad)
-
         if len(aday_convlar) >= 6:
             son_6 = aday_convlar[-6:]
             sonuc["end_nodes"] = son_6
             sonuc["box_nodes"] = [n for n in son_6 if "cv2" in n] or son_6[0::2]
             sonuc["cls_nodes"] = [n for n in son_6 if "cv3" in n] or son_6[1::2]
             return sonuc
-
     except Exception:
         pass
-
-    # Fallback: YOLO11 / YOLOv8 varsayilan dugum isimleri
     sonuc["end_nodes"] = [
         "/model.23/cv2.0/cv2.0.2/Conv",
         "/model.23/cv3.0/cv3.0.2/Conv",
@@ -549,8 +445,6 @@ def onnx_son_katmanlari_bul(onnx_yolu: str) -> Dict[str, List[str]]:
     sonuc["box_nodes"] = sonuc["end_nodes"][0::2]
     sonuc["cls_nodes"] = sonuc["end_nodes"][1::2]
     return sonuc
-
-
 def alls_icerigi_olustur(ayarlar: HefDonusumAyarlari, dugum_bilgisi: Dict[str, List[str]]) -> str:
     """Hailo-8 26 TOPS icin maksimum kaliteli .alls (Model Script) icerigini uretir."""
     satirlar = [
@@ -575,14 +469,12 @@ def alls_icerigi_olustur(ayarlar: HefDonusumAyarlari, dugum_bilgisi: Dict[str, L
         "# 4. Hızlı ve Kararlı Derleyici Bölümleme (1-2 Dakikada 100+ FPS HEF Üretimi)",
         "performance_param(compiler_optimization_level=0)",
     ]
-
     if ayarlar.hassas_16bit_kutu:
         satirlar.extend([
             "",
             "# 4. Kutu Koordinat (Bounding Box) Cikis Katmanlarinda 16-Bit (a16_w16) Yuksek Hassasiyet",
             "# Not: compile_hef.py icinde HN katman isimleri cozulerek otomatik enjekte edilir.",
         ])
-
     if ayarlar.nms_modu == "hef":
         meta_arch = "yolov8" if ayarlar.model_ailesi in ("yolov8", "yolo11") else ayarlar.model_ailesi
         satirlar.extend([
@@ -598,7 +490,6 @@ def alls_icerigi_olustur(ayarlar: HefDonusumAyarlari, dugum_bilgisi: Dict[str, L
             "# Raspberry Pi 5 uzerindeki kodunuz NMS islemini kendisi yaptigi icin",
             "# HEF icine nms_postprocess gomulmemistir; 6 adet ham cikis katmani korunur.",
         ])
-
     satirlar.extend([
         "",
         "# 6. Derleyici Hızlı & Kararlı Eşleme (Standart Mod)",
@@ -607,8 +498,6 @@ def alls_icerigi_olustur(ayarlar: HefDonusumAyarlari, dugum_bilgisi: Dict[str, L
         "",
     ])
     return "\n".join(satirlar)
-
-
 def hailo_guvenli_net_name(ad: str) -> str:
     """Hailo DFC net_name identifier kuralı: Sadece ASCII harf, rakam, tire ve altçizgi kabul eder.
     Türkçe karakterleri (ı, İ, ş, Ş, ç, Ç, ğ, Ğ, ö, Ö, ü, Ü) ve özel sembolleri dönüştürür."""
@@ -621,8 +510,6 @@ def hailo_guvenli_net_name(ad: str) -> str:
     temiz = re.sub(r'[^a-zA-Z0-9_-]', '_', temiz)
     temiz = re.sub(r'_+', '_', temiz).strip('_')
     return temiz or "hailo_model"
-
-
 def compile_script_olustur(
     ayarlar: HefDonusumAyarlari,
     onnx_dosya_adi: str,
@@ -635,7 +522,6 @@ def compile_script_olustur(
     end_nodes_json = json.dumps(dugum_bilgisi["end_nodes"], indent=4)
     input_name = dugum_bilgisi.get("input_name", "images")
     net_name = hailo_guvenli_net_name(Path(hef_dosya_adi).stem)
-
     return f'''#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """POYRAZ Otonom Hailo-8 (.hef) Derleme Betigi.
@@ -665,7 +551,6 @@ except ImportError:
     print("Lutfen bu betigi Hailo DFC kurulu Ubuntu / WSL2 / Docker ortaminda calistirin:")
     print("  python3 compile_hef.py")
     sys.exit(2)
-
 
 def main():
     calisma_dizini = Path(__file__).resolve().parent
@@ -767,12 +652,9 @@ def main():
     print(f" Dosya Boyutu: {{hef_path.stat().st_size / (1024*1024):.2f}} MB")
     print("=================================================================")
 
-
 if __name__ == "__main__":
     main()
 '''
-
-
 def ara_dosyalari_temizle(
     cikti_klasoru: Path,
     korunan_hef: Optional[Path] = None,
@@ -785,7 +667,6 @@ def ara_dosyalari_temizle(
     silinenler: List[str] = []
     if not cikti_klasoru.is_dir():
         return silinenler
-
     silinecek_uzantilar = {".onnx", ".npy", ".har", ".alls", ".log", ".tmp"}
     silinecek_isimler = {
         "compile_hef.py",
@@ -795,16 +676,13 @@ def ara_dosyalari_temizle(
         "hailo_sdk.client",
         "hailo_sdk.core",
     }
-
     for dosya in list(cikti_klasoru.iterdir()):
         if not dosya.is_file():
             continue
-        # Asla .hef modelini silme!
         if dosya.suffix.lower() == ".hef":
             continue
         if korunan_hef and dosya.resolve() == korunan_hef.resolve():
             continue
-
         dosya_adi_low = dosya.name.lower()
         if (
             dosya.suffix.lower() in silinecek_uzantilar
@@ -822,12 +700,9 @@ def ara_dosyalari_temizle(
                 silinenler.append(dosya.name)
             except Exception as e:
                 log(f"   [Uyarı] Ara dosya silinemedi ({dosya.name}): {e}")
-
     if silinenler:
         log(f">> [Temizlik] Ara formatlar ve derleme logları ({len(silinenler)} dosya) temizlendi. Klasörde yalnızca .hef modeli korundu.")
     return silinenler
-
-
 def sistem_ortamini_denetle() -> Dict[str, object]:
     """Yerel Python, WSL2 ve Docker uzerinde Hailo DFC bulunup bulunmadigini kontrol eder."""
     durum = {
@@ -838,17 +713,12 @@ def sistem_ortamini_denetle() -> Dict[str, object]:
         "docker_mevcut": False,
         "ozet": "",
     }
-
-    # 1. Yerel Python'da hailo_sdk_client var mi?
     try:
         import importlib.util
-
         if importlib.util.find_spec("hailo_sdk_client") is not None:
             durum["yerel_dfc"] = True
     except Exception:
         pass
-
-    # 2. Windows ise WSL2 kontrolu
     if durum["os"] == "Windows":
         if shutil.which("wsl"):
             durum["wsl_mevcut"] = True
@@ -864,11 +734,8 @@ def sistem_ortamini_denetle() -> Dict[str, object]:
                     durum["wsl_dfc"] = True
             except Exception:
                 pass
-
-    # 3. Docker kontrolu
     if shutil.which("docker"):
         durum["docker_mevcut"] = True
-
     if durum["yerel_dfc"]:
         durum["ozet"] = "Hailo DFC Aktif (Yerel Ortam) — Doğrudan .hef üretilebilir"
     elif durum["wsl_dfc"]:
@@ -877,18 +744,13 @@ def sistem_ortamini_denetle() -> Dict[str, object]:
         durum["ozet"] = "WSL2 Kurulu (Hailo DFC Paketi Hazırlama + WSL2 Otomatik Tetikleme Modu)"
     else:
         durum["ozet"] = "Windows Hazırlık & Derleme Paketi Modu (ONNX + Kalibrasyon + .alls + Derleyici)"
-
     return durum
-
-
 def windows_yolunu_wsl_cevir(win_path: Path) -> str:
     """C:\\Users\\... yolunu /mnt/c/Users/... formatina donusturur."""
     cozulmus = win_path.resolve()
     surucu = cozulmus.drive.rstrip(":").lower()
     kalan = cozulmus.as_posix().split(":", 1)[-1].lstrip("/")
     return f"/mnt/{surucu}/{kalan}"
-
-
 def otonom_hef_donustur(
     ayarlar: HefDonusumAyarlari,
     log_fn: Optional[Callable[[str], None]] = None,
@@ -899,39 +761,28 @@ def otonom_hef_donustur(
     log = log_fn or (lambda _m: None)
     prog = progress_fn or (lambda _c, _t, _m: None)
     step = step_fn or (lambda _idx, _st: None)
-
     pt_path = Path(ayarlar.pt_yolu)
     if not pt_path.is_file():
         raise FileNotFoundError(f"Kaynak .pt modeli bulunamadı: {pt_path}")
-
     calib_dir = Path(ayarlar.kalibrasyon_klasoru)
     if not calib_dir.is_dir():
         raise FileNotFoundError(f"Kalibrasyon resim klasörü bulunamadı: {calib_dir}")
-
     out_dir = Path(ayarlar.cikti_klasoru)
     out_dir.mkdir(parents=True, exist_ok=True)
-
     model_koku = hailo_guvenli_net_name(pt_path.stem)
-    yukseklik = int(ayarlar.yukseklik)   # 576
-    genislik = int(ayarlar.genislik)     # 768
-
+    yukseklik = int(ayarlar.yukseklik)
+    genislik = int(ayarlar.genislik)
     if yukseklik % 32 != 0 or genislik % 32 != 0:
         raise ValueError(
             f"Genişlik ({genislik}) ve Yükseklik ({yukseklik}) 32'nin tam katı olmalıdır! (Örn: 768x576)"
         )
-
-    # =========================================================================
-    # ASAMA 1: PyTorch (.pt) -> ONNX (576, 768) Disa Aktarimi
-    # =========================================================================
     step(1, "running")
     prog(5, 100, f"[1/5] .pt modeli ({yukseklik}, {genislik}) boyutunda ONNX'e aktarılıyor...")
     log("=================================================================")
     log(f">> [1/5] ONNX Dışa Aktarımı Başlatıldı: {pt_path.name}")
     log(f"   Kod İçindeki Boyut (G x Y) : ({genislik}, {yukseklik})")
     log(f"   Ultralytics Export Sırası  : imgsz=({yukseklik}, {genislik}), opset={ayarlar.opset}")
-
     from ultralytics import YOLO
-
     yolo_model = YOLO(str(pt_path))
     exported_onnx = yolo_model.export(
         format="onnx",
@@ -940,34 +791,21 @@ def otonom_hef_donustur(
         simplify=True,
         dynamic=False,
     )
-
     hedef_onnx = out_dir / f"{model_koku}_{genislik}x{yukseklik}.onnx"
     if Path(str(exported_onnx)).resolve() != hedef_onnx.resolve():
         shutil.copy2(str(exported_onnx), str(hedef_onnx))
-
     log(f"[OK] ONNX modeli üretildi: {hedef_onnx.name}")
     step(1, "done")
-
-    # =========================================================================
-    # ASAMA 2: ONNX Grafigi Analizi & Otomatik End-Nodes (Kesim Noktalari)
-    # =========================================================================
     step(2, "running")
     prog(25, 100, "[2/5] ONNX grafiği taranıyor ve son 6 Conv düğümü tespit ediliyor...")
     log(">> [2/5] ONNX grafiği analiz ediliyor (Detect başlığı kesim noktaları)...")
-
     dugum_bilgisi = onnx_son_katmanlari_bul(str(hedef_onnx))
     log(f"   Giriş Tensör Adı : {dugum_bilgisi['input_name']} -> [1, 3, {yukseklik}, {genislik}]")
     for i, nd in enumerate(dugum_bilgisi["end_nodes"], 1):
         log(f"   Kesim Düğümü [{i}/6]: {nd}")
-
     step(2, "done")
-
-    # =========================================================================
-    # ASAMA 3: Akilli Kalibrasyon Arama Motoru & (N, 576, 768, 3) Tensor Uretimi
-    # =========================================================================
     step(3, "running")
     prog(30, 100, "[3/5] Akıllı Kalibrasyon Motoru en farklı ve dengeli resimleri seçiyor...")
-
     secim_sonucu = akilli_kalibrasyon_secici(
         klasor_yolu=str(calib_dir),
         hedef_adet=int(ayarlar.kalibrasyon_adedi),
@@ -979,15 +817,12 @@ def otonom_hef_donustur(
         ),
     )
     secilen_resimler = secim_sonucu["secilen_yollar"]
-
     log(
         f"   Ön İşleme Modu: "
         f"{'Doğrudan Resize (768x576)' if ayarlar.on_isleme_modu == 'direct' else 'Letterbox (Oran Korumalı Dolgu)'}"
     )
-
     calib_listesi = []
     for idx, r_yol in enumerate(secilen_resimler):
-        # Türkçe karakterli dosya yollarını desteklemek için np.fromfile + cv2.imdecode
         raw_bytes = np.fromfile(str(r_yol), dtype=np.uint8)
         bgr = cv2.imdecode(raw_bytes, cv2.IMREAD_COLOR)
         if bgr is None:
@@ -1001,9 +836,7 @@ def otonom_hef_donustur(
                 islenmis = rgb
             else:
                 islenmis = cv2.resize(rgb, (genislik, yukseklik), interpolation=cv2.INTER_LINEAR)
-
         calib_listesi.append(islenmis)
-
         if idx % 40 == 0 or idx == len(secilen_resimler) - 1:
             oran_p = 45 + int(((idx + 1) / max(1, len(secilen_resimler))) * 20)
             prog(
@@ -1011,35 +844,24 @@ def otonom_hef_donustur(
                 100,
                 f"[3/5] Kalibrasyon tensörü oluşturuluyor ({idx + 1}/{len(secilen_resimler)})...",
             )
-
     if not calib_listesi:
         raise RuntimeError("Kalibrasyon resimleri okunamadı!")
-
-    # NHWC -> (N, 576, 768, 3) uint8
     calib_array = np.asarray(calib_listesi, dtype=np.uint8)
     hedef_calib_npy = out_dir / f"calib_set_{len(calib_listesi)}_{genislik}x{yukseklik}.npy"
     np.save(str(hedef_calib_npy), calib_array)
-
     log(
         f"[OK] Kalibrasyon tensörü kaydedildi: {hedef_calib_npy.name} | "
         f"Boyut: {calib_array.shape} (dtype={calib_array.dtype})"
     )
     step(3, "done")
-
-    # =========================================================================
-    # ASAMA 4: Yuksek Kalite .alls ve Otonom Derleme Betigi Uretimi
-    # =========================================================================
     step(4, "running")
     prog(70, 100, "[4/5] Hailo-8 yüksek kalite Model Script (.alls) ve derleyici üretiliyor...")
     log(">> [4/5] Hailo-8 (26 TOPS) yüksek kalite .alls ve derleme betiği oluşturuluyor...")
-
     hedef_alls = out_dir / f"{model_koku}_{ayarlar.hedef_cip}.alls"
     hedef_hef = out_dir / f"{model_koku}_{ayarlar.hedef_cip}_{genislik}x{yukseklik}.hef"
     hedef_script = out_dir / "compile_hef.py"
-
     alls_metni = alls_icerigi_olustur(ayarlar, dugum_bilgisi)
     hedef_alls.write_text(alls_metni, encoding="utf-8")
-
     script_metni = compile_script_olustur(
         ayarlar=ayarlar,
         onnx_dosya_adi=hedef_onnx.name,
@@ -1049,27 +871,19 @@ def otonom_hef_donustur(
         dugum_bilgisi=dugum_bilgisi,
     )
     hedef_script.write_text(script_metni, encoding="utf-8")
-
-    # Tek tikla WSL / Linux uzerinde calistirma betigi (.sh)
     sh_path = out_dir / "derlemeyi_baslat.sh"
     sh_path.write_text(
         f"#!/usr/bin/env bash\nset -e\ncd \"$(dirname \"$0\")\"\nexport CUDA_VISIBLE_DEVICES=''\npython3 compile_hef.py\n",
         encoding="utf-8",
     )
-
     log(f"[OK] Model Script hazır : {hedef_alls.name}")
     log(f"[OK] Derleme Betiği hazır: {hedef_script.name}")
     step(4, "done")
-
-    # =========================================================================
-    # ASAMA 5: Hailo Dataflow Compiler (Yerel / WSL2) ile .hef Derlemesi
-    # =========================================================================
     step(5, "running")
     prog(80, 100, "[5/5] Hailo Dataflow Compiler (.hef) derlemesi kontrol ediliyor...")
     ortam = sistem_ortamini_denetle()
     hef_uretildi = False
     derleme_mesaji = ""
-
     if ortam["yerel_dfc"]:
         log(">> [5/5] Yerel Hailo DFC tespit edildi! .hef derlemesi başlatılıyor...")
         proc = subprocess.run(
@@ -1089,7 +903,6 @@ def otonom_hef_donustur(
         else:
             derleme_mesaji = f"DFC hata döndürdü: {proc.stderr or proc.stdout}"
             log(f"[!!] {derleme_mesaji}")
-
     elif ortam["wsl_dfc"] or ortam["wsl_mevcut"]:
         wsl_dir = windows_yolunu_wsl_cevir(out_dir)
         log(f">> [5/5] WSL2 (Ubuntu-22.04) üzerinden Hailo DFC 3.34.0 tetikleniyor: {wsl_dir}/compile_hef.py")
@@ -1114,7 +927,6 @@ def otonom_hef_donustur(
                     temiz = line.rstrip()
                     if temiz:
                         log(f"   [WSL-DFC] {temiz}")
-                        # İlerleme çubuğunda ve durum etiketinde anlık göster
                         temiz_low = temiz.lower()
                         if "kalibrasyon tensor" in temiz_low or "calibset" in temiz_low:
                             prog(84, 100, "[5/5] Kalibrasyon tensörü yükleniyor...")
@@ -1154,10 +966,8 @@ def otonom_hef_donustur(
             "eksiksiz üretildi. Hailo DFC (Linux/WSL2) ortamında 'python3 compile_hef.py' ile .hef alabilirsiniz."
         )
         log(f"[BİLGİ] {derleme_mesaji}")
-
     step(5, "done" if hef_uretildi else "ready")
     prog(100, 100, "İşlem tamamlandı!")
-
     return {
         "hef_uretildi": hef_uretildi,
         "onnx_yolu": str(hedef_onnx),

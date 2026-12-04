@@ -10,24 +10,18 @@ Bu modül:
    - Boşluğa tıklanırsa: İkisi de hatalı kabul edilir; güven oranlarına göre her iki model de ceza yer.
 5. Analiz bitiminde sonuçları kıyaslar ve video klasörüne yüksek çözünürlüklü detaylı PNG raporu kaydeder.
 """
-
 from __future__ import annotations
-
 import ctypes
 import math
 import os
 import time
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-
 import cv2
 import numpy as np
-
 from etiket_islemleri.model_karsilastir_rapor import karsilastirma_raporu_olustur
+from ortak.iou import iou_hesapla as _kutu_iou
 from ortak.log import gunluk_yaz
-
-
 def _modeli_yukle(yol: str | Path, cihaz: str):
     from ultralytics import YOLO
     model = YOLO(str(yol))
@@ -36,25 +30,6 @@ def _modeli_yukle(yol: str | Path, cihaz: str):
     except Exception:
         pass
     return model
-
-
-def _kutu_iou(box1: List[float], box2: List[float]) -> float:
-    """[x1, y1, x2, y2] formatındaki iki kutu arasındaki IoU oranını hesaplar."""
-    xA = max(box1[0], box2[0])
-    yA = max(box1[1], box2[1])
-    xB = min(box1[2], box2[2])
-    yB = min(box1[3], box2[3])
-
-    inter = max(0.0, xB - xA) * max(0.0, yB - yA)
-    if inter <= 0.0:
-        return 0.0
-
-    area1 = max(0.0, box1[2] - box1[0]) * max(0.0, box1[3] - box1[1])
-    area2 = max(0.0, box2[2] - box2[0]) * max(0.0, box2[3] - box2[1])
-    union = area1 + area2 - inter
-    return (inter / union) if union > 0 else 0.0
-
-
 def _kutu_geometri(box: List[float]) -> Tuple[float, float, float, float, float, float]:
     """Kutunun `(cx, cy, genislik, yukseklik, kosegen, alan)` geometrik özetini döner."""
     x1, y1, x2, y2 = float(box[0]), float(box[1]), float(box[2]), float(box[3])
@@ -65,8 +40,6 @@ def _kutu_geometri(box: List[float]) -> Tuple[float, float, float, float, float,
     diag = math.hypot(w, h)
     area = w * h
     return cx, cy, w, h, diag, area
-
-
 def _kutu_ios(box1: List[float], box2: List[float]) -> float:
     """Kesişimin küçük kutu alanına oranını (Intersection over Smaller) hesaplar."""
     x1_a, y1_a, x2_a, y2_a = min(box1[0], box1[2]), min(box1[1], box1[3]), max(box1[0], box1[2]), max(box1[1], box1[3])
@@ -82,8 +55,6 @@ def _kutu_ios(box1: List[float], box2: List[float]) -> float:
     area2 = max(0.0, x2_b - x1_b) * max(0.0, y2_b - y1_b)
     kucuk = min(area1, area2)
     return (inter / kucuk) if kucuk > 0.0 else 0.0
-
-
 def _kutu_kenar_boslugu(box1: List[float], box2: List[float]) -> float:
     """İki kutunun kenarları arasındaki en kısa Öklid boşluğunu piksel cinsinden döner."""
     x1_a, y1_a, x2_a, y2_a = min(box1[0], box1[2]), min(box1[1], box1[3]), max(box1[0], box1[2]), max(box1[1], box1[3])
@@ -91,8 +62,6 @@ def _kutu_kenar_boslugu(box1: List[float], box2: List[float]) -> float:
     dx = max(0.0, max(x1_a, x1_b) - min(x2_a, x2_b))
     dy = max(0.0, max(y1_a, y1_b) - min(y2_a, y2_b))
     return math.hypot(dx, dy)
-
-
 def _kutu_norm_mesafe(
     box: List[float],
     ref_box: List[float],
@@ -107,8 +76,6 @@ def _kutu_norm_mesafe(
     d_norm = min(1.0, d_px / frame_diag)
     d_rel = min(1.0, d_px / max(30.0, 3.0 * ref_diag))
     return d_px, d_norm, d_rel
-
-
 def _kutular_ayni_hedef_mi(
     box1: List[float],
     box2: List[float],
@@ -119,7 +86,6 @@ def _kutular_ayni_hedef_mi(
     iou = _kutu_iou(box1, box2)
     if iou >= 0.20:
         return True
-
     cx1, cy1, _, _, diag1, area1 = _kutu_geometri(box1)
     cx2, cy2, _, _, diag2, area2 = _kutu_geometri(box2)
     ios = _kutu_ios(box1, box2)
@@ -128,7 +94,6 @@ def _kutular_ayni_hedef_mi(
         return False
     if ios >= 0.45:
         return True
-
     d_px = math.hypot(cx1 - cx2, cy1 - cy2)
     frame_diag = max(1.0, math.hypot(float(frame_w), float(frame_h)))
     d_norm = d_px / frame_diag
@@ -137,8 +102,6 @@ def _kutular_ayni_hedef_mi(
     if d_norm <= 0.055 and d_px <= 0.90 * max_diag and gap <= 0.35 * max_diag:
         return True
     return False
-
-
 def _kutulari_esle(
     boxes_a: List[Dict[str, Any]],
     boxes_b: List[Dict[str, Any]],
@@ -155,24 +118,19 @@ def _kutulari_esle(
             _, d_norm, _ = _kutu_norm_mesafe(a["xyxy"], b["xyxy"], frame_w, frame_h)
             if iou >= iou_esigi or _kutular_ayni_hedef_mi(a["xyxy"], b["xyxy"], frame_w, frame_h):
                 adaylar.append((iou, ios, -d_norm, i, j))
-
     adaylar.sort(key=lambda item: (item[0], item[1], item[2]), reverse=True)
     kullanilan_a = set()
     kullanilan_b = set()
     eslesenler: List[Tuple[Dict[str, Any], Dict[str, Any]]] = []
-
     for _, _, _, i, j in adaylar:
         if i in kullanilan_a or j in kullanilan_b:
             continue
         kullanilan_a.add(i)
         kullanilan_b.add(j)
         eslesenler.append((boxes_a[i], boxes_b[j]))
-
     yalniz_a = [boxes_a[i] for i in range(len(boxes_a)) if i not in kullanilan_a]
     yalniz_b = [boxes_b[j] for j in range(len(boxes_b)) if j not in kullanilan_b]
     return eslesenler, yalniz_a, yalniz_b
-
-
 def _tek_ekstra_sikica_ust_uste_mi(
     ekstra_box: Dict[str, Any],
     karsi_boxes: List[Dict[str, Any]],
@@ -190,8 +148,6 @@ def _tek_ekstra_sikica_ust_uste_mi(
         if ios >= 0.60 and area_ratio <= 4.0:
             return True
     return False
-
-
 def _fikir_ayriligi_analizi(
     boxes_a: List[Dict[str, Any]],
     boxes_b: List[Dict[str, Any]],
@@ -206,7 +162,6 @@ def _fikir_ayriligi_analizi(
     """
     nA = len(boxes_a)
     nB = len(boxes_b)
-
     if nA == 0 and nB == 0:
         return {
             "ayrilik_var": False,
@@ -216,10 +171,6 @@ def _fikir_ayriligi_analizi(
             "yalniz_a": [],
             "yalniz_b": [],
         }
-
-    # 1. Aynı Uçak Kontrolü (Güven Skoru Farkına Bakılmaksızın):
-    # Bir model %25 ile, diğeri %75 ile görmüş olsa bile eğer ikisi de aynı uçağı
-    # aynı sınırlar/konum ile seçiyorsa bu durum ORTAKTIR; hakem çağrılmaz, geçilir.
     if nA > 0 and nB == 0 and alt_boxes_b:
         eslesen_alt, _, _ = _kutulari_esle(boxes_a, alt_boxes_b, iou_esigi=0.20, frame_w=frame_w, frame_h=frame_h)
         if len(eslesen_alt) == nA:
@@ -231,7 +182,6 @@ def _fikir_ayriligi_analizi(
                 "yalniz_a": [],
                 "yalniz_b": [],
             }
-
     if nB > 0 and nA == 0 and alt_boxes_a:
         eslesen_alt, _, _ = _kutulari_esle(alt_boxes_a, boxes_b, iou_esigi=0.20, frame_w=frame_w, frame_h=frame_h)
         if len(eslesen_alt) == nB:
@@ -243,9 +193,6 @@ def _fikir_ayriligi_analizi(
                 "yalniz_a": [],
                 "yalniz_b": [],
             }
-
-    # 2. Gerçekten Kaçırma / Tek Taraflı Durum:
-    # Diğer model o bölgede alt eşikte dahi (%18+) hiçbir şey görmediyse bu gerçek bir ayrılıktır.
     if nA > 0 and nB == 0:
         return {
             "ayrilik_var": True,
@@ -255,7 +202,6 @@ def _fikir_ayriligi_analizi(
             "yalniz_a": list(boxes_a),
             "yalniz_b": [],
         }
-
     if nB > 0 and nA == 0:
         return {
             "ayrilik_var": True,
@@ -265,8 +211,6 @@ def _fikir_ayriligi_analizi(
             "yalniz_a": [],
             "yalniz_b": list(boxes_b),
         }
-
-    # 3. İki model de ana eşikte kutu bulduysa: Aynı uçak üzerindeler mi?
     eslesenler, yalniz_a, yalniz_b = _kutulari_esle(
         boxes_a, boxes_b, iou_esigi=0.20, frame_w=frame_w, frame_h=frame_h
     )
@@ -280,8 +224,6 @@ def _fikir_ayriligi_analizi(
             "yalniz_a": [],
             "yalniz_b": [],
         }
-
-    # Aynı uçağa ekstra bir kutu yapışmışsa (sıkıca üst üste)
     if (
         len(yalniz_a) == 1
         and len(yalniz_b) == 0
@@ -299,8 +241,6 @@ def _fikir_ayriligi_analizi(
             "yalniz_a": yalniz_a,
             "yalniz_b": yalniz_b,
         }
-
-    # Kutular tamamen farklı yerlerde (biri uçak diğeri bayrak/direk veya ekstra sahte kutular var)
     return {
         "ayrilik_var": True,
         "sebep": "farkli_kutular",
@@ -309,8 +249,6 @@ def _fikir_ayriligi_analizi(
         "yalniz_a": yalniz_a,
         "yalniz_b": yalniz_b,
     }
-
-
 def _kutu_icerisinde_mi(x: int, y: int, xyxy: List[float], padding: int = 0) -> bool:
     """Verilen (x, y) piksel koordinatının (opsiyonel pay ile) [x1, y1, x2, y2] kutusu içinde olup olmadığını döner."""
     x1, y1, x2, y2 = xyxy
@@ -318,8 +256,6 @@ def _kutu_icerisinde_mi(x: int, y: int, xyxy: List[float], padding: int = 0) -> 
         (min(x1, x2) - padding <= x <= max(x1, x2) + padding)
         and (min(y1, y2) - padding <= y <= max(y1, y2) + padding)
     )
-
-
 def _ascii_pencere_adi(metin: str) -> str:
     """OpenCV HighGUI Win32 pencere başlığında çift pencere (mojibake) oluşmaması için saf ASCII döner."""
     cevir = str.maketrans({
@@ -335,8 +271,6 @@ def _ascii_pencere_adi(metin: str) -> str:
     saf = "".join(ch if 32 <= ord(ch) < 128 else " " for ch in donusen)
     temiz = " ".join(saf.split())
     return temiz or "ModelGenX Video"
-
-
 def _ekran_boyutu_al() -> Tuple[int, int]:
     """Aktif ana monitörün (genislik, yukseklik) piksel boyutunu çift sayı olarak döner."""
     w, h = 1280, 720
@@ -352,8 +286,6 @@ def _ekran_boyutu_al() -> Tuple[int, int]:
     w = w if w % 2 == 0 else w - 1
     h = h if h % 2 == 0 else h - 1
     return max(640, w), max(480, h)
-
-
 def _letterbox_yerlestir(
     frame: np.ndarray,
     hedef_w: int,
@@ -365,24 +297,18 @@ def _letterbox_yerlestir(
     th = max(2, int(hedef_h))
     if fw <= 0 or fh <= 0:
         return np.zeros((th, tw, 3), dtype=np.uint8), 1.0, 0, 0
-
     olcek = min(tw / float(fw), th / float(fh))
     yeni_w = max(1, min(tw, int(round(fw * olcek))))
     yeni_h = max(1, min(th, int(round(fh * olcek))))
     off_x = (tw - yeni_w) // 2
     off_y = (th - yeni_h) // 2
-
     interp = cv2.INTER_AREA if olcek < 1.0 else cv2.INTER_LINEAR
     yeniden = cv2.resize(frame, (yeni_w, yeni_h), interpolation=interp)
-
     if yeni_w == tw and yeni_h == th:
         return yeniden, float(olcek), 0, 0
-
     tuval = np.zeros((th, tw, 3), dtype=np.uint8)
     tuval[off_y : off_y + yeni_h, off_x : off_x + yeni_w] = yeniden
     return tuval, float(olcek), off_x, off_y
-
-
 def _pencereyi_tam_ekran_one_getir(pencere_baslik: str) -> None:
     """OpenCV penceresini engellemesiz tam ekran açar ve yalnızca bir kez öne getirir (Topmost kalmaz)."""
     try:
@@ -394,11 +320,11 @@ def _pencereyi_tam_ekran_one_getir(pencere_baslik: str) -> None:
             user32 = ctypes.windll.user32
             hwnd = user32.FindWindowW(None, str(pencere_baslik))
             if hwnd:
-                user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0, 0x0003)  # HWND_TOPMOST
-                user32.ShowWindow(hwnd, 5)  # SW_SHOW
+                user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0, 0x0003)
+                user32.ShowWindow(hwnd, 5)
                 user32.BringWindowToTop(hwnd)
                 user32.SetForegroundWindow(hwnd)
-                user32.SetWindowPos(hwnd, -2, 0, 0, 0, 0, 0x0003)  # HWND_NOTOPMOST
+                user32.SetWindowPos(hwnd, -2, 0, 0, 0, 0, 0x0003)
         except Exception:
             pass
     else:
@@ -406,14 +332,10 @@ def _pencereyi_tam_ekran_one_getir(pencere_baslik: str) -> None:
             cv2.setWindowProperty(pencere_baslik, cv2.WND_PROP_TOPMOST, 0)
         except Exception:
             pass
-
-
 def _kutu_merkez_uzaklik(mx: int, my: int, xyxy: List[float]) -> float:
     cx = (xyxy[0] + xyxy[2]) * 0.5
     cy = (xyxy[1] + xyxy[3]) * 0.5
     return float((mx - cx) ** 2 + (my - cy) ** 2)
-
-
 def _hakem_tiklama_karari(
     mx: int,
     my: int,
@@ -429,14 +351,11 @@ def _hakem_tiklama_karari(
         tum_kutular.append(("A", sol_model_adi, int(b.get("orig_idx", idx)), b))
     for idx, b in enumerate(disp_boxes_b):
         tum_kutular.append(("B", sag_model_adi, int(b.get("orig_idx", idx)), b))
-
     def _etiket_olustur(kod: str, ad: str, conf: float) -> str:
         toplam = len(disp_boxes_a) if kod == "A" else len(disp_boxes_b)
         ekstra = toplam - 1
         ek = f" (+{ekstra} ekstra)" if ekstra > 0 else ""
         return f"[{kod}] {ad} %{int(round(conf * 100))}{ek}"
-
-    # Aşama 1: Tam kutu içi (padding=0) — birden fazla eşleşmede EN KÜÇÜK ALAN kazanır
     adaylar: List[Tuple[float, float, str, str, float, List[int], int]] = []
     for kod, ad, orig_idx, b in tum_kutular:
         xy = b["xyxy"]
@@ -444,12 +363,9 @@ def _hakem_tiklama_karari(
             alan = max(1.0, abs(float(xy[2]) - float(xy[0])) * abs(float(xy[3]) - float(xy[1])))
             uzak = _kutu_merkez_uzaklik(mx, my, xy)
             adaylar.append((alan, uzak, kod, ad, float(b.get("conf", 0.0)), [int(v) for v in xy], orig_idx))
-
     if adaylar:
         _, _, secilen, ad, conf, kutu_xy, secilen_idx = min(adaylar, key=lambda item: (item[0], item[1]))
         return (secilen, _etiket_olustur(secilen, ad, conf), kutu_xy, secilen_idx)
-
-    # Aşama 2: Küçük hedefler (<32 px kenar) için hafif tıklama payı (padding=kucuk_kutu_padding)
     if kucuk_kutu_padding > 0:
         minik_adaylar: List[Tuple[float, float, str, str, float, List[int], int]] = []
         for kod, ad, orig_idx, b in tum_kutular:
@@ -459,12 +375,9 @@ def _hakem_tiklama_karari(
                 alan = max(1.0, abs(float(xy[2]) - float(xy[0])) * abs(float(xy[3]) - float(xy[1])))
                 uzak = _kutu_merkez_uzaklik(mx, my, xy)
                 minik_adaylar.append((alan, uzak, kod, ad, float(b.get("conf", 0.0)), [int(v) for v in xy], orig_idx))
-
         if minik_adaylar:
             _, _, secilen, ad, conf, kutu_xy, secilen_idx = min(minik_adaylar, key=lambda item: (item[0], item[1]))
             return (secilen, _etiket_olustur(secilen, ad, conf), kutu_xy, secilen_idx)
-
-    # Aşama 3: Kutuların dışındaki herhangi bir nokta -> Boşluk (yanlış alarmlara ceza)
     if disp_boxes_a and disp_boxes_b:
         bos_etiket = "Bosluk (Ikisi de Yanlis)"
     elif disp_boxes_a:
@@ -474,11 +387,7 @@ def _hakem_tiklama_karari(
     else:
         bos_etiket = "Bosluk"
     return ("IKISI_DE_HATALI", bos_etiket, None, None)
-
-
 MAX_KARE_CEZA = 8.0
-
-
 def _conf_siddet(conf: float) -> float:
     """Güven skorunu doğrusal olmayan şiddet çarpanına dönüştürür."""
     c = max(0.0, min(1.0, float(conf)))
@@ -489,14 +398,10 @@ def _conf_siddet(conf: float) -> float:
     if c < 0.85:
         return 1.31 + 3.60 * (c - 0.70)
     return 1.85 + 5.00 * (c - 0.85)
-
-
 def _dogru_kutu_odulu(conf: float) -> float:
     """Seçilen doğru kutu için güvenle ölçeklenen ödül puanı (`1.00..1.30`) döner."""
     c = max(0.0, min(1.0, float(conf)))
     return round(1.0 + 0.30 * c, 2)
-
-
 def _tek_yanlis_kutu_cezasi(
     kutu: Dict[str, Any],
     gercek_kutu: List[float],
@@ -520,8 +425,6 @@ def _tek_yanlis_kutu_cezasi(
         "iou": iou,
         "d_norm": d_norm,
     }
-
-
 def _bos_kare_yanlis_alarm_cezasi(boxes: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Boş sahne (hakem boşluğa tıkladı) için kutusuz tarafa 0, kutu çizen tarafa yanlış alarm cezası verir."""
     if not boxes:
@@ -531,7 +434,6 @@ def _bos_kare_yanlis_alarm_cezasi(boxes: List[Dict[str, Any]]) -> Dict[str, Any]
             "yanlis_kutu": 0,
             "etiket": "temiz",
         }
-
     ham_ceza = sum(_conf_siddet(b.get("conf", 0.5)) * 1.15 for b in boxes)
     toplam = round(min(MAX_KARE_CEZA, ham_ceza), 2)
     max_c = int(round(max(float(b.get("conf", 0.0)) for b in boxes) * 100))
@@ -542,8 +444,6 @@ def _bos_kare_yanlis_alarm_cezasi(boxes: List[Dict[str, Any]]) -> Dict[str, Any]
         "yanlis_kutu": len(boxes),
         "etiket": etiket,
     }
-
-
 def _rakip_model_cezala(
     boxes_rakip: List[Dict[str, Any]],
     gercek_kutu: List[float],
@@ -563,10 +463,9 @@ def _rakip_model_cezala(
             "best_iou": 0.0,
             "etiket": "kacirma",
         }
-
     en_iyi_skor: Optional[Tuple[float, float, float]] = None
     best_idx = 0
-    best_metrik = (0.0, 0.0, 1.0, 1.0)  # (iou, ios, d_norm, d_rel)
+    best_metrik = (0.0, 0.0, 1.0, 1.0)
     for i, b in enumerate(boxes_rakip):
         iou = _kutu_iou(b["xyxy"], gercek_kutu)
         ios = _kutu_ios(b["xyxy"], gercek_kutu)
@@ -576,7 +475,6 @@ def _rakip_model_cezala(
             en_iyi_skor = skor
             best_idx = i
             best_metrik = (iou, ios, d_norm, d_rel)
-
     best_box = boxes_rakip[best_idx]
     best_iou, best_ios, d_norm, d_rel = best_metrik
     _, _, _, _, _, area_b = _kutu_geometri(best_box["xyxy"])
@@ -584,7 +482,6 @@ def _rakip_model_cezala(
     area_ratio = max(area_b, area_g) / max(1.0, min(area_b, area_g))
     uzaklik_faktor = 0.55 * d_norm + 0.45 * d_rel
     diger_boxes = [b for i, b in enumerate(boxes_rakip) if i != best_idx]
-
     if best_iou >= 0.50:
         kacirma = 0
         kacirma_ceza = 0.0
@@ -618,7 +515,6 @@ def _rakip_model_cezala(
         iou_mesafe_ceza = sum(d["iou_ceza"] + d["uzaklik_ceza"] for d in tum_detaylar)
         ham_toplam = kacirma_ceza + fazla_kutu_ceza
         etiket = f"kacirma+{fazla_kutu}y"
-
     if ham_toplam > MAX_KARE_CEZA:
         olcek = MAX_KARE_CEZA / ham_toplam
         ceza = MAX_KARE_CEZA
@@ -627,7 +523,6 @@ def _rakip_model_cezala(
         iou_mesafe_ceza *= olcek
     else:
         ceza = ham_toplam
-
     ceza_r = round(ceza, 2)
     return {
         "ceza": ceza_r,
@@ -640,8 +535,6 @@ def _rakip_model_cezala(
         "best_iou": round(best_iou, 4),
         "etiket": etiket,
     }
-
-
 def _bos_taraf_sonucu() -> Dict[str, Any]:
     return {
         "odul_adet": 0,
@@ -655,8 +548,6 @@ def _bos_taraf_sonucu() -> Dict[str, Any]:
         "iou_mesafe_ceza": 0.0,
         "best_iou": None,
     }
-
-
 def _karar_puanla(
     karar: str,
     boxes_a: List[Dict[str, Any]],
@@ -676,14 +567,12 @@ def _karar_puanla(
         "notr": 0,
         "ozet": "",
     }
-
     if karar in ("A", "B"):
         kaz_key = "a" if karar == "A" else "b"
         rak_key = "b" if karar == "A" else "a"
         kaz_boxes = boxes_a if karar == "A" else boxes_b
         rak_boxes = boxes_b if karar == "A" else boxes_a
         sonuc["hakli_a" if karar == "A" else "hakli_b"] = 1
-
         if not kaz_boxes:
             sonuc[kaz_key]["odul_adet"] = 1
             sonuc[kaz_key]["odul_puan"] = 0.50
@@ -696,16 +585,13 @@ def _karar_puanla(
             })
             sonuc["ozet"] = f"{karar} +0.5 (temiz) | {rak_key.upper()}({rak_alarm['etiket']}) -{rak_alarm['ceza']:.1f}"
             return sonuc
-
         if secilen_idx is not None and 0 <= secilen_idx < len(kaz_boxes):
             idx = secilen_idx
         else:
             idx = max(range(len(kaz_boxes)), key=lambda i: float(kaz_boxes[i].get("conf", 0.0)))
-
         gercek_box = kaz_boxes[idx]
         gercek_xyxy = gercek_box["xyxy"]
         odul_puan = _dogru_kutu_odulu(gercek_box.get("conf", 0.5))
-
         ekstra_boxes = [b for i, b in enumerate(kaz_boxes) if i != idx]
         ek_ceza = 0.0
         ek_iou_mes = 0.0
@@ -721,7 +607,6 @@ def _karar_puanla(
                 ek_ceza = ek_ham
             ek_ceza = round(ek_ceza, 2)
             ek_iou_mes = round(ek_iou_mes, 2)
-
         sonuc[kaz_key].update({
             "odul_adet": 1,
             "odul_puan": odul_puan,
@@ -732,7 +617,6 @@ def _karar_puanla(
             "iou_mesafe_ceza": ek_iou_mes,
             "best_iou": 1.0,
         })
-
         rak_eval = _rakip_model_cezala(rak_boxes, gercek_xyxy, frame_w, frame_h)
         sonuc[rak_key].update({
             "ceza_adet": rak_eval["ceza_adet"],
@@ -744,12 +628,10 @@ def _karar_puanla(
             "iou_mesafe_ceza": rak_eval["iou_mesafe_ceza"],
             "best_iou": rak_eval["best_iou"],
         })
-
         kaz_parca = f"{karar} +{odul_puan:.1f}" + (f" -{ek_ceza:.1f}({len(ekstra_boxes)}y)" if ekstra_boxes else "")
         rak_parca = f"{rak_key.upper()}({rak_eval['etiket']}) -{rak_eval['ceza']:.1f}"
         sonuc["ozet"] = f"{kaz_parca} | {rak_parca}"
         return sonuc
-
     if karar == "IKISI_DE_HATALI":
         res_a = _bos_kare_yanlis_alarm_cezasi(boxes_a)
         res_b = _bos_kare_yanlis_alarm_cezasi(boxes_b)
@@ -770,7 +652,6 @@ def _karar_puanla(
         b_txt = "B temiz" if res_b["ceza"] == 0.0 else f"B({res_b['etiket']}) -{res_b['ceza']:.1f}"
         sonuc["ozet"] = f"Bosluk: {a_txt} | {b_txt}"
         return sonuc
-
     if karar == "IKISI_DE_DOGRU":
         sonuc["a"]["odul_adet"] = 1
         sonuc["a"]["odul_puan"] = 1.0
@@ -779,31 +660,15 @@ def _karar_puanla(
         sonuc["ikisi_dogru"] = 1
         sonuc["ozet"] = "2 Dogru: +1.0 / +1.0"
         return sonuc
-
     sonuc["notr"] = 1
     sonuc["ozet"] = "Pas gecildi"
     return sonuc
-
-
-def _conf_ceza_hesapla(
-    hatali_kutular: List[Dict[str, Any]],
-    kacirma_mi: bool = False,
-) -> Tuple[float, str]:
-    """Geriye dönük uyumluluk için tek boyutlu güven bazlı ceza sarmalayıcısı."""
-    if kacirma_mi or not hatali_kutular:
-        return (1.5, "kacirma")
-    res = _bos_kare_yanlis_alarm_cezasi(hatali_kutular)
-    return (res["ceza"], res["etiket"])
-
-
 def _kare_kodla_jpeg(frame: np.ndarray, kalite: int = 93) -> bytes:
     """BGR görüntüyü bellek dostu JPEG baytlarına sıkıştırır."""
     ok, buf = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), int(kalite)])
     if not ok or buf is None:
         raise ValueError("Kare JPEG formatına kodlanamadı.")
     return buf.tobytes()
-
-
 def _kare_coz_jpeg(jpeg_bytes: bytes) -> np.ndarray:
     """Sıkıştırılmış JPEG baytlarını BGR NumPy dizisine geri çözer."""
     arr = np.frombuffer(jpeg_bytes, dtype=np.uint8)
@@ -811,8 +676,6 @@ def _kare_coz_jpeg(jpeg_bytes: bytes) -> np.ndarray:
     if img is None:
         raise ValueError("JPEG baytları çözülemedi.")
     return img
-
-
 def _ayrilik_kaydi_olustur(
     frame_no: int,
     frame: np.ndarray,
@@ -831,8 +694,6 @@ def _ayrilik_kaydi_olustur(
         "boxes_b": boxes_b,
         "sebep": str(sebep),
     }
-
-
 def _ayni_olay_mi(
     onceki_kayit: Dict[str, Any],
     yeni_kayit: Dict[str, Any],
@@ -842,16 +703,11 @@ def _ayni_olay_mi(
     gap = yeni_kayit["frame_no"] - onceki_kayit["frame_no"]
     if gap <= 0 or gap > max_gap:
         return False
-
-    # Hata türü (sebep) eşleşmeli
     if onceki_kayit.get("sebep") != yeni_kayit.get("sebep"):
         return False
-
     fw = max(onceki_kayit.get("frame_w", 1280), 1)
     fh = max(onceki_kayit.get("frame_h", 720), 1)
     diag = max(1.0, math.hypot(fw, fh))
-
-    # Mekânsal devamlılık: Eğer Model A tespitleri varsa
     boxes_a1 = onceki_kayit.get("boxes_a", [])
     boxes_a2 = yeni_kayit.get("boxes_a", [])
     if boxes_a1 and boxes_a2:
@@ -870,8 +726,6 @@ def _ayni_olay_mi(
                 break
         if not yakin_a:
             return False
-
-    # Mekânsal devamlılık: Eğer Model B tespitleri varsa
     boxes_b1 = onceki_kayit.get("boxes_b", [])
     boxes_b2 = yeni_kayit.get("boxes_b", [])
     if boxes_b1 and boxes_b2:
@@ -890,30 +744,22 @@ def _ayni_olay_mi(
                 break
         if not yakin_b:
             return False
-
     return True
-
-
 def _blok_temsilci_kare_sec(kareler: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Bir bloktaki kareler arasından hakeme gösterilecek en net, en yüksek güvenli temsilci kareyi seçer."""
     if not kareler:
         raise ValueError("Blokta en az bir kare olmalıdır.")
     if len(kareler) == 1:
         return kareler[0]
-
     mid_idx = (len(kareler) - 1) / 2.0
-
     def _kare_oncelik(item: Tuple[int, Dict[str, Any]]) -> float:
         idx, k = item
         all_boxes = k.get("boxes_a", []) + k.get("boxes_b", [])
         max_c = max((float(b.get("conf", 0.0)) for b in all_boxes), default=0.5)
         merkez_bonus = 0.10 * (1.0 - (abs(idx - mid_idx) / max(1.0, mid_idx)))
         return max_c + merkez_bonus
-
     _, en_iyi_kare = max(enumerate(kareler), key=_kare_oncelik)
     return en_iyi_kare
-
-
 def _ayrilik_karelerini_blokla(
     sorunlu_kareler: List[Dict[str, Any]],
     max_gap: int = 3,
@@ -921,10 +767,8 @@ def _ayrilik_karelerini_blokla(
     """Ardışık ve aynı karaktere sahip sıkıntılı kareleri bloklar (olaylar) halinde gruplar."""
     if not sorunlu_kareler:
         return []
-
     bloklar: List[Dict[str, Any]] = []
     aktif_kareler: List[Dict[str, Any]] = [sorunlu_kareler[0]]
-
     for i in range(1, len(sorunlu_kareler)):
         onceki = aktif_kareler[-1]
         simdiki = sorunlu_kareler[i]
@@ -942,7 +786,6 @@ def _ayrilik_karelerini_blokla(
                 "temsilci_kayit": temsilci,
             })
             aktif_kareler = [simdiki]
-
     if aktif_kareler:
         temsilci = _blok_temsilci_kare_sec(aktif_kareler)
         bloklar.append({
@@ -954,10 +797,7 @@ def _ayrilik_karelerini_blokla(
             "kareler": list(aktif_kareler),
             "temsilci_kayit": temsilci,
         })
-
     return bloklar
-
-
 def _blok_kararini_puanla(
     karar: str,
     blok: Dict[str, Any],
@@ -977,16 +817,13 @@ def _blok_kararini_puanla(
             else:
                 en_iyi_k = max(kaz_boxes, key=lambda b: float(b.get("conf", 0.0)))
                 ref_gercek_xyxy = en_iyi_k["xyxy"]
-
     kare_puanlari: List[Dict[str, Any]] = []
     temsilci_puan: Optional[Dict[str, Any]] = None
-
     for f_kayit in blok["kareler"]:
         f_boxes_a = f_kayit["boxes_a"]
         f_boxes_b = f_kayit["boxes_b"]
         fw = f_kayit["frame_w"]
         fh = f_kayit["frame_h"]
-
         f_secilen_idx: Optional[int] = None
         if ref_gercek_xyxy is not None and karar in ("A", "B"):
             f_kaz_boxes = f_boxes_a if karar == "A" else f_boxes_b
@@ -1002,7 +839,6 @@ def _blok_kararini_puanla(
                         en_iyi_idx = b_i
                 f_secilen_idx = en_iyi_idx
                 ref_gercek_xyxy = f_kaz_boxes[en_iyi_idx]["xyxy"]
-
         p = _karar_puanla(
             karar=karar,
             boxes_a=f_boxes_a,
@@ -1014,13 +850,9 @@ def _blok_kararini_puanla(
         kare_puanlari.append(p)
         if f_kayit["frame_no"] == temsilci["frame_no"]:
             temsilci_puan = p
-
     if temsilci_puan is None and kare_puanlari:
         temsilci_puan = kare_puanlari[len(kare_puanlari) // 2]
-
     return kare_puanlari, (temsilci_puan or _karar_puanla("NOTR", [], []))
-
-
 def _gecmisten_ozet_hesapla(karar_gecmisi: List[Optional[Dict[str, Any]]]) -> Dict[str, Any]:
     """Verilen hakem kararları listesinden net skorları, cezaları ve IoU ortalamalarını sıfır kaymayla toplar."""
     ozet: Dict[str, Any] = {
@@ -1053,7 +885,6 @@ def _gecmisten_ozet_hesapla(karar_gecmisi: List[Optional[Dict[str, Any]]]) -> Di
         "notr_sayisi": 0,
         "incelenen_ayrilik": 0,
     }
-
     for p in karar_gecmisi:
         if p is None:
             continue
@@ -1072,16 +903,12 @@ def _gecmisten_ozet_hesapla(karar_gecmisi: List[Optional[Dict[str, Any]]]) -> Di
             ozet[f"iou_mesafe_cezasi_{k}"] += pk["iou_mesafe_ceza"]
             if pk["best_iou"] is not None:
                 ozet[f"iou_list_{k}"].append(pk["best_iou"])
-
         ozet["hakli_a"] += p["hakli_a"]
         ozet["hakli_b"] += p["hakli_b"]
         ozet["ikisi_hatali"] += p["ikisi_hatali"]
         ozet["ikisi_dogru"] += p["ikisi_dogru"]
         ozet["notr_sayisi"] += p["notr"]
-
     return ozet
-
-
 def _cift_model_kare_ciz(
     frame: np.ndarray,
     boxes_a: List[Dict[str, Any]],
@@ -1094,7 +921,6 @@ def _cift_model_kare_ciz(
 ) -> Tuple[np.ndarray, List[Dict[str, Any]], List[Dict[str, Any]]]:
     """Kareyi letterbox tuvaline ortalar ve her iki modelin tüm kutularını ayrı ayrı çizer."""
     display_frame, olcek, off_x, off_y = _letterbox_yerlestir(frame, display_w, display_h)
-
     disp_boxes_a: List[Dict[str, Any]] = []
     for idx_a, box in enumerate(boxes_a):
         x1 = int(round(box["xyxy"][0] * olcek + off_x))
@@ -1106,7 +932,6 @@ def _cift_model_kare_ciz(
         lbl = f"[A] {sol_model_adi} %{int(round(box['conf'] * 100))}" if skor_goster else f"[A] {sol_model_adi}"
         lbl_y = max(58, y1 - 8)
         cv2.putText(display_frame, lbl, (x1, lbl_y), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (16, 185, 129), 2)
-
     disp_boxes_b: List[Dict[str, Any]] = []
     for idx_b, box in enumerate(boxes_b):
         x1 = int(round(box["xyxy"][0] * olcek + off_x))
@@ -1118,10 +943,7 @@ def _cift_model_kare_ciz(
         lbl = f"[B] {sag_model_adi} %{int(round(box['conf'] * 100))}" if skor_goster else f"[B] {sag_model_adi}"
         lbl_y = y2 + 18 if (y2 + 22) <= (display_h - 44) else max(58, y2 - 6)
         cv2.putText(display_frame, lbl, (x1, lbl_y), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (153, 72, 236), 2)
-
     return display_frame, disp_boxes_a, disp_boxes_b
-
-
 def _hakem_hud_ciz(
     display_frame: np.ndarray,
     display_w: int,
@@ -1153,7 +975,6 @@ def _hakem_hud_ciz(
         txt_orta = f"Blok: {blok_sira}/{toplam_blok} ({blok_kare_sayisi} kare | {blok_aralik})  |  Video: {video_frame_no}/{toplam_kare}"
     else:
         txt_orta = f"Sorunlu: {sorunlu_sira}/{toplam_sorunlu}  |  Video: {video_frame_no}/{toplam_kare}"
-
     if not hud_goster:
         (tw_m, th_m), _ = cv2.getTextSize(txt_orta, cv2.FONT_HERSHEY_SIMPLEX, 0.62, 2)
         rozet_bg = display_frame.copy()
@@ -1161,18 +982,14 @@ def _hakem_hud_ciz(
         cv2.addWeighted(rozet_bg, 0.78, display_frame, 0.22, 0, display_frame)
         cv2.putText(display_frame, txt_orta, (22, th_m + 18), cv2.FONT_HERSHEY_SIMPLEX, 0.62, (56, 220, 255), 2)
         return
-
     hud = display_frame.copy()
     cv2.rectangle(hud, (0, 0), (display_w, 42), (4, 13, 24), -1)
     if ek_bilgi_satiri:
         cv2.rectangle(hud, (0, 44), (display_w, 70), (6, 20, 36), -1)
     cv2.rectangle(hud, (0, display_h - 40), (display_w, display_h), (4, 13, 24), -1)
     cv2.addWeighted(hud, 0.80, display_frame, 0.20, 0, display_frame)
-
     sol_ad_kisa = str(sol_model_adi)[:18]
     sag_ad_kisa = str(sag_model_adi)[:18]
-
-    # Üst Bar — Sol: Model A & Model B kutu adetleri
     txt_a = f"A: {sol_ad_kisa} ({n_a})"
     txt_b = f"B: {sag_ad_kisa} ({n_b})"
     (tw_a, _), _ = cv2.getTextSize(txt_a, cv2.FONT_HERSHEY_SIMPLEX, 0.56, 2)
@@ -1181,25 +998,17 @@ def _hakem_hud_ciz(
     left_end = bx + tw_b
     cv2.putText(display_frame, txt_a, (15, 27), cv2.FONT_HERSHEY_SIMPLEX, 0.56, (16, 185, 129), 2)
     cv2.putText(display_frame, txt_b, (bx, 27), cv2.FONT_HERSHEY_SIMPLEX, 0.56, (153, 72, 236), 2)
-
-    # Üst Bar — Sağ: Kısa tuş ipuçları
     txt_sag = "[Z]: Geri | [Bosluk]: Pas | [Q]: Otonom Bitir" if otonom_kritik_mod else "[Z]: Geri | [Bosluk]: Pas | [Q]: Bitir"
     (tw_r, _), _ = cv2.getTextSize(txt_sag, cv2.FONT_HERSHEY_SIMPLEX, 0.50, 1)
     rx = max(left_end + 20, display_w - tw_r - 15)
     cv2.putText(display_frame, txt_sag, (rx, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (56, 189, 248), 1)
-
-    # Üst Bar — Orta: Kaçıncı sıkıntılı blok/kare ve video karesi (çakışmasız ortalanmış)
     (tw_m, _), _ = cv2.getTextSize(txt_orta, cv2.FONT_HERSHEY_SIMPLEX, 0.58, 2)
     mx = max(left_end + 16, min(rx - tw_m - 16, (display_w - tw_m) // 2))
     cv2.putText(display_frame, txt_orta, (mx, 27), cv2.FONT_HERSHEY_SIMPLEX, 0.58, (56, 220, 255), 2)
-
-    # Üst İkinci Bilgi Şeridi (Ayna testi & BoT-SORT iz özeti)
     if ek_bilgi_satiri:
         (tw_ek, _), _ = cv2.getTextSize(ek_bilgi_satiri, cv2.FONT_HERSHEY_SIMPLEX, 0.50, 1)
         ek_x = max(15, (display_w - tw_ek) // 2)
         cv2.putText(display_frame, ek_bilgi_satiri, (ek_x, 62), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (148, 220, 255), 1)
-
-    # Alt Bar — Model skorları + son karar özeti
     txt_sa = f"{sol_ad_kisa}: {ozet['skor_a']:+.1f} (+{ozet['odul_a']}/-{ozet['ceza_sayisi_a']})"
     txt_sb = f"{sag_ad_kisa}: {ozet['skor_b']:+.1f} (+{ozet['odul_b']}/-{ozet['ceza_sayisi_b']})"
     (tw_sa, _), _ = cv2.getTextSize(txt_sa, cv2.FONT_HERSHEY_SIMPLEX, 0.54, 2)
@@ -1207,7 +1016,6 @@ def _hakem_hud_ciz(
     sb_x = max(300, 15 + tw_sa + 22)
     cv2.putText(display_frame, txt_sa, (15, display_h - 14), cv2.FONT_HERSHEY_SIMPLEX, 0.54, (16, 185, 129), 2)
     cv2.putText(display_frame, txt_sb, (sb_x, display_h - 14), cv2.FONT_HERSHEY_SIMPLEX, 0.54, (153, 72, 236), 2)
-
     sag_hud = f"Mutabakat: {mutabakat_sayisi}"
     if son_karar_ozeti:
         sag_hud = f"{son_karar_ozeti}  |  {sag_hud}"
@@ -1215,8 +1023,6 @@ def _hakem_hud_ciz(
     sh_x = max(sb_x + tw_sb + 20, display_w - tw_sh - 15)
     sh_renk = geribildirim_rengi if son_karar_ozeti else (245, 158, 11)
     cv2.putText(display_frame, sag_hud, (sh_x, display_h - 14), cv2.FONT_HERSHEY_SIMPLEX, 0.50, sh_renk, 1)
-
-
 def _ayni_roi_en_yuksek_conf_filtrele(
     kutular: List[Dict[str, Any]],
     frame_w: int = 1280,
@@ -1226,11 +1032,8 @@ def _ayni_roi_en_yuksek_conf_filtrele(
     """Aynı hedef / ROI bölgesine düşen çoklu kutulardan yalnızca en yüksek güvene sahip olanı tutar."""
     if len(kutular) <= 1:
         return list(kutular)
-
-    # Güven skoruna göre büyükten küçüğe sırala
     sirali = sorted(kutular, key=lambda b: float(b.get("conf", 0.0)), reverse=True)
     secilenler: List[Dict[str, Any]] = []
-
     for aday in sirali:
         ayni_roi = False
         for secilen in secilenler:
@@ -1242,10 +1045,7 @@ def _ayni_roi_en_yuksek_conf_filtrele(
                 break
         if not ayni_roi:
             secilenler.append(aday)
-
     return secilenler
-
-
 def _tahminleri_topla_ham_ve_sure(
     model: Any,
     frame: np.ndarray,
@@ -1254,7 +1054,6 @@ def _tahminleri_topla_ham_ve_sure(
 ) -> Tuple[List[Dict[str, Any]], float]:
     """Tek bir kare için model çıktısını ham kutu listesi ve milisaniye cinsinden süreyle döner."""
     from etiket_islemleri.model_karsilastir_otonom import senkronize_zaman
-
     t_bas = senkronize_zaman(cihaz)
     pred = model.predict(frame, conf=guven_esigi, verbose=False, device=cihaz)[0]
     sure_ms = max(0.0, (senkronize_zaman(cihaz) - t_bas) * 1000.0)
@@ -1266,8 +1065,6 @@ def _tahminleri_topla_ham_ve_sure(
             cls_val = int(b.cls[0]) if getattr(b, "cls", None) is not None else 0
             kutular.append({"xyxy": coords, "conf": conf_val, "cls": cls_val})
     return kutular, sure_ms
-
-
 def _tahminleri_topla(
     model: Any,
     frame: np.ndarray,
@@ -1282,11 +1079,8 @@ def _tahminleri_topla(
             coords = [float(c) for c in b.xyxy[0].tolist()]
             conf_val = float(b.conf[0])
             kutular.append({"xyxy": coords, "conf": conf_val, "cls": int(b.cls[0])})
-
     fh, fw = frame.shape[:2]
     return _ayni_roi_en_yuksek_conf_filtrele(kutular, frame_w=fw, frame_h=fh)
-
-
 def _hakem_etkilesim_bekle(
     pencere_baslik: str,
     display_frame: np.ndarray,
@@ -1335,14 +1129,11 @@ def _hakem_etkilesim_bekle(
             cv2.rectangle(karar_frame, (tx - 6, ty - tth - 8), (tx + ttw + 8, ty + 6), (8, 16, 28), -1)
             cv2.rectangle(karar_frame, (tx - 6, ty - tth - 8), (tx + ttw + 8, ty + 6), v_renk, 1)
             cv2.putText(karar_frame, tip_yazi, (tx, ty - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.55, v_renk, 2)
-
         cv2.imshow(pencere_baslik, karar_frame)
         if ilk_gosterim_cb is not None:
             ilk_gosterim_cb()
             ilk_gosterim_cb = None
-
         key = cv2.waitKey(25) & 0xFF
-
         if mouse_durumu["tiklandi"]:
             mx = mouse_durumu["x"]
             my = mouse_durumu["y"]
@@ -1356,7 +1147,6 @@ def _hakem_etkilesim_bekle(
                 sag_model_adi=sag_model_adi,
             )
             return karar, secilen_idx
-
         if key == ord("1"):
             return ("A", None)
         if key == ord("2"):
@@ -1371,8 +1161,6 @@ def _hakem_etkilesim_bekle(
             return ("GERI", None)
         if key in (ord("q"), ord("Q"), 27) or pencere_kapandi_cb():
             return ("CIKIS", None)
-
-
 def canli_video_karsilastir_veya_izle(
     video_yolu: str,
     sol_model_yolu: Optional[str] = None,
@@ -1397,16 +1185,12 @@ def canli_video_karsilastir_veya_izle(
     """Videoyu tek/iki modelle analiz eder; otonom veya manuel modda iki aşamalı değerlendirme yürütür."""
     if not video_yolu or not Path(video_yolu).is_file():
         raise FileNotFoundError(f"Video dosyası bulunamadı: {video_yolu}")
-
     sol_aktif = bool(sol_model_yolu and Path(sol_model_yolu).is_file())
     sag_aktif = bool(sag_model_yolu and Path(sag_model_yolu).is_file())
-
     if not sol_aktif and not sag_aktif:
         raise ValueError("En az bir geçerli YOLO model yolu (.pt) belirtilmelidir.")
-
     tek_model_modu = not (sol_aktif and sag_aktif)
     otonom_mod = (not tek_model_modu) and (str(analiz_modu).lower().strip() == "otonom")
-
     import torch
     cihaz = "cuda" if torch.cuda.is_available() else "cpu"
     if tek_model_modu:
@@ -1416,26 +1200,17 @@ def canli_video_karsilastir_veya_izle(
     else:
         mod_aciklama = "Çift Model Manuel Hakemli Karşılaştırma"
     gunluk_yaz(parent, f"[BİLGİ] Canlı analiz başlatılıyor; Cihaz: {cihaz.upper()}, Mod: {mod_aciklama}")
-
-    # Modelleri Yükle
     sol_model = _modeli_yukle(sol_model_yolu, cihaz) if sol_aktif else None
     sag_model = _modeli_yukle(sag_model_yolu, cihaz) if sag_aktif else None
-
     aktif_model_adi = sol_model_adi if sol_aktif else sag_model_adi
-
-    # Video Yakalama
     cap = cv2.VideoCapture(str(video_yolu))
     if not cap.isOpened():
         cap.release()
         raise ValueError(f"Video açılamadı: {video_yolu}")
-
     toplam_kare = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
-
     ekran_w, ekran_h = _ekran_boyutu_al()
     display_w, display_h = ekran_w, ekran_h
-
-    # Video Yazıcı (Kayıt Aktifse)
     yazici = None
     cikti_video_yolu = None
     if video_kaydet:
@@ -1446,23 +1221,17 @@ def canli_video_karsilastir_veya_izle(
             else:
                 hedef_dizin = Path(os.path.expanduser("~")) / "Downloads" / "ModelGenX_Ciktilar"
             hedef_dizin.mkdir(parents=True, exist_ok=True)
-
             tarih_str = datetime.now().strftime("%Y%m%d_%H%M%S")
             vid_stem = Path(video_yolu).stem
             dosya_adi = f"{vid_stem}_karsilastirma_{tarih_str}.mp4"
             cikti_video_yolu = str(hedef_dizin / dosya_adi)
-
             fourcc = cv2.VideoWriter_fourcc(*"mp4v")
             yazici = cv2.VideoWriter(cikti_video_yolu, fourcc, fps, (display_w, display_h))
             gunluk_yaz(parent, f"[BİLGİ] Video kaydı başlatıldı: {cikti_video_yolu}")
         except Exception as e_rec:
             gunluk_yaz(parent, f"[UYARI] Video kaydı başlatılamadı: {e_rec}")
             yazici = None
-
     iki_asamali_hakem = (not tek_model_modu) and bool(duraklat_ayrilikta)
-
-    # Pencere Kurulumu (OpenCV Win32 hayalet pencere olmaması için saf ASCII tek başlık;
-    # iki aşamalı hakemlikte pencere Aşama 1 analiz bitene kadar açılmaz!)
     pencere_baslik = _ascii_pencere_adi(
         f"ModelGen-X: {aktif_model_adi} - Canli Video Izleme"
         if tek_model_modu
@@ -1470,8 +1239,6 @@ def canli_video_karsilastir_veya_izle(
     )
     pencere_acildi = False
     ilk_gosterim_yapildi = False
-
-    # Mouse Tıklama & Hover Durumu
     mouse_durumu = {
         "tiklandi": False,
         "x": -1,
@@ -1479,7 +1246,6 @@ def canli_video_karsilastir_veya_izle(
         "hover_x": -1,
         "hover_y": -1,
     }
-
     def _on_mouse(event, x, y, flags, param):
         if event == cv2.EVENT_MOUSEMOVE:
             mouse_durumu["hover_x"] = x
@@ -1490,7 +1256,6 @@ def canli_video_karsilastir_veya_izle(
             mouse_durumu["y"] = y
             mouse_durumu["hover_x"] = x
             mouse_durumu["hover_y"] = y
-
     def _pencereyi_ac() -> None:
         nonlocal pencere_acildi
         if pencere_acildi:
@@ -1500,14 +1265,11 @@ def canli_video_karsilastir_veya_izle(
         _pencereyi_tam_ekran_one_getir(pencere_baslik)
         cv2.setMouseCallback(pencere_baslik, _on_mouse)
         pencere_acildi = True
-
     def _ilk_gosterim_tamamla() -> None:
         nonlocal ilk_gosterim_yapildi
         if not ilk_gosterim_yapildi:
             _pencereyi_tam_ekran_one_getir(pencere_baslik)
             ilk_gosterim_yapildi = True
-
-    # İstatistikler ve Skorlar
     skor_a = 0.0
     skor_b = 0.0
     odul_a = 0
@@ -1538,7 +1300,6 @@ def canli_video_karsilastir_veya_izle(
     conf_list_b: List[float] = []
     iou_list_a: List[float] = []
     iou_list_b: List[float] = []
-
     mutabakat_sayisi = 0
     yakin_gecilen_sayisi = 0
     ayrilik_sayisi = 0
@@ -1551,17 +1312,14 @@ def canli_video_karsilastir_veya_izle(
     ikisi_dogru = 0
     notr_sayisi = 0
     otonom_analiz: Optional[Dict[str, Any]] = None
-
     frame_no = 0
     islenen_frame = 0
     t0 = time.time()
     son_fps_zamani = time.time()
     canli_fps = fps
-
     iz_gecmisi: Dict[int, List[Tuple[int, int]]] = {}
     geribildirim_rengi = (245, 158, 11)
     son_karar_ozeti = ""
-
     def _pencere_kapandi_mi() -> bool:
         if not pencere_acildi:
             return False
@@ -1569,12 +1327,8 @@ def canli_video_karsilastir_veya_izle(
             return cv2.getWindowProperty(pencere_baslik, cv2.WND_PROP_VISIBLE) < 1
         except Exception:
             return False
-
     try:
         if iki_asamali_hakem:
-            # -------------------------------------------------------------
-            # AŞAMA 1: TÜM VİDEO ANALİZİ (Penceresiz, tam hızda tarama)
-            # -------------------------------------------------------------
             gunluk_yaz(parent, f"[BİLGİ] Aşama 1/2: Tüm video analiz ediliyor ({toplam_kare} kare)...")
             otonom_motor = None
             if otonom_mod:
@@ -1584,12 +1338,10 @@ def canli_video_karsilastir_veya_izle(
                     fps=fps,
                     kritik_soru_limiti=kritik_soru_limiti,
                 )
-
             sorunlu_kareler: List[Dict[str, Any]] = []
             tahmini_blok_sayisi = 0
             tarama_esigi = min(0.15, float(guven_esigi))
             alt_esik = max(0.18, float(guven_esigi) - 0.14)
-
             while True:
                 ret, frame = cap.read()
                 if not ret:
@@ -1597,11 +1349,9 @@ def canli_video_karsilastir_veya_izle(
                 frame_no += 1
                 islenen_frame += 1
                 fh, fw = frame.shape[:2]
-
                 if otonom_motor is not None:
                     raw_boxes_a, sure_ms_a = _tahminleri_topla_ham_ve_sure(sol_model, frame, tarama_esigi, cihaz)
                     raw_boxes_b, sure_ms_b = _tahminleri_topla_ham_ve_sure(sag_model, frame, tarama_esigi, cihaz)
-
                     boxes_a = _ayni_roi_en_yuksek_conf_filtrele(
                         [dict(b) for b in raw_boxes_a if float(b.get("conf", 0.0)) >= guven_esigi],
                         frame_w=fw,
@@ -1635,24 +1385,20 @@ def canli_video_karsilastir_veya_izle(
                         alt_boxes_a = _tahminleri_topla(sol_model, frame, alt_esik, cihaz)
                     elif not boxes_b and boxes_a:
                         alt_boxes_b = _tahminleri_topla(sag_model, frame, alt_esik, cihaz)
-
                 conf_list_a.extend(b["conf"] for b in boxes_a)
                 conf_list_b.extend(b["conf"] for b in boxes_b)
                 toplam_kutu_a += len(boxes_a)
                 toplam_kutu_b += len(boxes_b)
-
                 if boxes_a:
                     seri_a += 1
                     max_seri_a = max(max_seri_a, seri_a)
                 else:
                     seri_a = 0
-
                 if boxes_b:
                     seri_b += 1
                     max_seri_b = max(max_seri_b, seri_b)
                 else:
                     seri_b = 0
-
                 ayrilik_bilgi = _fikir_ayriligi_analizi(
                     boxes_a,
                     boxes_b,
@@ -1673,7 +1419,6 @@ def canli_video_karsilastir_veya_izle(
                         sure_ms_a=sure_ms_a,
                         sure_ms_b=sure_ms_b,
                     )
-
                 if ayrilik_bilgi["ayrilik_var"]:
                     yeni_kayit = _ayrilik_kaydi_olustur(frame_no, frame, boxes_a, boxes_b, ayrilik_bilgi["sebep"])
                     if not sorunlu_kareler:
@@ -1685,7 +1430,6 @@ def canli_video_karsilastir_veya_izle(
                     mutabakat_sayisi += 1
                     if ayrilik_bilgi["yakin_gecildi"]:
                         yakin_gecilen_sayisi += 1
-
                 if yazici is not None:
                     try:
                         rec_frame, _, _ = _cift_model_kare_ciz(
@@ -1701,7 +1445,6 @@ def canli_video_karsilastir_veya_izle(
                         yazici.write(rec_frame)
                     except Exception:
                         pass
-
                 if on_ilerleme_cb and (islenen_frame == 1 or islenen_frame % 10 == 0):
                     try:
                         on_ilerleme_cb("analiz", islenen_frame, max(toplam_kare, islenen_frame), len(sorunlu_kareler), tahmini_blok_sayisi)
@@ -1712,7 +1455,6 @@ def canli_video_karsilastir_veya_izle(
                             pass
                     except Exception:
                         pass
-
             toplam_kare = max(toplam_kare, islenen_frame)
             cap.release()
             if yazici is not None:
@@ -1722,18 +1464,14 @@ def canli_video_karsilastir_veya_izle(
                 except Exception:
                     pass
                 yazici = None
-
             bloklar = _ayrilik_karelerini_blokla(sorunlu_kareler, max_gap=3)
-            # Uzun videolarda RAM tasarrufu: yalnızca temsilci karenin JPEG baytlarını koru
             for blok in bloklar:
                 temsilci_no = blok["temsilci_kayit"]["frame_no"]
                 for fk in blok["kareler"]:
                     if fk["frame_no"] != temsilci_no:
                         fk["jpeg"] = b""
-
             toplam_blok = len(bloklar)
             toplam_ayrilik_bulunan = len(sorunlu_kareler)
-
             if on_ilerleme_cb:
                 try:
                     on_ilerleme_cb("analiz", islenen_frame, max(1, toplam_kare), toplam_ayrilik_bulunan, toplam_blok)
@@ -1744,21 +1482,15 @@ def canli_video_karsilastir_veya_izle(
                         pass
                 except Exception:
                     pass
-
             gunluk_yaz(
                 parent,
                 f"[OK] Aşama 1/2 tamamlandı: {islenen_frame} kare tarandı. "
                 f"{toplam_ayrilik_bulunan} sıkıntılı kare {toplam_blok} blok (olay) halinde birleştirildi "
                 f"({mutabakat_sayisi} mutabakat, {yakin_gecilen_sayisi} yakın geçilen).",
             )
-
-            # -------------------------------------------------------------
-            # AŞAMA 1.5 (OTONOM MOD): KÖPRÜ + AYNA + BOT-SORT ÖN ÇÖZÜM
-            # -------------------------------------------------------------
             blok_karar_gecmisi: List[Optional[List[Dict[str, Any]]]] = [None] * toplam_blok
             blok_kaynaklari: List[str] = ["manuel"] * toplam_blok
             incelenecek_indeksler: List[int] = list(range(toplam_blok))
-
             if otonom_motor is not None and toplam_blok > 0:
                 def _otonom_ilerleme(b_sira: int, b_toplam: int) -> None:
                     if on_ilerleme_cb:
@@ -1771,7 +1503,6 @@ def canli_video_karsilastir_veya_izle(
                                 pass
                         except Exception:
                             pass
-
                 cozum = otonom_motor.bloklari_otonom_coz(
                     bloklar=bloklar,
                     sol_model=sol_model,
@@ -1788,10 +1519,6 @@ def canli_video_karsilastir_veya_izle(
                     f"[OTONOM] {toplam_blok} bloğun {otonom_cozulen} tanesi otonom çözüldü (Köprü + Ayna + BoT-SORT). "
                     f"Kullanıcı onayına sunulan en kritik blok sayısı: {len(incelenecek_indeksler)}.",
                 )
-
-            # -------------------------------------------------------------
-            # AŞAMA 2: SIKINTILI BLOKLARI (VEYA KRİTİK ONAYLARI) PUANLAMA
-            # -------------------------------------------------------------
             if not incelenecek_indeksler:
                 gunluk_yaz(
                     parent,
@@ -1821,7 +1548,6 @@ def canli_video_karsilastir_veya_izle(
                     temsilci = blok["temsilci_kayit"]
                     blok_kare_sayisi = blok["kare_sayisi"]
                     blok_aralik = f"Kare {blok['baslangic_kare']}-{blok['bitis_kare']}"
-
                     if on_ilerleme_cb:
                         try:
                             on_ilerleme_cb("hakem", k_pos + 1, toplam_incelenecek, toplam_ayrilik_bulunan, blok_kare_sayisi)
@@ -1832,7 +1558,6 @@ def canli_video_karsilastir_veya_izle(
                                 pass
                         except Exception:
                             pass
-
                     ek_bilgi_satiri = ""
                     if otonom_mod:
                         ay = blok.get("ayna_bilgi", {})
@@ -1840,7 +1565,6 @@ def canli_video_karsilastir_veya_izle(
                         ay_a = ayna_etiket.get(ay.get("a", "yok"), "-")
                         ay_b = ayna_etiket.get(ay.get("b", "yok"), "-")
                         ek_bilgi_satiri = f"Ayna Testi: A={ay_a} | B={ay_b}  ||  BoT-SORT Iz: A={iz.get('a', 0)}k | B={iz.get('b', 0)}k"
-
                     ham_kare = _kare_coz_jpeg(temsilci["jpeg"])
                     tum_kararlar = [p for b_res in blok_karar_gecmisi if b_res for p in b_res]
                     ozet_anlik = _gecmisten_ozet_hesapla(tum_kararlar)
@@ -1878,7 +1602,6 @@ def canli_video_karsilastir_veya_izle(
                         otonom_kritik_mod=otonom_mod,
                         ek_bilgi_satiri=ek_bilgi_satiri,
                     )
-
                     mouse_durumu["tiklandi"] = False
                     karar, secilen_idx = _hakem_etkilesim_bekle(
                         pencere_baslik=pencere_baslik,
@@ -1893,7 +1616,6 @@ def canli_video_karsilastir_veya_izle(
                         pencere_kapandi_cb=_pencere_kapandi_mi,
                         ilk_gosterim_cb=_ilk_gosterim_tamamla,
                     )
-
                     if karar == "CIKIS":
                         if otonom_mod:
                             for rem_pos in range(k_pos, toplam_incelenecek):
@@ -1915,7 +1637,6 @@ def canli_video_karsilastir_veya_izle(
                             son_karar_ozeti = "Ilk bloktasiniz"
                             geribildirim_rengi = (245, 158, 11)
                         continue
-
                     kare_puanlari, temsilci_p = _blok_kararini_puanla(
                         karar=karar,
                         blok=blok,
@@ -1929,7 +1650,6 @@ def canli_video_karsilastir_veya_izle(
                         son_karar_ozeti = temsilci_p["ozet"]
                     geribildirim_rengi = renk_sonuc.get(karar, (255, 255, 255))
                     k_pos += 1
-
             tum_kararlar = [p for b_res in blok_karar_gecmisi if b_res for p in b_res]
             ozet_son = _gecmisten_ozet_hesapla(tum_kararlar)
             skor_a = ozet_son["skor_a"]
@@ -1961,7 +1681,6 @@ def canli_video_karsilastir_veya_izle(
             notr_sayisi = ozet_son["notr_sayisi"]
             ayrilik_sayisi = ozet_son["incelenen_ayrilik"]
             incelenen_blok = sum(1 for b in blok_karar_gecmisi if b is not None)
-
             if otonom_motor is not None:
                 otonom_analiz = otonom_motor.sonuclari_derle(
                     bloklar=bloklar,
@@ -1975,11 +1694,7 @@ def canli_video_karsilastir_veya_izle(
                     sol_model_adi=sol_model_adi,
                     sag_model_adi=sag_model_adi,
                 )
-
         else:
-            # -------------------------------------------------------------
-            # CANLI OYNATMA MODU (Tek model izleme veya duraklatmasız çift model)
-            # -------------------------------------------------------------
             _pencereyi_ac()
             while True:
                 ret, frame = cap.read()
@@ -1987,13 +1702,11 @@ def canli_video_karsilastir_veya_izle(
                     break
                 frame_no += 1
                 islenen_frame += 1
-
                 if islenen_frame % 15 == 0:
                     dt = time.time() - son_fps_zamani
                     if dt > 0:
                         canli_fps = 15 / dt
                     son_fps_zamani = time.time()
-
                 if tek_model_modu:
                     model = sol_model if sol_aktif else sag_model
                     ad = sol_model_adi if sol_aktif else sag_model_adi
@@ -2001,10 +1714,8 @@ def canli_video_karsilastir_veya_izle(
                         frame, tracker="bytetrack.yaml", conf=guven_esigi,
                         persist=True, verbose=False, device=cihaz,
                     )[0]
-
                     kutu_adedi = len(sonuc.boxes) if sonuc.boxes is not None else 0
                     display_frame, olcek, off_x, off_y = _letterbox_yerlestir(frame, display_w, display_h)
-
                     if sonuc.boxes is not None and len(sonuc.boxes) > 0:
                         for kutu in sonuc.boxes:
                             x1 = int(round(float(kutu.xyxy[0][0]) * olcek + off_x))
@@ -2014,10 +1725,8 @@ def canli_video_karsilastir_veya_izle(
                             guven = float(kutu.conf[0])
                             cls_id = int(kutu.cls[0]) if kutu.cls is not None else 0
                             cls_adi = model.names.get(cls_id, str(cls_id)) if hasattr(model, "names") else str(cls_id)
-
                             renk = (56, 189, 248) if sol_aktif else (244, 63, 94)
                             cv2.rectangle(display_frame, (x1, y1), (x2, y2), renk, 2)
-
                             if takip_cizgisi and kutu.id is not None:
                                 tid = int(kutu.id[0])
                                 cx, cy = (x1 + x2) // 2, (y1 + y2) // 2
@@ -2028,7 +1737,6 @@ def canli_video_karsilastir_veya_izle(
                                     iz_gecmisi[tid].pop(0)
                                 pts = np.array(iz_gecmisi[tid], dtype=np.int32)
                                 cv2.polylines(display_frame, [pts], isClosed=False, color=renk, thickness=2)
-
                             etiket = f"{cls_adi} %{int(guven * 100)}" if skor_goster else cls_adi
                             (tw, th), _ = cv2.getTextSize(etiket, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)
                             cv2.rectangle(display_frame, (x1, max(0, y1 - th - 6)), (x1 + tw + 6, max(th + 6, y1)), renk, -1)
@@ -2036,12 +1744,10 @@ def canli_video_karsilastir_veya_izle(
                                 display_frame, etiket, (x1 + 3, max(th, y1 - 3)),
                                 cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1, cv2.LINE_AA,
                             )
-
                     if hud_goster:
                         hud_bg = display_frame.copy()
                         cv2.rectangle(hud_bg, (0, 0), (display_w, 48), (8, 20, 36), -1)
                         cv2.addWeighted(hud_bg, 0.75, display_frame, 0.25, 0, display_frame)
-
                         cv2.putText(display_frame, f"MODEL: {ad}", (18, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (56, 189, 248), 2)
                         cv2.putText(display_frame, f"Kare: {frame_no}/{toplam_kare}", (340, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1)
                         cv2.putText(display_frame, f"Kutu: {kutu_adedi}", (560, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
@@ -2050,11 +1756,9 @@ def canli_video_karsilastir_veya_izle(
                 else:
                     boxes_a = _tahminleri_topla(sol_model, frame, guven_esigi, cihaz)
                     boxes_b = _tahminleri_topla(sag_model, frame, guven_esigi, cihaz)
-
                     alt_esik = max(0.18, guven_esigi - 0.14)
                     alt_boxes_a = _tahminleri_topla(sol_model, frame, alt_esik, cihaz) if (not boxes_a and boxes_b) else None
                     alt_boxes_b = _tahminleri_topla(sag_model, frame, alt_esik, cihaz) if (not boxes_b and boxes_a) else None
-
                     conf_list_a.extend(b["conf"] for b in boxes_a)
                     conf_list_b.extend(b["conf"] for b in boxes_b)
                     toplam_kutu_a += len(boxes_a)
@@ -2069,7 +1773,6 @@ def canli_video_karsilastir_veya_izle(
                         max_seri_b = max(max_seri_b, seri_b)
                     else:
                         seri_b = 0
-
                     fh, fw = frame.shape[:2]
                     ayrilik_bilgi = _fikir_ayriligi_analizi(
                         boxes_a,
@@ -2086,7 +1789,6 @@ def canli_video_karsilastir_veya_izle(
                         mutabakat_sayisi += 1
                         if ayrilik_bilgi["yakin_gecildi"]:
                             yakin_gecilen_sayisi += 1
-
                     display_frame, _, _ = _cift_model_kare_ciz(
                         frame, boxes_a, boxes_b, display_w, display_h,
                         sol_model_adi, sag_model_adi, skor_goster=skor_goster,
@@ -2102,16 +1804,13 @@ def canli_video_karsilastir_veya_izle(
                             frame_no, toplam_kare,
                             hud_goster=True,
                         )
-
                 if yazici is not None:
                     try:
                         yazici.write(display_frame)
                     except Exception:
                         pass
-
                 cv2.imshow(pencere_baslik, display_frame)
                 _ilk_gosterim_tamamla()
-
                 key = cv2.waitKey(max(1, int(1000 / fps))) & 0xFF
                 if key in (ord("q"), ord("Q"), 27) or _pencere_kapandi_mi():
                     gunluk_yaz(parent, "[BİLGİ] Kullanıcı video oynatmayı durdurdu.")
@@ -2125,7 +1824,6 @@ def canli_video_karsilastir_veya_izle(
                             break
                     if not ret:
                         break
-
     finally:
         if cap.isOpened():
             cap.release()
@@ -2142,11 +1840,8 @@ def canli_video_karsilastir_veya_izle(
                 pass
             cv2.destroyAllWindows()
             cv2.waitKey(1)
-
     gecen_sure = max(0.1, time.time() - t0)
     gunluk_yaz(parent, f"[OK] Video analizi {gecen_sure:.1f} saniyede tamamlandı ({islenen_frame} kare işlendi).")
-
-    # Sonuç İstatistiklerini Derle
     toplam_karar_a = odul_a + ceza_sayisi_a
     toplam_karar_b = odul_b + ceza_sayisi_b
     dogruluk_a = (odul_a / toplam_karar_a * 100) if toplam_karar_a > 0 else 100.0
@@ -2155,7 +1850,6 @@ def canli_video_karsilastir_veya_izle(
     ort_conf_b = float(np.mean(conf_list_b)) if conf_list_b else 0.0
     ort_iou_a = float(np.mean(iou_list_a)) if iou_list_a else 0.0
     ort_iou_b = float(np.mean(iou_list_b)) if iou_list_b else 0.0
-
     stats = {
         "analiz_modu": "otonom" if otonom_mod else "manuel",
         "toplam_sure_sn": round(gecen_sure, 2),
@@ -2206,8 +1900,6 @@ def canli_video_karsilastir_veya_izle(
     }
     if otonom_analiz is not None:
         stats["otonom_analiz"] = otonom_analiz
-
-    # Rapor PNG Oluşturma
     png_yolu = None
     if rapor_kaydet and not tek_model_modu and islenen_frame > 5:
         if on_ilerleme_cb:
@@ -2230,19 +1922,13 @@ def canli_video_karsilastir_veya_izle(
             gunluk_yaz(parent, f"[RAPOR] Hakem karşılaştırma raporu kaydedildi: {png_yolu}")
         except Exception as e:
             gunluk_yaz(parent, f"[UYARI] Rapor PNG oluşturulamadı: {e}")
-
     stats["png_yolu"] = str(png_yolu) if png_yolu else None
-
-    # Callback varsa tetikle
     if on_tamamlandi_cb:
         try:
             on_tamamlandi_cb(stats)
         except Exception:
             pass
-
     return stats
-
-
 def modelleri_videoda_karsilastir(
     video_yolu, sol_model_yolu, sag_model_yolu, sol_model_adi="Model A", sag_model_adi="Model B",
     guven_esigi=0.35, frame_boyutu=(640, 640), parent=None,

@@ -1,8 +1,6 @@
-import os
 import subprocess
 import threading
 import sys
-
 def masaustu_bildirim_gonder(baslik: str, mesaj: str, durum: str = "info"):
     """
     Windows masaüstü bildirim sistemi.
@@ -11,7 +9,6 @@ def masaustu_bildirim_gonder(baslik: str, mesaj: str, durum: str = "info"):
     """
     def _worker():
         basarili = False
-        # 1. YÖNTEM: Plyer (Varsa ve destekliyorsa)
         try:
             from plyer import notification
             notification.notify(
@@ -23,13 +20,10 @@ def masaustu_bildirim_gonder(baslik: str, mesaj: str, durum: str = "info"):
             basarili = True
         except Exception:
             pass
-
-        # 2. YÖNTEM: Windows Native PowerShell Toast Notification
         if not basarili and sys.platform.startswith("win"):
             try:
                 temiz_baslik = str(baslik).replace("'", " ").replace('"', ' ').replace("\n", " ")[:60]
                 temiz_mesaj = str(mesaj).replace("'", " ").replace('"', ' ').replace("\n", " ")[:250]
-                
                 ps_script = (
                     "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null; "
                     "$t = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02); "
@@ -49,9 +43,7 @@ def masaustu_bildirim_gonder(baslik: str, mesaj: str, durum: str = "info"):
                 basarili = True
             except Exception:
                 pass
-
     threading.Thread(target=_worker, daemon=True).start()
-
 if __name__ == "__main__":
     masaustu_bildirim_gonder("EVREN AI - Model Başarılı", "Eğitim tamamlandı! mAP@50: %91.5")
     print("Bildirim tetiklendi.")

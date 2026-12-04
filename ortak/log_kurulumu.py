@@ -1,22 +1,15 @@
 """Dosya logunu ve stdout/stderr yönlendirmesini kurar."""
-
 import logging
 import sys
 from datetime import datetime
-
-
 class StreamToLogger:
     def __init__(self, logger, log_level=logging.INFO):
         self.logger = logger
         self.log_level = log_level
-
     def write(self, buffer):
         for satir in buffer.rstrip().splitlines():
             if satir.strip(): self.logger.log(self.log_level, satir.rstrip())
-
     def flush(self): return None
-
-
 def loglamayi_kur(proje_koku):
     """Oturum log dosyasını oluşturur ve yolunu döndürür."""
     log_klasoru = proje_koku / "logs"

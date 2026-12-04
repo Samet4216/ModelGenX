@@ -1,36 +1,25 @@
 """POYRAZ arayüzünün ortak renk ve tipografi değerleri."""
-
-# Ana Zemin ve Yapı Renkleri (Siyah & Derin Lacivert Estetiği)
-BG_APP = "#030712"        # Saf OLED Derin Siyah Zemin
-BG_SIDEBAR = "#050c18"    # Koyu Lacivert Kenar Çubuğu
-BG_TOPBAR = "#050c18"     # Koyu Lacivert Üst Çubuk
-BG_PANEL = "#09172a"      # Çalışma Alanı Üst Başlık Çubuğu
-BG_PANEL_ALT = "#071222"  # İkincil Panel Zemini
-BG_HOVER = "#0e2a4a"      # Vurgulu Gezinme Rengi
-BG_ACTIVE = "#0284c7"     # Aktif Seçim Rengi
-BG_TERMINAL = "#020408"   # Saf Siyah Terminal Paneli
-
-# Kenarlık ve Çizgiler
-BORDER = "#162e4a"        # Derin Mavi/Lacivert Çerçeve
-CARD_BG = "#0c1b2f"       # Şık Derin Lacivert Kart Zemini
-CARD_BORDER = "#1e3a5f"   # Belirgin Estetik Kart Kenarlığı
-
-# Temel Vurgular (Elektrik Mavi & Siber Renkler)
-ACCENT = "#38bdf8"        # Elektrik Camgöbeği (Cyan)
-ACCENT_DARK = "#0284c7"   # Canlı Kobalt Mavi
-SUCCESS = "#10b981"       # Canlı Zümrüt Yeşili
-WARNING = "#fbbf24"       # Canlı Kehribar Sarısı
-DANGER = "#f43f5e"        # Canlı Kırmızı / Mercan
-
-# Tipografi Renkleri (Siyah-Beyaz Yüksek Kontrast)
-TEXT = "#ffffff"          # Net Saf Beyaz
-TEXT_MUTED = "#94a3b8"    # Açık Slate Grisi
-TEXT_DIM = "#64748b"      # İkincil Soluk Gri
-
+BG_APP = "#030712"
+BG_SIDEBAR = "#050c18"
+BG_TOPBAR = "#050c18"
+BG_PANEL = "#09172a"
+BG_PANEL_ALT = "#071222"
+BG_HOVER = "#0e2a4a"
+BG_ACTIVE = "#0284c7"
+BG_TERMINAL = "#020408"
+BORDER = "#162e4a"
+CARD_BG = "#0c1b2f"
+CARD_BORDER = "#1e3a5f"
+ACCENT = "#38bdf8"
+ACCENT_DARK = "#0284c7"
+SUCCESS = "#10b981"
+WARNING = "#fbbf24"
+DANGER = "#f43f5e"
+TEXT = "#ffffff"
+TEXT_MUTED = "#94a3b8"
+TEXT_DIM = "#64748b"
 FONT = "Segoe UI"
 MONO = "Consolas"
-
-# Sol kenar menüsü ve anasayfa kartları için CANLI, ENERJİK ve MODERN renk paleti
 SECTION_COLORS = {
     "general": {
         "dot": "#38bdf8",
@@ -40,7 +29,6 @@ SECTION_COLORS = {
         "border": "#173b5e",
         "card_bg": "#081626",
     },
-    # red: Frame Çekme & Video - Canlı Elektrik Kırmızı / Yakut
     "red": {
         "dot": "#ff4d6d",
         "base": "#be123c",
@@ -49,7 +37,6 @@ SECTION_COLORS = {
         "border": "#4a1525",
         "card_bg": "#140912",
     },
-    # blue: Veriseti Oluşturma - Canlı Siber Kobalt / Gök Mavisi
     "blue": {
         "dot": "#38bdf8",
         "base": "#0284c7",
@@ -58,7 +45,6 @@ SECTION_COLORS = {
         "border": "#173b5e",
         "card_bg": "#081626",
     },
-    # purple: Etiket İşlemleri - Canlı Neon Mor / Menekşe
     "purple": {
         "dot": "#c084fc",
         "base": "#7c3aed",
@@ -67,7 +53,6 @@ SECTION_COLORS = {
         "border": "#3b1c54",
         "card_bg": "#120a1c",
     },
-    # green: Analiz & Temizlik - Canlı Zümrüt / Nane Yeşili
     "green": {
         "dot": "#34d399",
         "base": "#059669",
@@ -76,7 +61,6 @@ SECTION_COLORS = {
         "border": "#133d2c",
         "card_bg": "#071712",
     },
-    # orange: Turuncu - Canlı Siber Turuncu / Kehribar
     "orange": {
         "dot": "#fb923c",
         "base": "#c2410c",
@@ -85,7 +69,6 @@ SECTION_COLORS = {
         "border": "#4d1d08",
         "card_bg": "#150903",
     },
-    # gray: Gri - Şık Grafit / Slate Gri
     "gray": {
         "dot": "#94a3b8",
         "base": "#334155",
@@ -94,7 +77,6 @@ SECTION_COLORS = {
         "border": "#1e293b",
         "card_bg": "#0c1117",
     },
-    # helper: Yardımcılar
     "helper": {
         "dot": "#94a3b8",
         "base": "#1e293b",
@@ -104,9 +86,7 @@ SECTION_COLORS = {
         "card_bg": "#0a101d",
     },
 }
-
 MODULE_THEMES = {
-    # Kategori renkleri (menu_config.json içindeki theme değerine göre):
     "blue": {
         "accent": "#38bdf8",
         "btn": "#0284c7",
@@ -171,8 +151,6 @@ MODULE_THEMES = {
         "active": "#0ea5e9",
     },
 }
-
-
 def get_module_theme(theme_key):
     """Verilen tema anahtarına (blue, green, red, purple) göre renk paletini döndürür."""
     return MODULE_THEMES.get(theme_key, MODULE_THEMES["general"])

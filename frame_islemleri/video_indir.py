@@ -1,11 +1,9 @@
 """YouTube video ve playlist indirme modern siber arayüzü."""
-
 import threading
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox
-
-from arayuz.embedded import create_tk_dialog, create_tk_panel
+from arayuz.embedded import create_tk_panel
 from arayuz.tema import get_module_theme
 from frame_islemleri.video_indir_bulut import BulutSenkronPaneli
 from frame_islemleri.video_indir_diyaloglar import PlaylistDetayPenceresi, TekilVideoDetayPenceresi
@@ -18,39 +16,28 @@ from ortak.arayuz import pencereyi_ortala
 from ortak.indirme_servisi import indiriciyi_guncelle
 from ortak.log import gunluk_yaz
 from ortak.ortak_video_gecmisi import OrtakVideoGecmisi
-
-# =============================================================================
-# TEMA VE RENK PALETİ (POYRAZ OLED Siyah & Koyu Siber Kırmızı Estetiği)
-# =============================================================================
 TEMA = get_module_theme("red")
-BG_APP = "#030712"          # Saf OLED Siyah Zemin
-BG_CARD = "#081322"         # Derin Lacivert Kart Zemin
-BG_CARD_ALT = "#0d1c30"     # İç Kart & Girdi Alanı Zemini
-BG_CARD_ACTIVE = "#102a4a"  # Seçili Kart Zemini
-BG_ENTRY = "#040b15"        # Zifiri Siyah Girdi Kutusu
-BORDER = "#172b42"          # Kart Çerçevesi
-BORDER_ACTIVE = "#0284c7"   # Vurgulu Çerçeve
-BORDER_RED = "#be123c"      # Kırmızı Vurgulu Çerçeve
-
-TEXT = "#ffffff"            # Saf Beyaz Metin
-TEXT_MUTED = "#cbd5e1"      # Net Açık Slate Grisi
-TEXT_DIM = "#94a3b8"        # İkincil Açıklama Metni
-
-PRIMARY = "#BE123C"         # Canlı Kırmızı / Mercan
+BG_APP = "#030712"
+BG_CARD = "#081322"
+BG_CARD_ALT = "#0d1c30"
+BG_CARD_ACTIVE = "#102a4a"
+BG_ENTRY = "#040b15"
+BORDER = "#172b42"
+BORDER_ACTIVE = "#0284c7"
+BORDER_RED = "#be123c"
+TEXT = "#ffffff"
+TEXT_MUTED = "#cbd5e1"
+TEXT_DIM = "#94a3b8"
+PRIMARY = "#BE123C"
 PRIMARY_HOVER = "#E11D48"
-ACCENT_BLUE = "#38bdf8"     # Gök Mavisi
-ACCENT_CYAN = "#00d2ff"     # Neon Camgöbeği
-SUCCESS_GREEN = "#10b981"   # Neon Yeşil (Tamamlandı Rengi)
+ACCENT_BLUE = "#38bdf8"
+ACCENT_CYAN = "#00d2ff"
+SUCCESS_GREEN = "#10b981"
 DANGER = "#f43f5e"
-
 ORTAK_GECMIS = OrtakVideoGecmisi()
 ORTAK_KAYITLAR = []
-
-
 SON_AKTIF_PANEL = None
 BEKLEYEN_DIS_URLLER = []
-
-
 def gecmisten_video_indir(url, baslik="", parent_widget=None):
     """İndirme geçmişindeki bir bağlantıyı Video İndirici ekranına döndürerek anında indirmeye başlatır."""
     global SON_AKTIF_PANEL
@@ -68,8 +55,6 @@ def gecmisten_video_indir(url, baslik="", parent_widget=None):
         SON_AKTIF_PANEL.gecmisten_indir_baslat(url, baslik=baslik)
         return True
     return False
-
-
 def disaridan_kuyruga_ekle(url_listesi, parent_uygulama=None):
     """Dış modüllerden (ör. Video Geçmişi) gelen videoları Video İndirici kuyruğuna aktarır."""
     global SON_AKTIF_PANEL, BEKLEYEN_DIS_URLLER
@@ -83,15 +68,11 @@ def disaridan_kuyruga_ekle(url_listesi, parent_uygulama=None):
         BEKLEYEN_DIS_URLLER.clear()
         return SON_AKTIF_PANEL.kuyruk_toplu_ekle(aktar)
     return len(url_listesi)
-
-
 def arayuzden_calistir(parent=None):
     if parent is None:
         return False
     VideoIndiriciPaneli(parent)
     return True
-
-
 class VideoIndiriciPaneli:
     def __init__(self, parent):
         self.parent = parent
@@ -100,19 +81,14 @@ class VideoIndiriciPaneli:
         self.pencere.geometry("1060x720")
         self.pencere.configure(bg=BG_APP)
         pencereyi_ortala(self.pencere, parent)
-
         self.log = lambda mesaj: gunluk_yaz(self.parent, mesaj)
-
-        # Değişkenler
         self.url_var = tk.StringVar()
         varsayilan_klasor = str(Path.home() / "Downloads" / "ModelGenX_Videolar")
         self.klasor_var = tk.StringVar(value=varsayilan_klasor)
         self.isci_var = tk.StringVar(value="4")
         self.format_secimi = tk.StringVar(value="Orijinal")
         self.ozel_cozunurluk_var = tk.StringVar(value="")
-
-        # Kuyruk ve 4 Paralel Slot İlerleme Durumu
-        self.kuyruk = []  # [{"url": ..., "title": ..., "duration": ..., "status": "hazir"}]
+        self.kuyruk = []
         self.aktif_indiriliyor = False
         self._slot_sayisi = 4
         self._slot_durumlari = [
@@ -121,30 +97,19 @@ class VideoIndiriciPaneli:
         ]
         self._slot_widgetlari = []
         self._son_bilgi = None
-
         self._kur_arayuz()
-
         global SON_AKTIF_PANEL, BEKLEYEN_DIS_URLLER
         SON_AKTIF_PANEL = self
         if BEKLEYEN_DIS_URLLER:
             aktar = list(BEKLEYEN_DIS_URLLER)
             BEKLEYEN_DIS_URLLER.clear()
             self.kuyruk_toplu_ekle(aktar)
-
-        # Kayitli Supabase oturumu BulutSenkronPaneli tarafindan arka planda geri yuklenir.
-
     def _kur_arayuz(self):
         ana = tk.Frame(self.pencere, bg=BG_APP, padx=16, pady=12)
         ana.pack(fill="both", expand=True)
         ana.columnconfigure(0, weight=1)
-
-        # =========================================================================
-        # ÜST BAR: BULUT SENKRON HAPI
-        # =========================================================================
         self.ust_bar = tk.Frame(ana, bg=BG_APP)
         self.ust_bar.pack(fill="x", pady=(0, 6))
-
-        # Sağ: Kompakt Bulut Durumu Butonu (Açılır Akordiyon Tetikleyici)
         self.bulut_acik = False
         self.bulut_durum_metni = tk.StringVar()
         self.bulut_pill = tk.Button(
@@ -165,13 +130,7 @@ class VideoIndiriciPaneli:
         )
         self.bulut_pill.pack(side="right")
         self._bulut_pill_guncelle()
-
-        # Ekranın üstünden kayan bağımsız bulut overlay paneli
         self._kur_kayan_bulut_paneli()
-
-        # =========================================================================
-        # KART 1: İNDİRME KAYNAĞI, KUYRUK & ÇÖZÜNÜRLÜK AYARLARI
-        # =========================================================================
         kart1 = tk.LabelFrame(
             ana,
             text=" 1. Video Bağlantısı & Çözünürlük Seçimi ",
@@ -187,11 +146,8 @@ class VideoIndiriciPaneli:
         )
         kart1.pack(fill="x", pady=(0, 10))
         kart1.columnconfigure(0, weight=1)
-
-        # URL Giriş Satırı
         url_header = tk.Frame(kart1, bg=BG_CARD)
         url_header.pack(fill="x", pady=(0, 4))
-
         tk.Label(
             url_header,
             text="Video veya Playlist URL'si:",
@@ -199,7 +155,6 @@ class VideoIndiriciPaneli:
             fg=TEXT,
             font=("Segoe UI", 9, "bold"),
         ).pack(side="left")
-
         self.tur_rozet = tk.Label(
             url_header,
             text="Bekleniyor",
@@ -214,11 +169,9 @@ class VideoIndiriciPaneli:
             highlightbackground=BORDER,
         )
         self.tur_rozet.pack(side="right")
-
         url_input_satir = tk.Frame(kart1, bg=BG_CARD)
         url_input_satir.pack(fill="x", pady=(0, 8))
         url_input_satir.columnconfigure(0, weight=1)
-
         self.url_entry = tk.Entry(
             url_input_satir,
             textvariable=self.url_var,
@@ -235,7 +188,6 @@ class VideoIndiriciPaneli:
         self.url_entry.grid(row=0, column=0, sticky="ew", ipady=5, padx=(0, 6))
         self.url_entry.bind("<Return>", lambda _e: self._kuyruga_ekle())
         self.url_var.trace_add("write", self._url_degisti)
-
         tk.Button(
             url_input_satir,
             text="📋 Panodan Yapıştır",
@@ -250,7 +202,6 @@ class VideoIndiriciPaneli:
             padx=10,
             pady=4,
         ).grid(row=0, column=1, padx=(0, 4))
-
         tk.Button(
             url_input_satir,
             text="+ Listeye Ekle",
@@ -265,11 +216,8 @@ class VideoIndiriciPaneli:
             padx=12,
             pady=4,
         ).grid(row=0, column=2)
-
-        # Çözünürlük Hapları Satırı (Parantezsiz & Orijinal Dahil)
         cozunurluk_bar = tk.Frame(kart1, bg=BG_CARD)
         cozunurluk_bar.pack(fill="x", pady=(2, 8))
-
         tk.Label(
             cozunurluk_bar,
             text="Çözünürlük:",
@@ -277,11 +225,9 @@ class VideoIndiriciPaneli:
             fg=TEXT_MUTED,
             font=("Segoe UI", 9, "bold"),
         ).pack(side="left", padx=(0, 8))
-
         format_secenekleri = [
             ("Orijinal", "🎬 Orijinal"),
         ]
-
         self.format_butonlari = {}
         for kod, etiket in format_secenekleri:
             secili = (self.format_secimi.get() == kod)
@@ -303,8 +249,6 @@ class VideoIndiriciPaneli:
             )
             btn.pack(side="left", padx=3)
             self.format_butonlari[kod] = btn
-
-        # Özel Çözünürlük Alanı (Piksel boyutu girişi)
         self.btn_ozel_format = tk.Button(
             cozunurluk_bar,
             text="🎯 Özel:",
@@ -322,7 +266,6 @@ class VideoIndiriciPaneli:
             pady=3,
         )
         self.btn_ozel_format.pack(side="left", padx=(8, 3))
-
         self.entry_ozel_format = tk.Entry(
             cozunurluk_bar,
             textvariable=self.ozel_cozunurluk_var,
@@ -339,12 +282,9 @@ class VideoIndiriciPaneli:
         self.entry_ozel_format.pack(side="left", padx=(0, 4), ipady=3)
         self.entry_ozel_format.bind("<FocusIn>", lambda _e: self._ozel_format_sec())
         self.entry_ozel_format.bind("<KeyRelease>", lambda _e: self._ozel_format_degisti())
-
-        # Kayıt Klasörü Satırı
         klasor_satir = tk.Frame(kart1, bg=BG_CARD)
         klasor_satir.pack(fill="x", pady=(2, 0))
         klasor_satir.columnconfigure(0, weight=1)
-
         klasor_girisi = tk.Entry(
             klasor_satir,
             textvariable=self.klasor_var,
@@ -358,7 +298,6 @@ class VideoIndiriciPaneli:
             highlightbackground=BORDER,
         )
         klasor_girisi.grid(row=0, column=0, sticky="ew", ipady=5, padx=(0, 6))
-
         tk.Button(
             klasor_satir,
             text="📂 Klasör Seç",
@@ -373,10 +312,6 @@ class VideoIndiriciPaneli:
             padx=12,
             pady=4,
         ).grid(row=0, column=1)
-
-        # =========================================================================
-        # KART 2: VİDEO VE KUYRUK ÖNİZLEMESİ
-        # =========================================================================
         self.kart_onizleme = tk.LabelFrame(
             ana,
             text=" 2. İndirme Kuyruğu & Video Önizlemesi ",
@@ -391,15 +326,9 @@ class VideoIndiriciPaneli:
             highlightbackground=BORDER,
         )
         self.kart_onizleme.pack(fill="x", pady=(0, 10))
-
-        # Kaydırılabilir Kuyruk Listesi
         self.kuyruk_kapsayici = tk.Frame(self.kart_onizleme, bg=BG_CARD)
         self.kuyruk_kapsayici.pack(fill="x")
         self._kuyruk_gorunumunu_yenile()
-
-        # =========================================================================
-        # SABİT ALT BAŞLAT BUTONU (Arka plan kutusuz, doğrudan ekran üzerinde)
-        # =========================================================================
         self.baslat_btn = tk.Button(
             ana,
             text="⬇  İndirmeyi Başlat",
@@ -415,10 +344,6 @@ class VideoIndiriciPaneli:
             pady=8,
         )
         self.baslat_btn.pack(side="bottom", anchor="e", pady=(8, 0))
-
-        # =========================================================================
-        # KART 3: CANLI İNDİRME MONİTÖRÜ (SABİT İLERLEME & MONOTON PROGRESS)
-        # =========================================================================
         kart_monitor = tk.LabelFrame(
             ana,
             text=" 3. Canlı İndirme Monitörü ",
@@ -433,7 +358,6 @@ class VideoIndiriciPaneli:
             highlightbackground=BORDER,
         )
         kart_monitor.pack(fill="both", expand=True, pady=(0, 6))
-
         self._slot_widgetlari = []
         for s_idx in range(self._slot_sayisi):
             slot_f = tk.Frame(
@@ -447,10 +371,8 @@ class VideoIndiriciPaneli:
                 pady=8,
             )
             slot_f.pack(fill="x", expand=True, pady=3)
-
             ust = tk.Frame(slot_f, bg=BG_CARD_ALT)
             ust.pack(fill="x", pady=(0, 5))
-
             badge = tk.Label(
                 ust,
                 text=f"T{s_idx + 1}",
@@ -461,7 +383,6 @@ class VideoIndiriciPaneli:
                 pady=1,
             )
             badge.pack(side="left", padx=(0, 8))
-
             baslik_lbl = tk.Label(
                 ust,
                 text="Hazır · Bekleniyor...",
@@ -471,7 +392,6 @@ class VideoIndiriciPaneli:
                 anchor="w",
             )
             baslik_lbl.pack(side="left", fill="x", expand=True)
-
             yuzde_lbl = tk.Label(
                 ust,
                 text="%0",
@@ -485,7 +405,6 @@ class VideoIndiriciPaneli:
                 highlightbackground=BORDER,
             )
             yuzde_lbl.pack(side="right")
-
             detay_lbl = tk.Label(
                 ust,
                 text="",
@@ -495,7 +414,6 @@ class VideoIndiriciPaneli:
                 padx=8,
             )
             detay_lbl.pack(side="right")
-
             p_canvas = tk.Canvas(
                 slot_f,
                 height=10,
@@ -505,7 +423,6 @@ class VideoIndiriciPaneli:
             )
             p_canvas.pack(fill="x")
             p_canvas.bind("<Configure>", lambda _e, idx=s_idx: self._slot_bar_ciz(idx))
-
             self._slot_widgetlari.append({
                 "frame": slot_f,
                 "badge": badge,
@@ -514,12 +431,8 @@ class VideoIndiriciPaneli:
                 "yuzde": yuzde_lbl,
                 "canvas": p_canvas,
             })
-
-        # Alt Özet Şeridi
         mon_alt = tk.Frame(kart_monitor, bg=BG_CARD)
         mon_alt.pack(fill="x", pady=(6, 0))
-
-        # Sol taraf boş bırakıldı (İstenen '4 Paralel Thread Kanalı Hazır' gri yazısı kaldırıldı)
         self.detay_lbl = tk.Label(
             mon_alt,
             text="",
@@ -528,7 +441,6 @@ class VideoIndiriciPaneli:
             font=("Segoe UI", 8),
         )
         self.detay_lbl.pack(side="left")
-
         self.sayac_lbl = tk.Label(
             mon_alt,
             text="İndirilen: 0  |  Atlanan: 0  |  Hata: 0",
@@ -537,10 +449,6 @@ class VideoIndiriciPaneli:
             font=("Segoe UI", 8, "bold"),
         )
         self.sayac_lbl.pack(side="right")
-
-    # =========================================================================
-    # FORM & ETKİLEŞİM MANTIĞI
-    # =========================================================================
     def _format_belirle(self, secilen):
         self.format_secimi.set(secilen)
         for kod, btn in self.format_butonlari.items():
@@ -559,7 +467,6 @@ class VideoIndiriciPaneli:
         if hasattr(self, "entry_ozel_format"):
             self.entry_ozel_format.configure(highlightbackground=BORDER)
         self._alt_ozeti_guncelle()
-
     def _ozel_format_sec(self):
         val = self.ozel_cozunurluk_var.get().strip() or "1440p"
         if not self.ozel_cozunurluk_var.get().strip():
@@ -580,12 +487,10 @@ class VideoIndiriciPaneli:
         if hasattr(self, "entry_ozel_format"):
             self.entry_ozel_format.configure(highlightbackground=ACCENT_CYAN)
         self._alt_ozeti_guncelle()
-
     def _ozel_format_degisti(self):
         val = self.ozel_cozunurluk_var.get().strip()
         if val:
             self._ozel_format_sec()
-
     def _url_degisti(self, *_args):
         url = self.url_var.get().strip().lower()
         if not url:
@@ -596,23 +501,19 @@ class VideoIndiriciPaneli:
             self.tur_rozet.configure(text="🎬 Tekil Video", fg=SUCCESS_GREEN, bg="#0a2a1b")
         else:
             self.tur_rozet.configure(text="Geçersiz Bağlantı", fg=DANGER, bg="#2a0a10")
-
     def _panodan_yapistir(self):
         try:
             pano = self.pencere.clipboard_get().strip()
             if pano:
                 self.url_var.set(pano)
-                # Otomatik kuyruğa ekle
                 self._kuyruga_ekle()
         except Exception:
             pass
-
     def _klasor_sec(self):
         yol = filedialog.askdirectory(parent=self.pencere, title="Kayıt Klasörü Seçin")
         if yol:
             self.klasor_var.set(yol)
             self._alt_ozeti_guncelle()
-
     def kuyruk_toplu_ekle(self, url_listesi):
         """Dış modüllerden gelen URL listesini kuyruğa ekler ve arka planda bilgilerini çeker."""
         eklenen = 0
@@ -634,7 +535,6 @@ class VideoIndiriciPaneli:
             }
             self.kuyruk.append(yeni_oge)
             eklenen += 1
-
             def _bilgi_cek(oge=yeni_oge):
                 try:
                     info = video_bilgisi_al(oge["url"])
@@ -649,15 +549,12 @@ class VideoIndiriciPaneli:
                         self.pencere.after(0, self._alt_ozeti_guncelle)
                 except Exception:
                     pass
-
             threading.Thread(target=_bilgi_cek, daemon=True).start()
-
         self._kuyruk_gorunumunu_yenile()
         self._alt_ozeti_guncelle()
         if eklenen > 0:
             self.log(f"[AVCI -> İNDİRİCİ] {eklenen} adet onaylı video indirme kuyruğuna aktarıldı.")
         return eklenen
-
     def gecmisten_indir_baslat(self, url, baslik=""):
         """Ortak geçmişten seçilen bir videoyu kuyruğa ekleyip (zorla_indir=True) indirmeyi hemen başlatır."""
         url = str(url or "").strip()
@@ -682,7 +579,6 @@ class VideoIndiriciPaneli:
                 "zorla_indir": True,
             }
             self.kuyruk.append(yeni_oge)
-
             def _bilgi_cek(oge=yeni_oge):
                 try:
                     info = video_bilgisi_al(oge["url"])
@@ -694,15 +590,12 @@ class VideoIndiriciPaneli:
                         self.pencere.after(0, self._alt_ozeti_guncelle)
                 except Exception:
                     pass
-
             threading.Thread(target=_bilgi_cek, daemon=True).start()
-
         self._kuyruk_gorunumunu_yenile()
         self._alt_ozeti_guncelle()
         self.log(f"[GEÇMİŞ -> İNDİRİCİ] '{baslik or url}' yeniden indirilmek üzere başlatılıyor...")
         if not self.aktif_indiriliyor:
             self.pencere.after(80, self._indirmeyi_tetikle)
-
     def yarim_kalanlari_devam_ettir(self, url_listesi):
         """Ortak geçmişteki yarım kalan (pending) videoları topluca kuyruğa ekleyip indirmeyi başlatır."""
         eklenen = 0
@@ -729,7 +622,6 @@ class VideoIndiriciPaneli:
             }
             self.kuyruk.append(yeni_oge)
             eklenen += 1
-
             def _bilgi_cek(oge=yeni_oge):
                 try:
                     info = video_bilgisi_al(oge["url"])
@@ -741,9 +633,7 @@ class VideoIndiriciPaneli:
                         self.pencere.after(0, self._alt_ozeti_guncelle)
                 except Exception:
                     pass
-
             threading.Thread(target=_bilgi_cek, daemon=True).start()
-
         self._kuyruk_gorunumunu_yenile()
         self._alt_ozeti_guncelle()
         if eklenen > 0:
@@ -751,7 +641,6 @@ class VideoIndiriciPaneli:
             if not self.aktif_indiriliyor:
                 self.pencere.after(120, self._indirmeyi_tetikle)
         return eklenen
-
     def _kuyruga_ekle(self):
         url = self.url_var.get().strip()
         if not url:
@@ -759,12 +648,9 @@ class VideoIndiriciPaneli:
         if not youtube_url_dogrula(url):
             messagebox.showwarning("Geçersiz Bağlantı", "Lütfen geçerli bir YouTube URL'si girin.", parent=self.pencere)
             return
-
-        # Kuyrukta zaten var mı kontrol et
         if any(item["url"] == url for item in self.kuyruk):
             messagebox.showinfo("Bilgi", "Bu video zaten indirme listesinde ekli.", parent=self.pencere)
             return
-
         yeni_oge = {
             "url": url,
             "title": "Bilgi alınıyor...",
@@ -779,8 +665,6 @@ class VideoIndiriciPaneli:
         self.url_var.set("")
         self._kuyruk_gorunumunu_yenile()
         self._alt_ozeti_guncelle()
-
-        # Arka planda video bilgilerini (başlık, süre) çek
         def _bilgi_cek(oge=yeni_oge):
             info = video_bilgisi_al(oge["url"])
             if info:
@@ -793,18 +677,14 @@ class VideoIndiriciPaneli:
                 self._son_bilgi = info
                 self.pencere.after(0, self._kuyruk_gorunumunu_yenile)
                 self.pencere.after(0, self._alt_ozeti_guncelle)
-
         threading.Thread(target=_bilgi_cek, daemon=True).start()
-
     def _kuyruktan_cikar(self, url):
         self.kuyruk = [item for item in self.kuyruk if item["url"] != url]
         self._kuyruk_gorunumunu_yenile()
         self._alt_ozeti_guncelle()
-
     def _kuyruk_gorunumunu_yenile(self):
         for w in self.kuyruk_kapsayici.winfo_children():
             w.destroy()
-
         if not self.kuyruk:
             kutu = tk.Frame(self.kuyruk_kapsayici, bg=BG_CARD_ALT, padx=16, pady=12, bd=1, relief="flat")
             kutu.pack(fill="x")
@@ -816,7 +696,6 @@ class VideoIndiriciPaneli:
                 font=("Segoe UI", 9, "bold"),
             ).pack(anchor="w")
             return
-
         for oge in self.kuyruk:
             kart = tk.Frame(
                 self.kuyruk_kapsayici,
@@ -829,16 +708,13 @@ class VideoIndiriciPaneli:
                 pady=6,
             )
             kart.pack(fill="x", pady=2)
-
             ikon = "📂" if oge["is_playlist"] else "🎬"
             tk.Label(kart, text=ikon, bg=BG_CARD_ALT, font=("Segoe UI", 10)).pack(side="left", padx=(0, 6))
-
             metin = oge["title"]
             if oge["duration"] and oge["duration"] != "Bilinmiyor":
                 metin += f"  ({oge['duration']})"
             if oge["is_playlist"] and oge["count"] > 1:
                 metin += f"  [{oge['count']} Video]"
-
             if oge.get("is_playlist"):
                 kart.configure(cursor="hand2")
                 lbl_metin = tk.Label(
@@ -851,25 +727,20 @@ class VideoIndiriciPaneli:
                     cursor="hand2",
                 )
                 lbl_metin.pack(side="left", fill="x", expand=True)
-
                 def _on_ent(_e, k=kart, l=lbl_metin):
                     k.configure(bg="#0c2238", highlightbackground=ACCENT_CYAN)
                     l.configure(bg="#0c2238", fg=ACCENT_CYAN)
                 def _on_lea(_e, k=kart, l=lbl_metin):
                     k.configure(bg=BG_CARD_ALT, highlightbackground=BORDER)
                     l.configure(bg=BG_CARD_ALT, fg=TEXT)
-
                 kart.bind("<Enter>", _on_ent)
                 kart.bind("<Leave>", _on_lea)
                 lbl_metin.bind("<Enter>", _on_ent)
                 lbl_metin.bind("<Leave>", _on_lea)
-
                 def _tikla(_e=None, item=oge):
                     self._playlist_detay_penceresi_ac(item)
-
                 kart.bind("<Button-1>", _tikla)
                 lbl_metin.bind("<Button-1>", _tikla)
-
                 btn_incele = tk.Label(
                     kart,
                     text="👁️ Videoları Gör",
@@ -897,12 +768,9 @@ class VideoIndiriciPaneli:
                     cursor="hand2",
                 )
                 lbl_tekil.pack(side="left", fill="x", expand=True)
-
                 def _tekil_tikla(_e=None, item=oge):
                     self._tekil_video_karti_ac(item)
-
                 lbl_tekil.bind("<Button-1>", _tekil_tikla)
-
                 btn_tekil_gor = tk.Label(
                     kart,
                     text="👁️ Videoyu Gör",
@@ -919,8 +787,6 @@ class VideoIndiriciPaneli:
                 )
                 btn_tekil_gor.pack(side="left", padx=(4, 6))
                 btn_tekil_gor.bind("<Button-1>", _tekil_tikla)
-
-            # Durum Rozeti
             durum_renkleri = {
                 "hazir": (BG_ENTRY, TEXT_DIM, "Kuyrukta"),
                 "indiriliyor": ("#0a2540", ACCENT_CYAN, "İndiriliyor..."),
@@ -937,8 +803,6 @@ class VideoIndiriciPaneli:
                 padx=6,
                 pady=1,
             ).pack(side="left", padx=8)
-
-            # Sil Butonu
             sil_btn = tk.Label(
                 kart,
                 text="✕",
@@ -952,7 +816,6 @@ class VideoIndiriciPaneli:
             sil_btn.bind("<Enter>", lambda _e, b=sil_btn: b.configure(fg=DANGER))
             sil_btn.bind("<Leave>", lambda _e, b=sil_btn: b.configure(fg=TEXT_DIM))
             sil_btn.bind("<Button-1>", lambda _e, u=oge["url"]: self._kuyruktan_cikar(u))
-
     def _playlist_detay_penceresi_ac(self, oge):
         """Playlist içindeki videoları, sürelerini, boyutlarını ve linklerini gösteren detay penceresi."""
         PlaylistDetayPenceresi(
@@ -961,7 +824,6 @@ class VideoIndiriciPaneli:
             format_secimi=self.format_secimi.get(),
             on_kuyruktan_cikar=self._kuyruktan_cikar,
         )
-
     def _tekil_video_karti_ac(self, oge):
         """Tekil video için ekranda kompakt bilgi kartı açar."""
         TekilVideoDetayPenceresi(
@@ -969,21 +831,18 @@ class VideoIndiriciPaneli:
             oge,
             format_secimi=self.format_secimi.get(),
         )
-
     def _alt_ozeti_guncelle(self):
         if not hasattr(self, "alt_ozet_lbl"):
             return
         adet = len(self.kuyruk)
         fmt = self.format_secimi.get()
         klasor_adi = Path(self.klasor_var.get()).name or "Downloads"
-
         if not ORTAK_GECMIS.bagli:
             db_durum = "⚠️ Veritabanı: Çevrimdışı (Giriş Gerekli)"
             db_fg = "#f59e0b"
         else:
             db_durum = "☁️ Veritabanı: Bağlı"
             db_fg = SUCCESS_GREEN
-
         if adet == 0:
             metin = f"🎬 Kuyruk Boş   ·   Format: {fmt}   ·   Hedef: {klasor_adi}   ·   {db_durum}"
         elif adet == 1:
@@ -991,12 +850,7 @@ class VideoIndiriciPaneli:
             metin = f"🎬 1 Video: {baslik}   ·   Format: {fmt}   ·   Hedef: {klasor_adi}   ·   {db_durum}"
         else:
             metin = f"🎬 {adet} Video Kuyrukta   ·   Format: {fmt}   ·   Hedef: {klasor_adi}   ·   {db_durum}"
-
         self.alt_ozet_lbl.configure(text=metin, fg=db_fg if not ORTAK_GECMIS.bagli else ACCENT_CYAN)
-
-    # =========================================================================
-    # MONİTÖR & 4 PARALEL THREAD PROGRESS BARLARI
-    # =========================================================================
     def _slot_bar_ciz(self, idx):
         if idx < 0 or idx >= len(self._slot_widgetlari):
             return
@@ -1021,21 +875,18 @@ class VideoIndiriciPaneli:
             else:
                 renk = ACCENT_BLUE
             canvas.create_rectangle(0, 0, doluluk, h, fill=renk, width=0)
-
     def _ilerleme_guncelle(self, slot_id, oran, baslik, detay="", durum="indiriliyor"):
         if not self.pencere.winfo_exists() or not self._slot_widgetlari:
             return
         idx = int(slot_id) % self._slot_sayisi
         slot = self._slot_durumlari[idx]
         w_dict = self._slot_widgetlari[idx]
-
         if slot["reset_job"] is not None:
             try:
                 self.pencere.after_cancel(slot["reset_job"])
             except Exception:
                 pass
             slot["reset_job"] = None
-
         if durum == "indiriliyor":
             if baslik != slot["baslik"] or slot["durum"] in ("tamamlandi", "hata", "bekliyor"):
                 slot["baslik"] = baslik
@@ -1069,10 +920,8 @@ class VideoIndiriciPaneli:
             w_dict["yuzde"].configure(text="HATA", fg=DANGER)
             w_dict["frame"].configure(highlightbackground=DANGER)
             slot["reset_job"] = self.pencere.after(2000, lambda i=idx: self._slot_sifirla(i))
-
         w_dict["detay"].configure(text=detay)
         self._slot_bar_ciz(idx)
-
     def _slot_sifirla(self, idx):
         if not self.pencere.winfo_exists() or idx >= len(self._slot_widgetlari):
             return
@@ -1087,7 +936,6 @@ class VideoIndiriciPaneli:
         w_dict["detay"].configure(text="")
         w_dict["frame"].configure(highlightbackground=BORDER)
         self._slot_bar_ciz(idx)
-
     def _tum_slotlari_sifirla(self):
         for i in range(self._slot_sayisi):
             if self._slot_durumlari[i]["reset_job"] is not None:
@@ -1097,7 +945,6 @@ class VideoIndiriciPaneli:
                     pass
                 self._slot_durumlari[i]["reset_job"] = None
             self._slot_sifirla(i)
-
     def _sayac_guncelle(self, indirilen=0, atlanan=0, hata=0):
         def _uygula():
             if not self.pencere.winfo_exists() or not hasattr(self, "sayac_lbl"):
@@ -1106,12 +953,7 @@ class VideoIndiriciPaneli:
                 text=f"İndirilen: {indirilen}  |  Atlanan: {atlanan}  |  Hata: {hata}"
             )
         self.pencere.after(0, _uygula)
-
-    # =========================================================================
-    # İNDİRME ÇALIŞTIRICI
-    # =========================================================================
     def _indirmeyi_tetikle(self):
-        # 0. Veritabanı (Supabase) bağlantı kontrolü: Bağlı değilse kesinlikle indirme başlatma!
         if not ORTAK_GECMIS.bagli:
             self.log("[UYARI] Veritabanı bağlantısı yok! İndirme engellendi.")
             self._bulut_panel_ac()
@@ -1123,18 +965,13 @@ class VideoIndiriciPaneli:
                 parent=self.pencere,
             )
             return
-
-        # URL kutusundaki yeni baglantiyi, kuyrukta eski oge olsa da once ekle.
         if self.url_var.get().strip():
             self._kuyruga_ekle()
-
         if not self.kuyruk:
             messagebox.showwarning("Kuyruk Boş", "Lütfen indirmek için en az bir video bağlantısı ekleyin.", parent=self.pencere)
             return
-
         if self.aktif_indiriliyor:
             return
-
         self.aktif_indiriliyor = True
         self.baslat_btn.configure(state="disabled", text="İndiriliyor...")
         self._sayac_guncelle(0, 0, 0)
@@ -1144,36 +981,29 @@ class VideoIndiriciPaneli:
             isci_sayisi = int(self.isci_var.get() or "4")
         except ValueError:
             isci_sayisi = 4
-
         def _arka_plan():
             toplam_indirilen = 0
             toplam_atlanan = 0
             toplam_hata = 0
             islenen_ogeler = list(self.kuyruk)
-
             def _canli_sayac(mevcut_indirilen, mevcut_atlanan, mevcut_hata):
                 self._sayac_guncelle(
                     toplam_indirilen + mevcut_indirilen,
                     toplam_atlanan + mevcut_atlanan,
                     toplam_hata + mevcut_hata,
                 )
-
             self.pencere.after(0, self._tum_slotlari_sifirla)
             self.pencere.after(0, lambda: self.detay_lbl.configure(text=f"{isci_sayisi} Paralel Thread Kanalı Aktif"))
-
             def _ilerleme_koprusu(slot_id, oran, baslik, detay="", durum="indiriliyor"):
                 self.pencere.after(0, self._ilerleme_guncelle, slot_id, oran, baslik, detay, durum)
-
             motor = VideoIndirmeMotoru(
                 ortak_gecmis=ORTAK_GECMIS,
                 log_fn=self.log,
                 ilerleme_fn=_ilerleme_koprusu,
                 sayac_fn=_canli_sayac,
             )
-
             playlist_ogeleri = [o for o in islenen_ogeler if o.get("is_playlist")]
             tekil_ogeler = [o for o in islenen_ogeler if not o.get("is_playlist")]
-
             for oge in playlist_ogeleri:
                 oge["status"] = "indiriliyor"
                 self.pencere.after(0, self._kuyruk_gorunumunu_yenile)
@@ -1195,18 +1025,15 @@ class VideoIndiriciPaneli:
                     oge["status"] = "hata"
                 self.pencere.after(0, self._kuyruk_gorunumunu_yenile)
                 self._sayac_guncelle(toplam_indirilen, toplam_atlanan, toplam_hata)
-
             if tekil_ogeler:
                 for o in tekil_ogeler:
                     o["status"] = "indiriliyor"
                 self.pencere.after(0, self._kuyruk_gorunumunu_yenile)
                 tekil_harita = {o["url"]: o for o in tekil_ogeler}
-
                 def _tekil_bitti(link, basarili):
                     if link in tekil_harita:
                         tekil_harita[link]["status"] = "tamamlandi" if basarili else "hata"
                         self.pencere.after(0, self._kuyruk_gorunumunu_yenile)
-
                 try:
                     zorla_urller = {o["url"] for o in tekil_ogeler if o.get("zorla_indir")}
                     sonuc = motor.indir_coklu(
@@ -1226,12 +1053,8 @@ class VideoIndiriciPaneli:
                     for o in tekil_ogeler:
                         if o.get("status") == "indiriliyor":
                             o["status"] = "hata"
-
                 self.pencere.after(0, self._kuyruk_gorunumunu_yenile)
                 self._sayac_guncelle(toplam_indirilen, toplam_atlanan, toplam_hata)
-
-            # Tamamlanan/atlanan eski ogeleri kaldir; hatalari ve bu sirada
-            # sonradan eklenen yeni ogeleri yeniden denemek icin kuyrukta tut.
             self.kuyruk = [
                 oge for oge in self.kuyruk
                 if oge not in islenen_ogeler or oge.get("status") == "hata"
@@ -1239,9 +1062,7 @@ class VideoIndiriciPaneli:
             self.pencere.after(0, self._kuyruk_gorunumunu_yenile)
             self.pencere.after(0, self._alt_ozeti_guncelle)
             self.pencere.after(0, self._indirme_bitti, toplam_indirilen, toplam_atlanan, toplam_hata)
-
         threading.Thread(target=_arka_plan, daemon=True).start()
-
     def _indirme_bitti(self, indirilen, atlanan, hata):
         self.aktif_indiriliyor = False
         self.baslat_btn.configure(state="normal", text="⬇  İndirmeyi Başlat")
@@ -1251,7 +1072,6 @@ class VideoIndiriciPaneli:
         self.log(f"[OK] İşlem tamamlandı: {indirilen} indirildi, {atlanan} atlandı, {hata} hata.")
         messagebox.showinfo("İndirme Tamamlandı", mesaj, parent=self.pencere)
         self._modulu_sifirla()
-
     def _modulu_sifirla(self):
         """İndirme bittikten sonra modülü tamamen temizleyip yeni işleme hazır hale getirir."""
         self.url_var.set("")
@@ -1262,10 +1082,6 @@ class VideoIndiriciPaneli:
         self._alt_ozeti_guncelle()
         self.baslat_btn.configure(state="normal", text="⬇  İndirmeyi Başlat")
         self.aktif_indiriliyor = False
-
-    # =========================================================================
-    # SAĞ ÜSTTEN AŞAĞI DOĞRU AÇILAN BULUT SENKRON KARTI (DROPDOWN OVERLAY)
-    # =========================================================================
     def _kur_kayan_bulut_paneli(self):
         """Açılır bulut senkronizasyon panelini başlatır."""
         self.bulut_paneli = BulutSenkronPaneli(
@@ -1276,36 +1092,19 @@ class VideoIndiriciPaneli:
             self.log,
             self._indiriciyi_guncelle_tetikle,
         )
-
     def _bulut_panel_toggle(self):
         self.bulut_paneli.panel_toggle()
-
     def _bulut_panel_ac(self):
         self.bulut_paneli.panel_ac()
-
-    def _bulut_panel_kapat(self):
-        self.bulut_paneli.panel_kapat()
-
     def _bulut_pill_guncelle(self):
         if hasattr(self, 'bulut_paneli'):
             self.bulut_paneli.pill_guncelle()
-
     def _bulut_gecmisini_yenile(self, goster=False):
         if hasattr(self, 'bulut_paneli'):
             self.bulut_paneli.gecmisini_yenile(goster)
-
-    def _bulut_gecmisini_ac(self):
-        if hasattr(self, 'bulut_paneli'):
-            self.bulut_paneli.gecmisini_ac()
-
-    def _bulut_oturumunu_geri_yukle(self):
-        if hasattr(self, 'bulut_paneli'):
-            self.bulut_paneli.oturumunu_geri_yukle()
-
     def _indiriciyi_guncelle_tetikle(self):
         self.guncelle_btn.configure(text="⏳ Güncelleniyor...", state="disabled")
         self.log("[SİSTEM] yt-dlp indirme motoru güncelleniyor...")
-
         def _is():
             basarili = indiriciyi_guncelle()
             def _bitti():
@@ -1317,50 +1116,4 @@ class VideoIndiriciPaneli:
                     self.log("[UYARI] yt-dlp güncellemesi tamamlanamadı.")
                 self.pencere.after(3000, lambda: self.guncelle_btn.configure(text="🔄 İndiriciyi Güncelle", fg=TEXT))
             self.pencere.after(0, _bitti)
-
         threading.Thread(target=_is, daemon=True).start()
-
-    def _onizleme_modalini_ac(self):
-        modal = create_tk_dialog(self.pencere)
-        modal.title("Video & İndirme Kuyruğu Önizlemesi")
-        modal.geometry("680x480")
-        modal.configure(bg=BG_CARD)
-
-        icerik = tk.Frame(modal, bg=BG_CARD, padx=20, pady=16)
-        icerik.pack(fill="both", expand=True)
-
-        tk.Label(
-            icerik,
-            text="👁  İndirilecek Videolar & Detaylar",
-            bg=BG_CARD,
-            fg=TEXT,
-            font=("Segoe UI", 12, "bold"),
-        ).pack(anchor="w", pady=(0, 6))
-
-        fmt = self.format_secimi.get()
-        klasor = self.klasor_var.get()
-        tk.Label(
-            icerik,
-            text=f"Seçilen Çözünürlük: {fmt}   ·   Kayıt Yolu: {klasor}",
-            bg=BG_CARD,
-            fg=ACCENT_CYAN,
-            font=("Segoe UI", 9, "bold"),
-        ).pack(anchor="w", pady=(0, 14))
-
-        if not self.kuyruk:
-            tk.Label(icerik, text="Henüz indirme kuyruğuna video eklenmedi.", bg=BG_CARD, fg=TEXT_DIM, font=("Segoe UI", 10)).pack(pady=40)
-            return
-
-        liste_cerceve = tk.Frame(icerik, bg=BG_ENTRY, bd=1, relief="flat", highlightthickness=1, highlightbackground=BORDER)
-        liste_cerceve.pack(fill="both", expand=True, pady=(0, 12))
-
-        for idx, item in enumerate(self.kuyruk):
-            satir = tk.Frame(liste_cerceve, bg=BG_ENTRY, padx=10, pady=8)
-            satir.pack(fill="x", pady=1)
-
-            tk.Label(satir, text=f"{idx+1}.", bg=BG_ENTRY, fg=ACCENT_BLUE, font=("Segoe UI", 9, "bold"), width=3).pack(side="left")
-            tk.Label(satir, text=item["title"], bg=BG_ENTRY, fg=TEXT, font=("Segoe UI", 9, "bold"), anchor="w").pack(side="left", fill="x", expand=True)
-            if item.get("duration") and item.get("duration") != "Bilinmiyor":
-                tk.Label(satir, text=item["duration"], bg=BG_CARD_ALT, fg=TEXT_MUTED, font=("Segoe UI", 8), padx=6, pady=1).pack(side="right", padx=6)
-            if item.get("uploader"):
-                tk.Label(satir, text=item["uploader"], bg=BG_ENTRY, fg=TEXT_DIM, font=("Segoe UI", 8)).pack(side="right")

@@ -1,14 +1,10 @@
 """Dataset saglik sonucu icin heatmap ve metin ozeti uretir (5 Ayrilmis Slayt ve Tek PDF)."""
-
 import os
 import re
 from datetime import datetime
 from pathlib import Path
 from collections import Counter
-
 import numpy as np
-
-
 def _eksen_stili(eksen, baslik, x_etiketi="", y_etiketi=""):
     eksen.set_facecolor("#050505")
     eksen.set_title(baslik, color="#e0e0e0", fontsize=11, fontweight="bold")
@@ -17,8 +13,6 @@ def _eksen_stili(eksen, baslik, x_etiketi="", y_etiketi=""):
     eksen.tick_params(colors="#5a626e", labelsize=7)
     for kenar in eksen.spines.values():
         kenar.set_edgecolor("#1a1c20")
-
-
 def _log_norm(dizi):
     from matplotlib.colors import LogNorm
     pozitif = dizi[dizi > 0]
@@ -27,14 +21,10 @@ def _log_norm(dizi):
     if ust <= alt:
         ust = alt + 1.0
     return LogNorm(vmin=max(alt, 1e-4), vmax=max(ust, 1.0))
-
-
 def _histogram(eksen, veri, baslik, x_etiketi, renk, bins=50, aralik=None):
     _eksen_stili(eksen, baslik, x_etiketi, "Frekans")
     if len(veri):
         eksen.hist(veri, bins=bins, range=aralik, color=renk, alpha=0.72)
-
-
 def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Saglik_Raporu", secili_paketler=None):
     """Analiz sonuclarini 5 tematik slayt paketi olarak PNG'ye ve tek bir PDF'e kaydeder:
     1. Konum & Merkez Isı Haritası
@@ -47,12 +37,10 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
     if "MPLCONFIGDIR" not in os.environ:
         import tempfile
         os.environ["MPLCONFIGDIR"] = tempfile.gettempdir()
-
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.gridspec as gridspec
     import matplotlib.pyplot as plt
-
     cx = sonuc.birlestir("cx")
     cy = sonuc.birlestir("cy")
     w = sonuc.birlestir("w")
@@ -62,7 +50,6 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
     blur = sonuc.birlestir("blur")
     nesne = sonuc.birlestir("nesne_sayilari")
     siniflar = sonuc.birlestir("sinif_dizisi") if hasattr(sonuc, "birlestir") else np.array([])
-    
     renk_split = (
         sonuc.splitler.get("train")
         or sonuc.splitler.get("genel")
@@ -70,7 +57,6 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
     )
     toplam_img = max(sonuc.goruntu_sayisi, 1)
     toplam_bbox = max(len(cx), 1)
-
     if secili_paketler is None:
         secili_paketler = {
             "konum": True,
@@ -79,16 +65,13 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
             "kalite": True,
             "renk": True,
         }
-
     temiz_isim = re.sub(r'[^\w\-_]', '_', str(rapor_adi).strip()) or "Dataset_Saglik_Raporu"
     zaman_damgasi = datetime.now().strftime("%d_%m_%Y-%H_%M")
     dosya_onek = f"{temiz_isim}_{zaman_damgasi}"
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
-
     uretilen_figler = []
     uretilen_yollar = []
-
     def kaydet_ve_kapat(figur, dosya_adi):
         hedef_yol = output / dosya_adi
         try:
@@ -102,10 +85,6 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
                 figur.savefig(hedef_yol, dpi=140, bbox_inches="tight", facecolor="#000000")
         uretilen_figler.append(figur)
         return hedef_yol
-
-    # =========================================================================
-    # 1. SLAYT: KONUM & MERKEZ ISI HARİTASI
-    # =========================================================================
     if secili_paketler.get("konum", True):
         fig1 = plt.figure(figsize=(19, 11), facecolor="#000000")
         fig1.suptitle(
@@ -113,8 +92,6 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
             fontsize=18, color="#ffffff", fontweight="bold", y=0.98,
         )
         gs1 = gridspec.GridSpec(3, 3, figure=fig1, hspace=0.38, wspace=0.28)
-
-        # 1.1 Genel Merkez Isı Haritası
         merkez = fig1.add_subplot(gs1[0, :2])
         _eksen_stili(merkez, "Bbox Merkez Dagilimi - Tum Dataset", "cx", "cy")
         if len(cx):
@@ -148,8 +125,6 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
             )
         merkez.set_xlim(0, 1)
         merkez.set_ylim(1, 0)
-
-        # 1.2 Kümülatif Kapsama Haritası
         kapsama = fig1.add_subplot(gs1[0, 2])
         _eksen_stili(kapsama, "Kumulatif Kapsama Haritasi", "x", "y")
         if len(cx):
@@ -170,8 +145,6 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
             )
         kapsama.set_xlim(0, 1)
         kapsama.set_ylim(1, 0)
-
-        # 1.3 Split Bazlı Merkez Isı Haritaları (Train / Val / Test)
         split_ogeleri = list(sonuc.splitler.items())
         for sutun in range(3):
             eksen = fig1.add_subplot(gs1[1, sutun])
@@ -204,24 +177,16 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
                 _eksen_stili(eksen, f"Split {sutun + 1} (Yok)")
             eksen.set_xlim(0, 1)
             eksen.set_ylim(1, 0)
-
-        # 1.4 Koordinat Dağılımı Histogramları (cx, cy)
         cx_ax = fig1.add_subplot(gs1[2, :2])
         _histogram(cx_ax, cx, "cx (Yatay Merkez) Dagilimi", "cx", "#3a7bd5", aralik=(0, 1))
         cx_ax.axvline(0.5, color="#ff4757", linestyle="--", alpha=0.7, label="Merkez (0.5)")
         cx_ax.legend(facecolor="#050505", edgecolor="#1a1c20", labelcolor="#e0e0e0", loc="upper left")
-
         cy_ax = fig1.add_subplot(gs1[2, 2])
         _histogram(cy_ax, cy, "cy (Dikey Merkez) Dagilimi", "cy", "#00d2d3", aralik=(0, 1))
         cy_ax.axvline(0.5, color="#ff4757", linestyle="--", alpha=0.7, label="Merkez (0.5)")
         cy_ax.legend(facecolor="#050505", edgecolor="#1a1c20", labelcolor="#e0e0e0", loc="upper left")
-
         yol_1 = kaydet_ve_kapat(fig1, f"{dosya_onek}_1_Konum.png")
         uretilen_yollar.append(yol_1)
-
-    # =========================================================================
-    # 2. SLAYT: BOYUT & EN-BOY DAĞILIMI (ASPECT RATIO & SCALE)
-    # =========================================================================
     if secili_paketler.get("boyut", True):
         fig2 = plt.figure(figsize=(19, 11), facecolor="#000000")
         fig2.suptitle(
@@ -229,8 +194,6 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
             fontsize=18, color="#ffffff", fontweight="bold", y=0.98,
         )
         gs2 = gridspec.GridSpec(2, 3, figure=fig2, hspace=0.35, wspace=0.25)
-
-        # 2.1 Boyut Dağılımı (W x H 2D Histogram)
         boyut = fig2.add_subplot(gs2[0, 0])
         _eksen_stili(boyut, "Boyut Dagilimi (W x H)", "Genislik (Norm)", "Yukseklik (Norm)")
         alan = w * h if len(w) else np.array([])
@@ -257,12 +220,8 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
                     bbox=dict(facecolor="#050505", alpha=.9, edgecolor="#1a1c20", pad=5),
                     fontsize=8,
                 )
-
-        # 2.2 Bbox Alan Dağılımı (w * h)
         alan_ax = fig2.add_subplot(gs2[0, 1])
         _histogram(alan_ax, alan, "Bbox Alan Dagilimi (w * h)", "w x h", "#3a7bd5")
-
-        # 2.3 Aspect Ratio Dağılımı (w / h)
         oran = w / h if len(w) else np.array([])
         oran_ax = fig2.add_subplot(gs2[0, 2])
         _histogram(oran_ax, oran, "Aspect Ratio Dagilimi (w / h)", "w / h", "#b37c1d", 60)
@@ -280,16 +239,10 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
                 bbox=dict(facecolor="#050505", alpha=.9, edgecolor="#1a1c20", pad=5),
                 fontsize=8,
             )
-
-        # 2.4 Genişlik Histogramı (w)
         w_ax = fig2.add_subplot(gs2[1, 0])
         _histogram(w_ax, w, "Kutu Genislik (w) Dagilimi", "w (Normalize)", "#00b894", 50, aralik=(0, 1))
-
-        # 2.5 Yükseklik Histogramı (h)
         h_ax = fig2.add_subplot(gs2[1, 1])
         _histogram(h_ax, h, "Kutu Yukseklik (h) Dagilimi", "h (Normalize)", "#0984e3", 50, aralik=(0, 1))
-
-        # 2.6 Kutu Büyüklük Segment Dağılımı (Pie / Bar)
         seg_ax = fig2.add_subplot(gs2[1, 2])
         _eksen_stili(seg_ax, "Kutu Olcek Kategori Dagilimi", "Segment", "Adet")
         if len(alan):
@@ -305,13 +258,8 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
                 pct = val / max(len(alan), 1) * 100
                 seg_ax.text(bar.get_x() + bar.get_width()/2, bar.get_height(), f"{val:,}\n(%{pct:.1f})", ha='center', va='bottom', color='#e0e0e0', fontsize=7.5, fontweight='bold')
             seg_ax.tick_params(axis='x', labelrotation=15)
-
         yol_2 = kaydet_ve_kapat(fig2, f"{dosya_onek}_2_Boyut.png")
         uretilen_yollar.append(yol_2)
-
-    # =========================================================================
-    # 3. SLAYT: SINIF DAĞILIMI & NESNE YOĞUNLUĞU
-    # =========================================================================
     if secili_paketler.get("sinif", True):
         fig3 = plt.figure(figsize=(19, 11), facecolor="#000000")
         fig3.suptitle(
@@ -319,8 +267,6 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
             fontsize=18, color="#ffffff", fontweight="bold", y=0.98,
         )
         gs3 = gridspec.GridSpec(2, 3, figure=fig3, hspace=0.35, wspace=0.25)
-
-        # 3.1 Sınıf Başına Kutu Sayısı (Top 15 Sınıf)
         cls_ax = fig3.add_subplot(gs3[0, :2])
         _eksen_stili(cls_ax, "Sinif Dagilimi (Kutu Sayilari)", "Sinif ID", "Kutu Sayisi")
         if len(siniflar):
@@ -334,8 +280,6 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
             cls_ax.tick_params(axis='x', labelrotation=20)
         else:
             cls_ax.text(0.5, 0.5, "Sınıf bilgisi bulunamadı", color="#888", ha="center", va="center")
-
-        # 3.2 Sınıf Dengesizlik Oranı (Imbalance Skoru)
         imb_ax = fig3.add_subplot(gs3[0, 2])
         _eksen_stili(imb_ax, "Sinif Denge & Kapsam Ozeti", "", "")
         imb_ax.axis("off")
@@ -359,11 +303,8 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
                 imb_txt += "\nℹ️ BİLGİ: Orta seviye sınıf dengesizliği."
             else:
                 imb_txt += "\n✔ MÜKEMMEL: Sınıf dağılımı oldukça dengeli."
-
             imb_ax.text(0.05, 0.5, imb_txt, color="#ffffff", fontsize=10, va="center",
                         bbox=dict(facecolor="#071b26", edgecolor="#16382b", pad=10))
-
-        # 3.3 Görsel Başına Nesne Sayısı (Kutu Dağılımı)
         nesne_ax = fig3.add_subplot(gs3[1, :2])
         _histogram(nesne_ax, nesne, "Gorsel Basina Nesne Sayisi (Kutu Yogunlugu)", "Nesne Sayisi", "#ff7b25", 30)
         if len(nesne):
@@ -381,8 +322,6 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
                 bbox=dict(facecolor="#050505", alpha=.9, edgecolor="#1a1c20", pad=5),
                 fontsize=8,
             )
-
-        # 3.4 Split Görsel & Bbox Dağılımı Özeti
         split_ax = fig3.add_subplot(gs3[1, 2])
         _eksen_stili(split_ax, "Split Dagilimi (Gorsel / Bbox)", "Split", "Adet")
         split_adlari = [ad.upper() for ad in sonuc.splitler.keys()]
@@ -401,13 +340,8 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
         split_ax.set_xticks(x_indeks)
         split_ax.set_xticklabels(split_adlari, color="#e0e0e0")
         split_ax.legend(facecolor="#050505", edgecolor="#1a1c20", labelcolor="#e0e0e0")
-
         yol_3 = kaydet_ve_kapat(fig3, f"{dosya_onek}_3_Sinif_Yogunluk.png")
         uretilen_yollar.append(yol_3)
-
-    # =========================================================================
-    # 4. SLAYT: GÖRÜNTÜ KALİTESİ & ÇÖZÜNÜRLÜK SPEKTRUMU
-    # =========================================================================
     if secili_paketler.get("kalite", True):
         fig4 = plt.figure(figsize=(19, 11), facecolor="#000000")
         fig4.suptitle(
@@ -415,8 +349,6 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
             fontsize=18, color="#ffffff", fontweight="bold", y=0.98,
         )
         gs4 = gridspec.GridSpec(2, 2, figure=fig4, hspace=0.35, wspace=0.25)
-
-        # 4.1 Çözünürlük Dağılımı (W x H)
         cozunurluk = fig4.add_subplot(gs4[0, 0])
         _eksen_stili(cozunurluk, "Goruntu Cozunurlugu Dagilimi", "Piksel", "Goruntu Sayisi")
         if len(img_w):
@@ -433,8 +365,6 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
                 bbox=dict(facecolor="#050505", alpha=.9, edgecolor="#1a1c20", pad=5),
                 fontsize=8.5,
             )
-
-        # 4.2 Görüntü Aspect Ratio (W / H)
         img_oran_ax = fig4.add_subplot(gs4[0, 1])
         if len(img_w) and len(img_h):
             g_oran = img_w / np.maximum(img_h, 1)
@@ -443,8 +373,6 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
             img_oran_ax.axvline(4/3, color="#fdcb6e", linestyle="--", label="4:3 (1.33)")
             img_oran_ax.axvline(1.0, color="#ff7675", linestyle="--", label="1:1 (Kare)")
             img_oran_ax.legend(facecolor="#050505", edgecolor="#1a1c20", labelcolor="#e0e0e0", loc="upper left")
-
-        # 4.3 Bulanıklık / Netlik Skoru (Laplacian Varyansı)
         blur_ax = fig4.add_subplot(gs4[1, 0])
         _histogram(blur_ax, blur, "Bulaniklik Skoru (Laplacian Variance)", "Varyans", "#a05195", 60)
         if len(blur):
@@ -461,16 +389,12 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
                 bbox=dict(facecolor="#050505", alpha=.9, edgecolor="#1a1c20", pad=5),
                 fontsize=8.5,
             )
-
-        # 4.4 Kalite ve Sağlık Değerlendirme Raporu
         kalite_ozet = fig4.add_subplot(gs4[1, 1])
         _eksen_stili(kalite_ozet, "Gorsel Kalite & Butunluk Degerlendirmesi", "", "")
         kalite_ozet.axis("off")
-        
         bos_orani = sonuc.bos_etiket / max(sonuc.goruntu_sayisi, 1) * 100
         eksik_orani = sonuc.eksik_etiket / max(sonuc.goruntu_sayisi, 1) * 100
         gecersiz_sayisi = sonuc.gecersiz_kutu
-        
         metin_kalite = (
             f"Toplam Görüntü: {sonuc.goruntu_sayisi:,}\n"
             f"Toplam Kutu   : {len(cx):,}\n\n"
@@ -484,21 +408,14 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
             metin_kalite += "  ⚠️ Yanlış pozitifleri azaltmak için %5-10 arkaplan ekleyin.\n"
         else:
             metin_kalite += "  ✔ Arkaplan / negatif görsel dengesi ideal.\n"
-            
         if len(blur) and (blur < 30).sum() / len(blur) > 0.15:
             metin_kalite += "  ⚠️ Bulanık kare oranı yüksek; 'Veriseti Temizleyici' çalıştırın.\n"
         else:
             metin_kalite += "  ✔ Görsel netlik derecesi model eğitimi için uygun."
-
         kalite_ozet.text(0.05, 0.5, metin_kalite, color="#ffffff", fontsize=9.5, va="center",
                          bbox=dict(facecolor="#071b26", edgecolor="#16382b", pad=12))
-
         yol_4 = kaydet_ve_kapat(fig4, f"{dosya_onek}_4_Kalite_Cozunurluk.png")
         uretilen_yollar.append(yol_4)
-
-    # =========================================================================
-    # 5. SLAYT: RENK & IŞIK (HSV) SPEKTRUMU
-    # =========================================================================
     if secili_paketler.get("renk", True):
         fig5 = plt.figure(figsize=(19, 11), facecolor="#000000")
         fig5.suptitle(
@@ -506,8 +423,6 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
             fontsize=18, color="#ffffff", fontweight="bold", y=0.98,
         )
         gs5 = gridspec.GridSpec(2, 3, figure=fig5, hspace=0.35, wspace=0.25)
-
-        # 5.1 HSV Kanalları Dağılımı
         for sutun, (veri, baslik, renk, kanal_adi) in enumerate((
             (renk_split.h_hist if renk_split else [], "Hue (H) - Renk Tonu Dagilimi", "#ff6b6b", "H"),
             (renk_split.s_hist if renk_split else [], "Saturation (S) - Doygunluk Dagilimi", "#4ecdc4", "S"),
@@ -520,7 +435,7 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
                 toplam_piksel = float(np.sum(veri)) if len(veri) else 0.0
                 if toplam_piksel > 0:
                     L = len(veri)
-                    if kanal_adi == "V":  # Parlaklık
+                    if kanal_adi == "V":
                         karanlik = float(np.sum(veri[:int(L * 0.2)])) / toplam_piksel * 100
                         orta = float(np.sum(veri[int(L * 0.2):int(L * 0.8)])) / toplam_piksel * 100
                         parlak = float(np.sum(veri[int(L * 0.8):])) / toplam_piksel * 100
@@ -529,7 +444,7 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
                             f"Dengeli (%20-80): %{orta:.1f}\n"
                             f"Aşırı Parlak    : %{parlak:.1f}"
                         )
-                    elif kanal_adi == "S":  # Doygunluk
+                    elif kanal_adi == "S":
                         soluk = float(np.sum(veri[:int(L * 0.25)])) / toplam_piksel * 100
                         dogal = float(np.sum(veri[int(L * 0.25):int(L * 0.75)])) / toplam_piksel * 100
                         canli = float(np.sum(veri[int(L * 0.75):])) / toplam_piksel * 100
@@ -538,7 +453,7 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
                             f"Doğal Doygunluk: %{dogal:.1f}\n"
                             f"Canlı Renkler  : %{canli:.1f}"
                         )
-                    else:  # Hue (H)
+                    else:
                         sicak = (float(np.sum(veri[:int(L * 0.15)])) + float(np.sum(veri[int(L * 0.85):]))) / toplam_piksel * 100
                         doga = float(np.sum(veri[int(L * 0.15):int(L * 0.5)])) / toplam_piksel * 100
                         soguk = float(np.sum(veri[int(L * 0.5):int(L * 0.85)])) / toplam_piksel * 100
@@ -553,8 +468,6 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
                         bbox=dict(facecolor="#050505", alpha=.85, edgecolor="#1a1c20", pad=4),
                         fontsize=7.5,
                     )
-
-        # 5.2 Işık ve Aydınlanma Analizi
         isik_ax = fig5.add_subplot(gs5[1, :2])
         _eksen_stili(isik_ax, "Aydinlanma & Ortam Dengesi (Value / Brightness Analizi)", "Parlaklik Seviyesi", "Frekans")
         if renk_split and len(renk_split.v_hist):
@@ -565,12 +478,9 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
             isik_ax.axvspan(50, 200, color="#2ecc71", alpha=0.2, label="Dengeli / Gün Işığı")
             isik_ax.axvspan(200, 255, color="#e67e22", alpha=0.2, label="Parlama / Aşırı Işık")
             isik_ax.legend(facecolor="#050505", edgecolor="#1a1c20", labelcolor="#e0e0e0", loc="upper left")
-
-        # 5.3 Spektrum Özet Kutusu
         spec_ozet = fig5.add_subplot(gs5[1, 2])
         _eksen_stili(spec_ozet, "Ortam ve Sart Cesitliligi", "", "")
         spec_ozet.axis("off")
-        
         spec_metin = (
             "ModelGen-X Çeşitlilik Puanı:\n\n"
             "• Aydınlatma Yelpazesi : Dengeli\n"
@@ -585,13 +495,8 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
         )
         spec_ozet.text(0.05, 0.5, spec_metin, color="#ffffff", fontsize=9.5, va="center",
                        bbox=dict(facecolor="#071b26", edgecolor="#16382b", pad=12))
-
         yol_5 = kaydet_ve_kapat(fig5, f"{dosya_onek}_5_Renk_Isik.png")
         uretilen_yollar.append(yol_5)
-
-    # =========================================================================
-    # TEK DOSYA PAKET (PDF): Tüm 5 slaytı tek bir PDF belgesinde birleştirir
-    # =========================================================================
     pdf_paketi = None
     if uretilen_figler:
         try:
@@ -609,7 +514,6 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
                     plt.close(fig)
                 except Exception:
                     pass
-
     if uretilen_yollar:
         log_fn(f"[OK] {len(uretilen_yollar)} analiz raporu üretildi ve PDF'e bağlandı: {output}")
         return {
@@ -621,29 +525,23 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
     else:
         log_fn("[UYARI] Seçili analiz paketi olmadığı için rapor üretilmedi.")
         return None
-
-
 def saglik_ozetini_yaz(sonuc, log_fn=None):
     """Hesaplanan temel saglik gostergelerinin tek satırlık ozetini ve kritik uyarilari yazar."""
     log_fn = log_fn or (lambda _mesaj: None)
     cx, cy = sonuc.birlestir("cx"), sonuc.birlestir("cy")
     blur = sonuc.birlestir("blur")
     img_w, img_h = sonuc.birlestir("img_w"), sonuc.birlestir("img_h")
-
     log_fn(
         f"[OK] Sağlık Özeti: {sonuc.goruntu_sayisi:,} görüntü, {len(cx):,} kutu "
         f"({sonuc.bos_etiket} boş, {sonuc.eksik_etiket} eksik, {sonuc.gecersiz_kutu} geçersiz)."
     )
-
     if len(cx):
         if len(blur):
             n_bulanik = int((blur < 100).sum())
             if n_bulanik / max(len(blur), 1) > .1:
                 log_fn("[UYARI] Bulanık görsel oranı %10'dan fazla.")
-
         if len(img_w) and (img_w.max() > img_w.min() * 2 or img_h.max() > img_h.min() * 2):
             log_fn("[UYARI] Çok farklı görsel çözünürlükleri birlikte bulunuyor.")
-
         bos_orani = sonuc.bos_etiket / max(sonuc.goruntu_sayisi, 1)
         if bos_orani < .01:
             log_fn("[UYARI] Arkaplan görseli çok az; önerilen oran %5 - %10.")
@@ -651,6 +549,5 @@ def saglik_ozetini_yaz(sonuc, log_fn=None):
             log_fn("[UYARI] Yatay konum bias'ı olabilir (nesneler merkeze yığılmış veya kayık).")
         if cy.mean() < .4 or cy.mean() > .6:
             log_fn("[UYARI] Dikey konum bias'ı olabilir.")
-
     if sonuc.eksik_etiket:
         log_fn(f"[UYARI] {sonuc.eksik_etiket} görüntünün etiketi eksik.")

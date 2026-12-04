@@ -29,10 +29,14 @@ deney6_source_render/
 /config.txt
 
 # Kişisel Yapılandırma ve Hassas Bilgiler (Gizli Kalması Gerekenler)
+.env.*
 config.json
 *.local.json
+ayarlar_*.json
 secrets.json
 poyraz_roboflow_config.json
+*cookies*.txt
 *.secret
 *.key
+*.pem
 !config.example.json

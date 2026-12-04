@@ -1,13 +1,8 @@
 """Video İndirici modülü için açılır-kapanır (slide-down animasyonlu) Supabase bulut senkronizasyon paneli."""
-
 import threading
 import tkinter as tk
-from tkinter import messagebox
-
 from frame_islemleri.video_gecmis_arayuzu import gecmis_penceresini_ac
-from ortak.ortak_video_gecmisi import OrtakVideoGecmisi
 from frame_islemleri.video_indir_motor import yerel_bekleyenleri_tamamla
-
 BG_ENTRY = "#0b121e"
 TEXT = "#e2e8f0"
 TEXT_DIM = "#64748b"
@@ -16,11 +11,8 @@ BORDER_ACTIVE = "#38bdf8"
 ACCENT_CYAN = "#38bdf8"
 SUCCESS_GREEN = "#10b981"
 DANGER = "#f43f5e"
-
-
 class BulutSenkronPaneli:
     """Video İndirici üst barından aşağı doğru kayarak açılan bulut giriş ve geçmiş paneli."""
-
     def __init__(self, parent, pill_btn, durum_metni_var, ortak_gecmis, log_fn=None, on_guncelle_cb=None):
         self.pencere = parent
         self.bulut_pill = pill_btn
@@ -28,7 +20,6 @@ class BulutSenkronPaneli:
         self.ortak_gecmis = ortak_gecmis
         self.log = log_fn or (lambda m: None)
         self.on_guncelle = on_guncelle_cb
-
         self.bulut_acik = False
         self.bulut_panel_genislik = 385
         self.bulut_panel_yukseklik = 300
@@ -40,11 +31,9 @@ class BulutSenkronPaneli:
         self._oturum_kilit = threading.Lock()
         self._varsayilan_ep = getattr(self.ortak_gecmis, "email", "") or "poyrazroboflow@gmail.com"
         self._varsayilan_sf = "Poyraz_2733"
-
         self._kur_kayan_bulut_paneli()
         self.pill_guncelle()
         threading.Thread(target=self.oturumunu_geri_yukle, daemon=True).start()
-
     def _kur_kayan_bulut_paneli(self):
         """Sağ üstteki butonun altından aşağı doğru yumuşakça açılan kompakt kart."""
         self.bulut_overlay = tk.Frame(
@@ -57,11 +46,8 @@ class BulutSenkronPaneli:
             padx=16,
             pady=12,
         )
-
-        # 1. Başlık ve Kapat Butonu
         ust = tk.Frame(self.bulut_overlay, bg="#081424")
         ust.pack(fill="x", pady=(0, 2))
-
         tk.Label(
             ust,
             text="☁️  Ortak Video Geçmişi",
@@ -69,7 +55,6 @@ class BulutSenkronPaneli:
             fg="#f8fafc",
             font=("Segoe UI", 10, "bold"),
         ).pack(side="left")
-
         tk.Button(
             ust,
             text="▲ Kapat",
@@ -84,7 +69,6 @@ class BulutSenkronPaneli:
             padx=8,
             pady=2,
         ).pack(side="right")
-
         tk.Label(
             self.bulut_overlay,
             text="Ekip ile Supabase bulut günlüğü senkronu.",
@@ -93,8 +77,6 @@ class BulutSenkronPaneli:
             font=("Segoe UI", 8),
             anchor="w",
         ).pack(fill="x", pady=(0, 6))
-
-        # 2. Girdi Alanları (Dikey Sade Akış)
         tk.Label(
             self.bulut_overlay,
             text="E-posta:",
@@ -103,7 +85,6 @@ class BulutSenkronPaneli:
             font=("Segoe UI", 8, "bold"),
             anchor="w",
         ).pack(fill="x", pady=(0, 1))
-
         self.bulut_email_entry = tk.Entry(
             self.bulut_overlay,
             bg=BG_ENTRY,
@@ -117,7 +98,6 @@ class BulutSenkronPaneli:
         )
         self.bulut_email_entry.insert(0, getattr(self.ortak_gecmis, "email", "") or "poyrazroboflow@gmail.com")
         self.bulut_email_entry.pack(fill="x", pady=(0, 6), ipady=3)
-
         tk.Label(
             self.bulut_overlay,
             text="Şifre:",
@@ -126,7 +106,6 @@ class BulutSenkronPaneli:
             font=("Segoe UI", 8, "bold"),
             anchor="w",
         ).pack(fill="x", pady=(0, 1))
-
         self.bulut_sifre_entry = tk.Entry(
             self.bulut_overlay,
             show="*",
@@ -141,8 +120,6 @@ class BulutSenkronPaneli:
         )
         self.bulut_sifre_entry.insert(0, "Poyraz_2733")
         self.bulut_sifre_entry.pack(fill="x", pady=(0, 6), ipady=3)
-
-        # 3. Durum Satırı
         self.bulut_durum_lbl = tk.Label(
             self.bulut_overlay,
             text="● Durum: Bağlı" if self.ortak_gecmis.bagli else "○ Durum: Giriş Bekleniyor",
@@ -154,13 +131,10 @@ class BulutSenkronPaneli:
             wraplength=350,
         )
         self.bulut_durum_lbl.pack(fill="x", pady=(0, 6))
-
-        # 4. Aksiyon Butonları (Kompakt 2x2 Izgara)
         btn_grid = tk.Frame(self.bulut_overlay, bg="#081424")
         btn_grid.pack(fill="x", pady=(2, 0))
         btn_grid.columnconfigure(0, weight=1)
         btn_grid.columnconfigure(1, weight=1)
-
         self.bulut_baglan_btn = tk.Button(
             btn_grid,
             text="Bağlan",
@@ -175,7 +149,6 @@ class BulutSenkronPaneli:
             cursor="hand2",
         )
         self.bulut_baglan_btn.grid(row=0, column=0, sticky="ew", padx=(0, 3), pady=(0, 4))
-
         self.bulut_cikis_btn = tk.Button(
             btn_grid,
             text="Çıkış",
@@ -190,7 +163,6 @@ class BulutSenkronPaneli:
             cursor="hand2",
         )
         self.bulut_cikis_btn.grid(row=0, column=1, sticky="ew", padx=(3, 0), pady=(0, 4))
-
         self.gecmis_ac_btn = tk.Button(
             btn_grid,
             text="📋 Geçmişi Aç",
@@ -205,7 +177,6 @@ class BulutSenkronPaneli:
             cursor="hand2",
         )
         self.gecmis_ac_btn.grid(row=1, column=0, sticky="ew", padx=(0, 3))
-
         if self.on_guncelle:
             self.guncelle_btn = tk.Button(
                 btn_grid,
@@ -221,14 +192,12 @@ class BulutSenkronPaneli:
                 cursor="hand2",
             )
             self.guncelle_btn.grid(row=1, column=1, sticky="ew", padx=(3, 0))
-
     def panel_toggle(self):
         """Bulut butonuna basıldığında kartı aşağı doğru açar veya yukarı kapatır."""
         if self.bulut_acik:
             self.panel_kapat()
         else:
             self.panel_ac()
-
     def panel_ac(self):
         self.bulut_acik = True
         self.pill_guncelle()
@@ -237,13 +206,11 @@ class BulutSenkronPaneli:
         self.bulut_hedef_h = max(self.bulut_panel_yukseklik, icerik_h + 6)
         self.bulut_overlay.lift()
         self._kaydirma_animasyonunu_baslat()
-
     def panel_kapat(self):
         self.bulut_acik = False
         self.pill_guncelle()
         self.bulut_hedef_h = 0
         self._kaydirma_animasyonunu_baslat()
-
     def _kaydirma_animasyonunu_baslat(self):
         if self.bulut_animasyon_id:
             try:
@@ -252,7 +219,6 @@ class BulutSenkronPaneli:
                 pass
             self.bulut_animasyon_id = None
         self._animasyon_adimi()
-
     def _animasyon_adimi(self):
         if self.bulut_acik:
             fark = self.bulut_hedef_h - self.bulut_mevcut_h
@@ -278,7 +244,6 @@ class BulutSenkronPaneli:
             self.bulut_mevcut_h = max(0, self.bulut_mevcut_h - adim)
             self.bulut_overlay.place(relx=1.0, x=-20, y=44, width=self.bulut_panel_genislik, height=self.bulut_mevcut_h, anchor="ne")
             self.bulut_animasyon_id = self.pencere.after(14, self._animasyon_adimi)
-
     def pill_guncelle(self):
         ok = "▴" if self.bulut_acik else "▾"
         if self.ortak_gecmis.bagli:
@@ -295,7 +260,6 @@ class BulutSenkronPaneli:
                 fg=TEXT_DIM,
                 highlightbackground=BORDER,
             )
-
     def gecmisini_yenile(self, goster=False):
         if not self.ortak_gecmis.bagli:
             self._gecmis_yukleniyor = False
@@ -304,7 +268,6 @@ class BulutSenkronPaneli:
             if goster:
                 gecmis_penceresini_ac(self.pencere, self.ortak_gecmis, [], self.log, lambda: self.gecmisini_yenile(goster=True))
             return
-
         def _islem():
             yerel_bekleyenleri_tamamla(self.ortak_gecmis, self.log)
             try:
@@ -341,9 +304,7 @@ class BulutSenkronPaneli:
                         self.bulut_durum_lbl.configure(text="✕ Geçmiş alınamadı", fg=DANGER)
                 if hasattr(self, "pencere") and self.pencere.winfo_exists():
                     self.pencere.after(0, _ui_err)
-
         threading.Thread(target=_islem, daemon=True).start()
-
     def gecmisini_ac(self):
         if self._gecmis_yukleniyor:
             return
@@ -361,7 +322,6 @@ class BulutSenkronPaneli:
         if hasattr(self, "gecmis_ac_btn") and self.gecmis_ac_btn.winfo_exists():
             self.gecmis_ac_btn.configure(state="disabled", text="⏳ Açılıyor...")
         self.gecmisini_yenile(goster=True)
-
     def oturumunu_geri_yukle(self):
         if not self.ortak_gecmis.yapilandirildi:
             return
@@ -387,17 +347,14 @@ class BulutSenkronPaneli:
             self._oturum_kilit.release()
             if hasattr(self, "pencere") and self.pencere.winfo_exists():
                 self.pencere.after(0, self.pill_guncelle)
-
     def giris_yap(self):
         ep = self.bulut_email_entry.get().strip()
         sf = self.bulut_sifre_entry.get().strip()
         if not ep or not sf:
             self.bulut_durum_lbl.configure(text="✕ E-posta ve şifre girin", fg=DANGER)
             return
-
         self.bulut_durum_lbl.configure(text="● Bağlanılıyor...", fg=ACCENT_CYAN)
         self.bulut_baglan_btn.configure(state="disabled")
-
         def _islem():
             try:
                 self.ortak_gecmis.giris_yap(ep, sf)
@@ -423,7 +380,6 @@ class BulutSenkronPaneli:
                     kisa_hata = "Bağlantı zaman aşımına uğradı. Lütfen tekrar deneyin."
                 else:
                     kisa_hata = ham_hata[:70]
-
                 def _ui_err(err_text=kisa_hata):
                     self._gecmis_yukleniyor = False
                     if hasattr(self, "gecmis_ac_btn") and self.gecmis_ac_btn.winfo_exists():
@@ -432,11 +388,8 @@ class BulutSenkronPaneli:
                     self.bulut_baglan_btn.configure(state="normal")
                     self.pill_guncelle()
                     self.log(f"[UYARI] Bulut bağlantısı: {err_text}")
-
                 self.bulut_overlay.after(0, _ui_err)
-
         threading.Thread(target=_islem, daemon=True).start()
-
     def cikis_yap(self):
         self.ortak_gecmis.oturumu_kapat()
         self.bulut_durum_lbl.configure(text="○ Durum: Giriş Bekleniyor (Çıkış Yapıldı)", fg=TEXT_DIM)

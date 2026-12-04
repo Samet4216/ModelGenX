@@ -1,14 +1,9 @@
 """Arka plan iş parçacığı ve görev hata yönetimi."""
-
 import logging
 import threading
 from tkinter import messagebox
-
 from ortak.log import gunluk_yaz
-
 LOGGER = logging.getLogger("ARKAPLAN")
-
-
 def arkaplanda_baslat(
     gorev_fn,
     parent=None,
@@ -20,11 +15,10 @@ def arkaplanda_baslat(
     on_error=None,
 ):
     """Verilen parametresiz görevi daemon bir thread içinde çalıştırır.
-    
+
     Çökme durumunda sessizce yutulmasını önler; loglar, konsola basar ve
     parent penceresi üzerinde kullanıcıya hata diyalogu (messagebox) fırlatır.
     """
-
     def isci():
         if baslangic_mesaji and parent:
             gunluk_yaz(parent, baslangic_mesaji)
@@ -70,8 +64,6 @@ def arkaplanda_baslat(
                         on_error(err_obj)
                 except Exception:
                     pass
-
     thread = threading.Thread(target=isci, daemon=True)
     thread.start()
     return thread
-

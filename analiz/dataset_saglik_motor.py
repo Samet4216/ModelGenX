@@ -1,24 +1,17 @@
 """YOLO dataset saglik olcumlerini arayuzden bagimsiz hesaplayan motor."""
-
 import concurrent.futures
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
-
 import cv2
 import numpy as np
-
 from ortak.iou import bbox_iou_cxcywh
 from ortak.sabitler import RESIM_UZANTILARI
-
 try:
     from PIL import Image
 except ImportError:
     Image = None
-
 SPLIT_ADAYLARI = ("train", "valid", "val", "test")
-
-
 @dataclass(frozen=True)
 class EtiketOlcumu:
     cx: tuple
@@ -31,8 +24,6 @@ class EtiketOlcumu:
     sinif_listesi: tuple
     gecersiz: int
     iou_hatali: bool
-
-
 @dataclass(frozen=True)
 class SplitSaglik:
     ad: str
@@ -56,34 +47,25 @@ class SplitSaglik:
     blur: np.ndarray
     iou_hatali_resimler: tuple
     nesne_sayilari: np.ndarray
-
-
 @dataclass(frozen=True)
 class DatasetSaglikSonucu:
     dataset: Path
     splitler: dict
-
     def birlestir(self, alan):
         diziler = [getattr(split, alan) for split in self.splitler.values()]
         return np.concatenate(diziler) if diziler else np.array([])
-
     @property
     def goruntu_sayisi(self):
         return sum(split.goruntu_sayisi for split in self.splitler.values())
-
     @property
     def bos_etiket(self):
         return sum(split.bos_etiket for split in self.splitler.values())
-
     @property
     def eksik_etiket(self):
         return sum(split.eksik_etiket for split in self.splitler.values())
-
     @property
     def gecersiz_kutu(self):
         return sum(split.gecersiz_kutu for split in self.splitler.values())
-
-
 def etiket_icerigini_coz(icerik, img_w=640, img_h=640, iou_esigi=0.90):
     """YOLO metnini kutu olcumlerine ve ayni sinif IoU hatasina cevirir."""
     cxler, cyler, genislikler, yukseklikler = [], [], [], []
@@ -112,7 +94,6 @@ def etiket_icerigini_coz(icerik, img_w=640, img_h=640, iou_esigi=0.90):
         siniflar.add(sinif)
         sinif_listesi.append(sinif)
         sinif_kutulari.setdefault(sinif, []).append((cx, cy, w, h))
-
     iou_hatali = any(
         bbox_iou_cxcywh(kutular[i], kutular[j]) > iou_esigi
         for kutular in sinif_kutulari.values()
@@ -124,8 +105,6 @@ def etiket_icerigini_coz(icerik, img_w=640, img_h=640, iou_esigi=0.90):
         tuple(mutlak_genislikler), tuple(mutlak_yukseklikler),
         frozenset(siniflar), tuple(sinif_listesi), gecersiz, iou_hatali,
     )
-
-
 def _resim_boyutu_al(resim_yolu):
     """Gorsel boyutunu (w, h) piksel acmadan cok hizli (0.1ms) okur."""
     if Image is not None:
@@ -143,8 +122,6 @@ def _resim_boyutu_al(resim_yolu):
     except Exception:
         pass
     return 640, 640
-
-
 def _renk_ve_blur_olcumleri(resim_yolu):
     """Orneklem icin netlik (Laplacian) ve HSV histogramlarini hesaplar."""
     blur = 0.0
@@ -165,8 +142,6 @@ def _renk_ve_blur_olcumleri(resim_yolu):
     except Exception:
         pass
     return blur, h_hist, s_hist, v_hist
-
-
 def _etiket_dosyasi_bul(resim_yolu, etiket_dizini, split_dir):
     """Verilen resim icin en uygun YOLO etiket yolunu bulur."""
     stem = resim_yolu.stem
@@ -188,8 +163,6 @@ def _etiket_dosyasi_bul(resim_yolu, etiket_dizini, split_dir):
         if t4.is_file():
             return t4
     return None
-
-
 def _resmi_isle(resim, etiket_dizini, split_dir, orneklem_mi, iou_esigi=0.90):
     etiket = _etiket_dosyasi_bul(resim, etiket_dizini, split_dir)
     eksik = int(etiket is None)
@@ -200,25 +173,19 @@ def _resmi_isle(resim, etiket_dizini, split_dir, orneklem_mi, iou_esigi=0.90):
         except OSError:
             icerik = None
     bos = int(not eksik and not icerik)
-
     img_w, img_h = _resim_boyutu_al(resim)
     etiket_olcumu = etiket_icerigini_coz(icerik, img_w, img_h, iou_esigi=iou_esigi)
-
     blur = 0.0
     h_hist = None
     s_hist = None
     v_hist = None
     if orneklem_mi:
         blur, h_hist, s_hist, v_hist = _renk_ve_blur_olcumleri(resim)
-
     return resim, etiket_olcumu, bos, eksik, img_w, img_h, blur, h_hist, s_hist, v_hist
-
-
 def split_yukle(split_dir, ad="genel", log_fn=None, iou_esigi=0.90):
     """Bir splitteki gorsel, etiket, renk ve kalite olcumlerini toplar."""
     log_fn = log_fn or (lambda _mesaj: None)
     split_dir = Path(split_dir)
-
     resim_dizini = None
     for aday_ad in ("images", "Images", "IMAGES", "img", "imgs"):
         d = split_dir / aday_ad
@@ -227,7 +194,6 @@ def split_yukle(split_dir, ad="genel", log_fn=None, iou_esigi=0.90):
             break
     if resim_dizini is None:
         resim_dizini = split_dir
-
     etiket_dizini = None
     for aday_ad in ("labels", "Labels", "LABELS", "txt"):
         d = split_dir / aday_ad
@@ -239,25 +205,21 @@ def split_yukle(split_dir, ad="genel", log_fn=None, iou_esigi=0.90):
             etiket_dizini = split_dir.parent / "labels"
         else:
             etiket_dizini = split_dir
-
     resimler = sorted(
         yol for yol in resim_dizini.iterdir()
         if yol.is_file() and yol.suffix.lower() in RESIM_UZANTILARI
     ) if resim_dizini.exists() else []
-
     if not resimler and split_dir != resim_dizini and split_dir.exists():
         resimler = sorted(
             yol for yol in split_dir.iterdir()
             if yol.is_file() and yol.suffix.lower() in RESIM_UZANTILARI
         )
-
     if not resimler and resim_dizini.exists():
         alt_resimler = []
         for uzanti in RESIM_UZANTILARI:
             alt_resimler.extend(resim_dizini.glob(f"*{uzanti}"))
             alt_resimler.extend(resim_dizini.glob(f"*{uzanti.upper()}"))
         resimler = sorted(set(alt_resimler))
-
     toplam_resim = len(resimler)
     if toplam_resim == 0:
         return SplitSaglik(
@@ -267,17 +229,14 @@ def split_yukle(split_dir, ad="genel", log_fn=None, iou_esigi=0.90):
             np.zeros(180, dtype=np.int64), np.zeros(256, dtype=np.int64), np.zeros(256, dtype=np.int64),
             np.array([]), np.array([]), np.array([]), (), np.array([]),
         )
-
     orneklem_limiti = min(300, toplam_resim)
     if toplam_resim <= orneklem_limiti:
         orneklem_set = set(range(toplam_resim))
     else:
         adımlar = np.linspace(0, toplam_resim - 1, orneklem_limiti, dtype=int)
         orneklem_set = set(adımlar)
-
     is_listesi = [(resimler[i], etiket_dizini, split_dir, i in orneklem_set, iou_esigi) for i in range(toplam_resim)]
     gecici_sonuclar = [None] * toplam_resim
-
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
         future_to_idx = {
             executor.submit(_resmi_isle, *is_tanimi): idx
@@ -289,27 +248,21 @@ def split_yukle(split_dir, ad="genel", log_fn=None, iou_esigi=0.90):
                 gecici_sonuclar[idx] = future.result()
             except Exception:
                 gecici_sonuclar[idx] = (resimler[idx], etiket_icerigini_coz(None, iou_esigi=iou_esigi), 0, 1, 640, 640, 0.0, None, None, None)
-
     sonuclar = gecici_sonuclar
     olcumler = [sonuc[1] for sonuc in sonuclar]
-
     def dizi(alan):
         return np.asarray([
             deger for olcum in olcumler for deger in getattr(olcum, alan)
         ])
-
     blur_degerleri = np.asarray([sonuc[6] for sonuc in sonuclar if sonuc[6] > 0 or sonuc[7] is not None])
     if len(blur_degerleri) == 0:
         blur_degerleri = np.array([100.0])
-
     h_hists = [sonuc[7] for sonuc in sonuclar if sonuc[7] is not None]
     s_hists = [sonuc[8] for sonuc in sonuclar if sonuc[8] is not None]
     v_hists = [sonuc[9] for sonuc in sonuclar if sonuc[9] is not None]
-
     h_hist = sum(h_hists, np.zeros(180, dtype=np.int64)) if h_hists else np.zeros(180, dtype=np.int64)
     s_hist = sum(s_hists, np.zeros(256, dtype=np.int64)) if s_hists else np.zeros(256, dtype=np.int64)
     v_hist = sum(v_hists, np.zeros(256, dtype=np.int64)) if v_hists else np.zeros(256, dtype=np.int64)
-
     return SplitSaglik(
         ad, dizi("cx"), dizi("cy"), dizi("w"), dizi("h"),
         dizi("abs_w"), dizi("abs_h"),
@@ -325,25 +278,19 @@ def split_yukle(split_dir, ad="genel", log_fn=None, iou_esigi=0.90):
         tuple(sonuc[0] for sonuc in sonuclar if sonuc[1].iou_hatali),
         np.asarray([len(sonuc[1].cx) for sonuc in sonuclar]),
     )
-
-
 def dataset_analiz_et(dataset_path, log_fn=None, iou_esigi=0.90):
     """Splitli veya duz dataset yapisini analiz eder."""
     log_fn = log_fn or (lambda _mesaj: None)
     dataset = Path(dataset_path)
     if not dataset.is_dir():
         raise ValueError("Gecerli bir dataset klasoru secilmelidir.")
-
-    # Buyuk/kucuk harf duyarsiz split tespiti
     mevcut_splitler = []
     for eleman in dataset.iterdir():
         if eleman.is_dir() and eleman.name.lower() in SPLIT_ADAYLARI:
             mevcut_splitler.append((eleman.name.lower(), eleman))
     oncelik = {"train": 0, "valid": 1, "val": 2, "test": 3}
     mevcut_splitler.sort(key=lambda x: oncelik.get(x[0], 99))
-
     hedefler = [(ad, yol) for ad, yol in mevcut_splitler] if mevcut_splitler else [("genel", dataset)]
-
     splitler = {}
     for ad, yol in hedefler:
         split = split_yukle(yol, ad, log_fn=log_fn, iou_esigi=iou_esigi)
@@ -356,19 +303,15 @@ def dataset_analiz_et(dataset_path, log_fn=None, iou_esigi=0.90):
                 f"Boş: {split.bos_etiket} | "
                 f"Eksik: {split.eksik_etiket}"
             )
-
     if not splitler and hedefler != [("genel", dataset)]:
         log_fn("[Analiz] Split alt klasorlerinde resim bulunamadi, ana klasor taranıyor...")
         genel_split = split_yukle(dataset, "genel", log_fn=log_fn, iou_esigi=iou_esigi)
         if genel_split.goruntu_sayisi > 0:
             splitler["genel"] = genel_split
-
     sonuc = DatasetSaglikSonucu(dataset, splitler)
     if not sonuc.goruntu_sayisi:
         raise ValueError("Secilen klasorde veya alt klasorlerinde (train/valid/test/images) hicbir gorsel bulunamadi.")
     return sonuc
-
-
 def iou_hatalarini_tasi(sonuc, hedef_dizin, log_fn=None):
     """IoU > 0.9 olan resim/etiket ciftlerini kullanici secimli hedefe tasir."""
     log_fn = log_fn or (lambda _mesaj: None)

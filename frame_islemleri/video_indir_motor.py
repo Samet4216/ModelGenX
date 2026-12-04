@@ -1,5 +1,4 @@
 """YouTube video/playlist indirme, önizleme ve indirme koordinasyon motoru."""
-
 import concurrent.futures
 import queue
 import time
@@ -10,7 +9,6 @@ from dataclasses import dataclass
 from importlib.util import find_spec
 from pathlib import Path
 from urllib.parse import urlparse
-
 from ortak.indirme_servisi import (
     GECMIS_YOLU,
     IndiriciGunlugu,
@@ -19,7 +17,6 @@ from ortak.indirme_servisi import (
     video_indir,
 )
 from ortak.ortak_video_gecmisi import OrtakGecmisHatasi, youtube_video_id
-
 COZUNURLUK_FORMATLARI = {
     "Orijinal": (
         "bestvideo[ext=mp4][vcodec^=avc1]+bestaudio[ext=m4a]/"
@@ -39,14 +36,11 @@ COZUNURLUK_FORMATLARI = {
     ),
     "Yalnızca Ses": "bestaudio[ext=m4a]/bestaudio/best",
 }
-
-
 def format_coz(format_secimi):
     """Standart veya ozel piksel cozunurluklerini (orn: 1440, 2160, 1920x1080) yt-dlp formatina cevirir."""
     if format_secimi in COZUNURLUK_FORMATLARI:
         return COZUNURLUK_FORMATLARI[format_secimi]
     import re
-    # Genislik x Yukseklik format kontrolu (orn: 1920x1080)
     m_wh = re.search(r"(\d+)\s*[xX*]\s*(\d+)", str(format_secimi))
     if m_wh:
         w, h = m_wh.group(1), m_wh.group(2)
@@ -55,7 +49,6 @@ def format_coz(format_secimi):
             f"bestvideo[width<={w}][height<={h}][ext=mp4]+bestaudio[ext=m4a]/"
             f"best[width<={w}][height<={h}][ext=mp4]/best[width<={w}][height<={h}]"
         )
-    # Tekil yukseklik format kontrolu (orn: 1440, 1440p, 2160, 360)
     m_h = re.search(r"(\d+)", str(format_secimi))
     if m_h:
         h = m_h.group(1)
@@ -65,16 +58,12 @@ def format_coz(format_secimi):
             f"best[height<={h}][ext=mp4]/best[height<={h}]"
         )
     return COZUNURLUK_FORMATLARI["Orijinal"]
-
-
 @dataclass(frozen=True)
 class IndirmeSonucu:
     indirilenler: tuple
     atlananlar: tuple
     hatalilar: tuple
     senkron_hatalari: tuple
-
-
 def youtube_url_dogrula(url):
     ayrilmis = urlparse((url or "").strip())
     return (
@@ -88,14 +77,10 @@ def youtube_url_dogrula(url):
             "youtu.be",
         }
     )
-
-
 def cikis_yolunu_coz(klasor, varsayilan="Video"):
     if klasor and Path(klasor).expanduser().is_absolute():
         return Path(klasor).expanduser()
     return Path("Indirilenler") / (klasor or varsayilan)
-
-
 def yerel_bekleyenleri_tamamla(ortak_gecmis, log_fn=None):
     """Yerelde basarili olup ortak listede pending kalan kayitlari tamamlar."""
     log_fn = log_fn or (lambda _mesaj: None)
@@ -119,7 +104,6 @@ def yerel_bekleyenleri_tamamla(ortak_gecmis, log_fn=None):
         bekleyenler = ortak_gecmis.bekleyen_kayitlarim()
     except Exception:
         return 0
-
     for bekleyen in bekleyenler:
         video_id = bekleyen["video_id"]
         kayit = basarililar.get(video_id)
@@ -136,12 +120,9 @@ def yerel_bekleyenleri_tamamla(ortak_gecmis, log_fn=None):
         except Exception:
             pass
     return tamamlanan
-
-
 def video_bilgisi_al(url, timeout=14):
     """Verilen YouTube URL'sinin başlık, süre, kanal ve kapak bilgilerini indirimsiz çeker."""
     import yt_dlp
-
     opts = {
         "extract_flat": "in_playlist",
         "skip_download": True,
@@ -154,15 +135,12 @@ def video_bilgisi_al(url, timeout=14):
             info = ydl.extract_info(url, download=False)
         if not info:
             return None
-
         is_playlist = "entries" in info or "list=" in url.lower()
         raw_entries = list(info.get("entries") or []) if is_playlist else []
-
         saniye = info.get("duration") or 0
         dakika = int(saniye // 60)
         kalan_sn = int(saniye % 60)
         sure_metni = f"{dakika}:{kalan_sn:02d}" if (saniye > 0 and not is_playlist) else ""
-
         parsed_entries = []
         if is_playlist:
             for idx, e in enumerate(raw_entries):
@@ -196,7 +174,6 @@ def video_bilgisi_al(url, timeout=14):
                     "filesize_str": e_size,
                     "url": e_url,
                 })
-
         return {
             "title": info.get("title") or "YouTube Videosu",
             "uploader": info.get("uploader") or info.get("channel") or "Bilinmeyen Kanal",
@@ -210,8 +187,6 @@ def video_bilgisi_al(url, timeout=14):
         }
     except Exception:
         return None
-
-
 def playlist_videolarini_al(url, timeout=25):
     """Playlist içindeki tüm videoların başlık, süre, dosya boyutu ve linklerini çeker."""
     import yt_dlp
@@ -261,8 +236,6 @@ def playlist_videolarini_al(url, timeout=25):
         return res
     except Exception:
         return []
-
-
 class VideoIndirmeMotoru:
     def __init__(self, ortak_gecmis=None, log_fn=None, ydl_sinifi=None, ilerleme_fn=None, sayac_fn=None):
         self.ortak_gecmis = ortak_gecmis
@@ -271,17 +244,14 @@ class VideoIndirmeMotoru:
         self.sayac_fn = sayac_fn
         if ydl_sinifi is None:
             import yt_dlp
-
             ydl_sinifi = yt_dlp.YoutubeDL
         self.ydl_sinifi = ydl_sinifi
-
     def _sayac_bildir(self, indirilenler, atlananlar, hatalilar):
         if self.sayac_fn:
             try:
                 self.sayac_fn(len(indirilenler), len(atlananlar), len(hatalilar))
             except Exception:
                 pass
-
     def _ortam_uyarilari(self):
         if not (shutil.which("deno") or shutil.which("node")):
             self.log(
@@ -289,7 +259,6 @@ class VideoIndirmeMotoru:
             )
         if find_spec("yt_dlp_ejs") is None:
             self.log("[WARN] yt-dlp EJS bileseni bulunamadi; indiriciyi guncelleyin.")
-
     def _tek_video(self, url, klasor, sonuc_listeleri, kilit, playlist_ctx=None, format_secimi="Orijinal", slot_id=0, zorla_indir=False):
         indirilenler, atlananlar, hatalilar, senkron_hatalari = sonuc_listeleri
         video_id = youtube_video_id(url)
@@ -299,8 +268,6 @@ class VideoIndirmeMotoru:
                 self._sayac_bildir(indirilenler, atlananlar, hatalilar)
             self.log(f"[WARN] Video kimligi cozumlenemedi: {url}")
             return
-
-        # Ortak bulut geçmişi kontrolü (Veritabanı bağlantısı zorunludur)
         if self.ortak_gecmis is not None:
             if not getattr(self.ortak_gecmis, "bagli", False):
                 self.log(f"[HATA] Veritabanı bağlantısı yok; indirme iptal edildi: {video_id}")
@@ -329,14 +296,12 @@ class VideoIndirmeMotoru:
                     hatalilar.append(url)
                     self._sayac_bildir(indirilenler, atlananlar, hatalilar)
                 return
-
         cikis = cikis_yolunu_coz(klasor)
         cikis.mkdir(parents=True, exist_ok=True)
         bilgi = {}
         basladi = {"deger": False}
         max_oran = {"val": 0.0}
         son_bildirim = {"t": 0.0}
-
         def ilerleme(veri):
             bilgi.update(veri.get("info_dict") or {})
             baslik = bilgi.get("title") or Path(veri.get("filename", "Video")).stem
@@ -365,23 +330,18 @@ class VideoIndirmeMotoru:
                         ham_oran = min(99.5, frag_i / frag_n * 100.0)
                     else:
                         ham_oran = 0.0
-
-                    # Monoton artış: ASLA geriye sıçramaz!
                     if ham_oran > max_oran["val"]:
                         max_oran["val"] = ham_oran
                     oran = max_oran["val"]
-
                     hiz_str = ""
                     if speed:
                         if speed > 1024 * 1024:
                             hiz_str = f"{speed / (1024 * 1024):.1f} MB/s"
                         elif speed > 1024:
                             hiz_str = f"{speed / 1024:.0f} KB/s"
-
                     boyut_str = ""
                     if total > 0:
                         boyut_str = f"{downloaded / (1024 * 1024):.1f}/{total / (1024 * 1024):.1f} MB"
-
                     detaylar = []
                     if boyut_str:
                         detaylar.append(boyut_str)
@@ -390,7 +350,6 @@ class VideoIndirmeMotoru:
                     if eta:
                         detaylar.append(f"Kalan: {int(eta)}sn")
                     detay = " · ".join(detaylar)
-
                     if playlist_ctx:
                         indeks, toplam_video = playlist_ctx
                         detay = f"[{indeks}/{toplam_video}] {detay}"
@@ -408,7 +367,6 @@ class VideoIndirmeMotoru:
                         self.ilerleme_fn(100.0, baslik, "İşleniyor / Kaydediliyor...")
                     except Exception:
                         pass
-
         format_kalip = format_coz(format_secimi)
         ayarlar = {
             "continuedl": True,
@@ -469,7 +427,6 @@ class VideoIndirmeMotoru:
                 except OrtakGecmisHatasi:
                     pass
             return
-
         baslik = bilgi.get("title") or "Video"
         cozumunurluk = f"{bilgi.get('width', '?')}x{bilgi.get('height', '?')}"
         if self.ortak_gecmis and getattr(self.ortak_gecmis, "bagli", False):
@@ -482,7 +439,6 @@ class VideoIndirmeMotoru:
                 self.log(f"[WARN] Video indirildi fakat ortak kayit tamamlanamadi: {hata}")
         else:
             self.log(f"[OK] {baslik} yerel olarak indirildi.")
-
         with kilit:
             indirilenler.append((baslik, str(cikis)))
             self._sayac_bildir(indirilenler, atlananlar, hatalilar)
@@ -494,7 +450,6 @@ class VideoIndirmeMotoru:
                 self.ilerleme_fn(100.0, baslik, f"İndirildi · {cozumunurluk}")
             except Exception:
                 pass
-
     def indir(self, url, playlist=False, klasor="", isci_sayisi=4, format_secimi="Orijinal", zorla_indir=False):
         if not youtube_url_dogrula(url):
             raise ValueError(
@@ -506,12 +461,10 @@ class VideoIndirmeMotoru:
         indirilenler, atlananlar, hatalilar, senkron_hatalari = [], [], [], []
         listeler = (indirilenler, atlananlar, hatalilar, senkron_hatalari)
         kilit = threading.Lock()
-
         isci_sayisi = min(max(int(isci_sayisi), 1), 8)
         slot_kuyrugu = queue.Queue()
         for s in range(isci_sayisi):
             slot_kuyrugu.put(s)
-
         if not playlist:
             slot_id = slot_kuyrugu.get()
             try:
@@ -541,7 +494,6 @@ class VideoIndirmeMotoru:
             ]
             self.log(f"[INFO] Playlistte {len(linkler)} video bulundu; 4 thread ile eşzamanlı indiriliyor...")
             toplam_video = len(linkler)
-
             def _indirme_gorevi(idx, link):
                 slot_id = slot_kuyrugu.get()
                 try:
@@ -556,7 +508,6 @@ class VideoIndirmeMotoru:
                     )
                 finally:
                     slot_kuyrugu.put(slot_id)
-
             with concurrent.futures.ThreadPoolExecutor(
                 max_workers=isci_sayisi
             ) as executor:
@@ -572,7 +523,6 @@ class VideoIndirmeMotoru:
             tuple(hatalilar),
             tuple(senkron_hatalari),
         )
-
     def indir_coklu(self, urller, klasor="", isci_sayisi=4, format_secimi="Orijinal", on_oge_bitti=None, zorla_indir_urller=None):
         """Birden fazla tekil video URL'sini eszamanli thread slotlari (0..isci_sayisi-1) ile indirir."""
         if self.ortak_gecmis is not None and not getattr(self.ortak_gecmis, "bagli", False):
@@ -582,14 +532,11 @@ class VideoIndirmeMotoru:
         listeler = (indirilenler, atlananlar, hatalilar, senkron_hatalari)
         kilit = threading.Lock()
         zorla_set = set(zorla_indir_urller or ())
-
         isci_sayisi = min(max(int(isci_sayisi), 1), 8)
         slot_kuyrugu = queue.Queue()
         for s in range(isci_sayisi):
             slot_kuyrugu.put(s)
-
         toplam = len(urller)
-
         def _gorev(idx, link):
             if not youtube_url_dogrula(link):
                 with kilit:
@@ -615,12 +562,10 @@ class VideoIndirmeMotoru:
                 slot_kuyrugu.put(slot_id)
                 if on_oge_bitti:
                     on_oge_bitti(link, len(hatalilar) == onceki_hata)
-
         with concurrent.futures.ThreadPoolExecutor(max_workers=isci_sayisi) as executor:
             gorevler = [executor.submit(_gorev, idx, link) for idx, link in enumerate(urller)]
             for gorev in concurrent.futures.as_completed(gorevler):
                 gorev.result()
-
         return IndirmeSonucu(
             tuple(indirilenler),
             tuple(atlananlar),

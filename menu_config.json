@@ -19,14 +19,6 @@
       ]
     },
     {
-      "id": "etiket",
-      "title": "Etiket İşlemleri",
-      "theme": "purple",
-      "items": [
-        {"module": "etiket_islemleri.frame_etiketle", "func": "arayuzden_calistir", "text": "Frame Etiketle", "icon": "🎯", "is_new": false}
-      ]
-    },
-    {
       "id": "analiz",
       "title": "Analiz & Temizlik",
       "theme": "green",
@@ -49,6 +41,14 @@
       "theme": "gray",
       "items": [
         {"module": "otomasyonlar.hef_donusturucu", "func": "arayuzden_calistir", "text": "POYRAZ HEF Dönüştürücü", "icon": "🔄", "is_new": false}
+      ]
+    },
+    {
+      "id": "eklenecek_mor",
+      "title": "Eklenecek",
+      "theme": "purple",
+      "items": [
+        {"module": "", "func": "", "text": "Eklenecek", "icon": "✨", "is_new": false}
       ]
     }
   ]

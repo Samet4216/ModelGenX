@@ -9,19 +9,14 @@
 6. Ayna Testi ile Halüsinasyon Yakalama (Horizontal Flip Tutarlılığı)
 7. Zorluk & Hız Metrikleri (Motion Blur Dayanıklılığı + P95 Gecikme & Takılma)
 """
-
 from __future__ import annotations
-
 import math
 import time
 from types import SimpleNamespace
 from typing import Any, Callable, Dict, List, Optional, Tuple
-
 import cv2
 import numpy as np
-
 from ortak.iou import iou_hesapla
-
 ESIK_LISTESI: Tuple[float, ...] = (0.25, 0.35, 0.50, 0.65, 0.80)
 BOYUT_SINIFLARI: Tuple[str, ...] = ("kucuk", "orta", "buyuk")
 AGIRLIKLAR: Dict[str, float] = {
@@ -32,8 +27,6 @@ AGIRLIKLAR: Dict[str, float] = {
     "zorluk_uzak": 0.10,
     "hiz": 0.10,
 }
-
-
 def senkronize_zaman(cihaz: str) -> float:
     """CUDA aktifken GPU çekirdeğini senkronize ederek gerçek gecikme ölçümü için perf_counter döner."""
     if str(cihaz).startswith("cuda"):
@@ -44,8 +37,6 @@ def senkronize_zaman(cihaz: str) -> float:
         except Exception:
             pass
     return time.perf_counter()
-
-
 def kare_blur_skoru(frame: np.ndarray) -> float:
     """Kareyi hızla küçültüp Laplacian varyansı ile keskinlik skoru üretir (<0.2 ms)."""
     if frame is None or not isinstance(frame, np.ndarray) or frame.size == 0:
@@ -56,8 +47,6 @@ def kare_blur_skoru(frame: np.ndarray) -> float:
         return float(cv2.Laplacian(gri, cv2.CV_64F).var())
     except Exception:
         return 0.0
-
-
 def hedef_boyut_sinifi(xyxy: List[float]) -> str:
     """Kutu eşdeğer kenar boyutuna göre hedefi `kucuk` (<32px), `orta` veya `buyuk` (>=96px) sınıflar."""
     x1, y1, x2, y2 = float(xyxy[0]), float(xyxy[1]), float(xyxy[2]), float(xyxy[3])
@@ -68,8 +57,6 @@ def hedef_boyut_sinifi(xyxy: List[float]) -> str:
     if esdeger_boy < 96.0:
         return "orta"
     return "buyuk"
-
-
 def kutuyu_yatay_aynaladan_cevir(xyxy: List[float], frame_w: int) -> List[float]:
     """Yatay aynalanmış karedeki [x1, y1, x2, y2] kutusunu orijinal kare koordinatına döndürür."""
     fw = float(max(1, int(frame_w)))
@@ -78,8 +65,6 @@ def kutuyu_yatay_aynaladan_cevir(xyxy: List[float], frame_w: int) -> List[float]
     ry1 = float(xyxy[1])
     ry2 = float(xyxy[3])
     return [min(rx1, rx2), min(ry1, ry2), max(rx1, rx2), max(ry1, ry2)]
-
-
 def _kutu_geometri(box: List[float]) -> Tuple[float, float, float, float, float, float]:
     """Kutunun `(cx, cy, w, h, diag, area)` özetini döner."""
     x1, y1, x2, y2 = float(box[0]), float(box[1]), float(box[2]), float(box[3])
@@ -88,8 +73,6 @@ def _kutu_geometri(box: List[float]) -> Tuple[float, float, float, float, float,
     cx = (x1 + x2) * 0.5
     cy = (y1 + y2) * 0.5
     return cx, cy, w, h, math.hypot(w, h), w * h
-
-
 def _kutu_ios(box1: List[float], box2: List[float]) -> float:
     x1_a, y1_a, x2_a, y2_a = min(box1[0], box1[2]), min(box1[1], box1[3]), max(box1[0], box1[2]), max(box1[1], box1[3])
     x1_b, y1_b, x2_b, y2_b = min(box2[0], box2[2]), min(box2[1], box2[3]), max(box2[0], box2[2]), max(box2[1], box2[3])
@@ -98,8 +81,6 @@ def _kutu_ios(box1: List[float], box2: List[float]) -> float:
         return 0.0
     kucuk = min(max(0.0, x2_a - x1_a) * max(0.0, y2_a - y1_a), max(0.0, x2_b - x1_b) * max(0.0, y2_b - y1_b))
     return (inter / kucuk) if kucuk > 0.0 else 0.0
-
-
 def _kutular_uyumlu_mu(box1: List[float], box2: List[float], frame_w: int, frame_h: int) -> bool:
     """İki kutunun IoU, IoS veya kısa mesafe ölçütüne göre aynı nesneyi gösterip göstermediğini kontrol eder."""
     if iou_hesapla(box1, box2) >= 0.20:
@@ -114,19 +95,14 @@ def _kutular_uyumlu_mu(box1: List[float], box2: List[float], frame_w: int, frame
     diag = max(1.0, math.hypot(float(frame_w), float(frame_h)))
     dist = math.hypot(cx1 - cx2, cy1 - cy2)
     return (dist / diag) <= 0.06 and dist <= max(25.0, 1.15 * max(d1, d2))
-
-
 def _kutu_norm_mesafe(box: List[float], ref_box: List[float], frame_w: int, frame_h: int) -> Tuple[float, float]:
     cx1, cy1, _, _, _, _ = _kutu_geometri(box)
     cx2, cy2, _, _, _, _ = _kutu_geometri(ref_box)
     d_px = math.hypot(cx1 - cx2, cy1 - cy2)
     diag = max(1.0, math.hypot(float(frame_w), float(frame_h)))
     return d_px, min(1.0, d_px / diag)
-
-
 class _BotSortDetAdapter:
     """Ultralytics BOTSORT.update() sözleşmesini karşılayan hafif tespit adaptörü."""
-
     def __init__(
         self,
         xyxy: np.ndarray,
@@ -138,7 +114,6 @@ class _BotSortDetAdapter:
         self.xywh = np.asarray(xywh, dtype=np.float32).reshape(-1, 4)
         self.conf = np.asarray(conf, dtype=np.float32).reshape(-1)
         self.cls = np.asarray(cls, dtype=np.float32).reshape(-1)
-
     @classmethod
     def from_boxes(cls_type, boxes: List[Dict[str, Any]]) -> "_BotSortDetAdapter":
         if not boxes:
@@ -170,10 +145,8 @@ class _BotSortDetAdapter:
             np.asarray(conf_list, dtype=np.float32),
             np.asarray(cls_list, dtype=np.float32),
         )
-
     def __len__(self) -> int:
         return int(len(self.conf))
-
     def __getitem__(self, idx: Any) -> "_BotSortDetAdapter":
         return _BotSortDetAdapter(
             self.xyxy[idx],
@@ -181,11 +154,8 @@ class _BotSortDetAdapter:
             self.conf[idx],
             self.cls[idx],
         )
-
-
 class _PaylasimliGuvenliGMC:
     """Aynı kare için kamera hareket telafisini (SparseOptFlow) yalnızca 1 kez hesaplayıp modeller arasında paylaşır."""
-
     def __init__(self, downscale: int = 4):
         self.downscale = max(1, int(downscale))
         self.aktif_frame_no: int = -1
@@ -197,10 +167,8 @@ class _PaylasimliGuvenliGMC:
             self._gmc = GMC(method="sparseOptFlow", downscale=self.downscale)
         except Exception:
             self._gmc = None
-
     def kare_ayarla(self, frame_no: int) -> None:
         self.aktif_frame_no = int(frame_no)
-
     def warp_al(self, raw_frame: Optional[np.ndarray], dets: Any = None) -> np.ndarray:
         kimlik = np.eye(2, 3, dtype=np.float64)
         if raw_frame is None or self._gmc is None or raw_frame.size == 0:
@@ -227,25 +195,17 @@ class _PaylasimliGuvenliGMC:
         self._son_frame_no = self.aktif_frame_no
         self._son_warp = np.asarray(warp, dtype=np.float64)
         return self._son_warp.copy()
-
-
 class _GMCVekil:
     """BoT-SORT içindeki `self.gmc` çağrılarını paylaşımlı güvenli GMC'ye yönlendirir."""
-
     def __init__(self, paylasimli: _PaylasimliGuvenliGMC):
         self.method = "sparseOptFlow"
         self._paylasimli = paylasimli
-
     def apply(self, raw_frame: np.ndarray, dets: Any = None) -> np.ndarray:
         return self._paylasimli.warp_al(raw_frame, dets)
-
     def reset_params(self) -> None:
         pass
-
-
 class _YedekKalmanIz:
     """Ultralytics BOTSORT erişilemediğinde kullanılan hafif 2D sabit-hız Kalman izi."""
-
     def __init__(self, track_id: int, box: Dict[str, Any]):
         self.track_id = int(track_id)
         cx, cy, w, h, _, _ = _kutu_geometri(box["xyxy"])
@@ -264,7 +224,6 @@ class _YedekKalmanIz:
         self.R = np.diag([4.0, 4.0, 9.0, 9.0])
         self.kayip = 0
         self.son_xyxy = list(box["xyxy"])
-
     def predict(self) -> List[float]:
         self.x = self.F @ self.x
         self.P = self.F @ self.P @ self.F.T + self.Q
@@ -273,7 +232,6 @@ class _YedekKalmanIz:
         self.kayip += 1
         cx, cy, w, h = self.x[:4]
         return [cx - 0.5 * w, cy - 0.5 * h, cx + 0.5 * w, cy + 0.5 * h]
-
     def update(self, box: Dict[str, Any]) -> List[float]:
         cx, cy, w, h, _, _ = _kutu_geometri(box["xyxy"])
         z = np.array([cx, cy, max(4.0, w), max(4.0, h)], dtype=np.float64)
@@ -286,11 +244,8 @@ class _YedekKalmanIz:
         self.son_xyxy = list(box["xyxy"])
         kcx, kcy, kw, kh = self.x[:4]
         return [kcx - 0.5 * kw, kcy - 0.5 * kh, kcx + 0.5 * kw, kcy + 0.5 * kh]
-
-
 class ModelBotSortTakipci:
     """Tek bir YOLO modeli için Ultralytics BoT-SORT (+ paylaşımlı GMC) veya yedek Kalman takibi yürütür."""
-
     def __init__(
         self,
         guven_esigi: float,
@@ -305,10 +260,8 @@ class ModelBotSortTakipci:
         self._yedek_izler: List[_YedekKalmanIz] = []
         self._yedek_sonraki_id = 1
         self.iz_gecmisi: Dict[int, List[Tuple[int, List[float], List[float], float]]] = {}
-
         try:
             from ultralytics.trackers import BOTSORT
-
             args = SimpleNamespace(
                 tracker_type="botsort",
                 track_high_thresh=max(0.20, self.guven_esigi),
@@ -329,7 +282,6 @@ class ModelBotSortTakipci:
         except Exception:
             self._tracker = None
             self.motor_adi = "kalman_yedek"
-
     def guncelle(
         self,
         frame_no: int,
@@ -341,7 +293,6 @@ class ModelBotSortTakipci:
         if self._tracker is not None:
             return self._guncelle_botsort(frame_no, raw_boxes, primary_boxes, frame)
         return self._guncelle_yedek_kalman(frame_no, raw_boxes, primary_boxes)
-
     def _guncelle_botsort(
         self,
         frame_no: int,
@@ -357,14 +308,11 @@ class ModelBotSortTakipci:
             self._tracker = None
             self.motor_adi = "kalman_yedek"
             return self._guncelle_yedek_kalman(frame_no, raw_boxes, primary_boxes)
-
         if tracks_out is None or len(tracks_out) == 0:
             return primary_boxes
-
         out_arr = np.asarray(tracks_out, dtype=np.float64)
         if out_arr.ndim == 1:
             out_arr = out_arr.reshape(1, -1)
-
         aktif_iz_kutulari: List[Tuple[int, List[float], Optional[int], float]] = []
         for row in out_arr:
             if len(row) < 6:
@@ -374,14 +322,11 @@ class ModelBotSortTakipci:
             conf_t = float(row[5])
             orig_idx = int(round(float(row[7]))) if len(row) >= 8 and np.isfinite(row[7]) else None
             aktif_iz_kutulari.append((tid, kalman_xyxy, orig_idx, conf_t))
-
         kullanilan_p = set()
-        # 1. İlk olarak orig_idx -> raw_boxes -> primary_boxes veya doğrudan IoU üzerinden eşle
         for tid, kalman_xyxy, orig_idx, conf_t in aktif_iz_kutulari:
             ref_xyxy = kalman_xyxy
             if orig_idx is not None and 0 <= orig_idx < len(raw_boxes):
                 ref_xyxy = raw_boxes[orig_idx]["xyxy"]
-
             en_iyi_p = None
             en_iyi_skor = 0.0
             for p_idx, p_box in enumerate(primary_boxes):
@@ -393,7 +338,6 @@ class ModelBotSortTakipci:
                 if skor > en_iyi_skor:
                     en_iyi_skor = skor
                     en_iyi_p = p_idx
-
             if en_iyi_p is not None and en_iyi_skor >= 0.15:
                 kullanilan_p.add(en_iyi_p)
                 primary_boxes[en_iyi_p]["track_id"] = tid
@@ -402,12 +346,9 @@ class ModelBotSortTakipci:
                     (int(frame_no), list(primary_boxes[en_iyi_p]["xyxy"]), list(kalman_xyxy), float(primary_boxes[en_iyi_p]["conf"]))
                 )
             elif orig_idx is not None and 0 <= orig_idx < len(raw_boxes):
-                # Düşük eşik ikinci aşamadan yakalanmışsa dahi track geçmişine kaydet
                 self.iz_gecmisi.setdefault(tid, []).append(
                     (int(frame_no), list(raw_boxes[orig_idx]["xyxy"]), list(kalman_xyxy), float(conf_t))
                 )
-
-        # Eşleşmeyen primary kutulara en yakın aktif Kalman iziyle son şans eşleşmesi
         for p_idx, p_box in enumerate(primary_boxes):
             if p_idx in kullanilan_p:
                 continue
@@ -429,9 +370,7 @@ class ModelBotSortTakipci:
                 self.iz_gecmisi.setdefault(int(en_iyi_tid), []).append(
                     (int(frame_no), list(p_box["xyxy"]), list(en_iyi_kalman), float(p_box["conf"]))
                 )
-
         return primary_boxes
-
     def _guncelle_yedek_kalman(
         self,
         frame_no: int,
@@ -441,7 +380,6 @@ class ModelBotSortTakipci:
         tahminler = {iz.track_id: iz.predict() for iz in self._yedek_izler}
         eslesen_iz = set()
         eslesen_box = set()
-
         adaylar: List[Tuple[float, int, int]] = []
         for iz_i, iz in enumerate(self._yedek_izler):
             tah = tahminler[iz.track_id]
@@ -451,7 +389,6 @@ class ModelBotSortTakipci:
                 if iou >= 0.15 or d_px <= 80.0:
                     adaylar.append((iou - d_px * 0.001, iz_i, b_i))
         adaylar.sort(key=lambda t: t[0], reverse=True)
-
         for _, iz_i, b_i in adaylar:
             if iz_i in eslesen_iz or b_i in eslesen_box:
                 continue
@@ -464,7 +401,6 @@ class ModelBotSortTakipci:
             self.iz_gecmisi.setdefault(iz.track_id, []).append(
                 (int(frame_no), list(primary_boxes[b_i]["xyxy"]), k_xyxy, float(primary_boxes[b_i]["conf"]))
             )
-
         for b_i, b in enumerate(primary_boxes):
             if b_i in eslesen_box:
                 continue
@@ -477,15 +413,12 @@ class ModelBotSortTakipci:
             self.iz_gecmisi.setdefault(tid, []).append(
                 (int(frame_no), list(b["xyxy"]), list(b["xyxy"]), float(b["conf"]))
             )
-
         self._yedek_izler = [iz for iz in self._yedek_izler if iz.kayip <= self.track_buffer]
         return primary_boxes
-
     def iz_uzunlugu(self, track_id: Optional[int]) -> int:
         if track_id is None:
             return 0
         return len(self.iz_gecmisi.get(int(track_id), ()))
-
     def iz_ozeti(self) -> Dict[str, Any]:
         uzunluklar = [len(v) for v in self.iz_gecmisi.values() if v]
         if not uzunluklar:
@@ -506,8 +439,6 @@ class ModelBotSortTakipci:
             "kisa_iz_sayisi": kisa,
             "kisa_iz_orani": round((kisa / len(uzunluklar)) * 100.0, 1),
         }
-
-
 def _kare_durumu_baslat() -> Dict[str, Dict[str, Any]]:
     return {
         m: {
@@ -523,11 +454,8 @@ def _kare_durumu_baslat() -> Dict[str, Dict[str, Any]]:
         }
         for m in ("a", "b")
     }
-
-
 class OtonomKarsilastirmaMotoru:
     """Çift model video taraması ve otonom değerlendirmesi için 7 yenilikçi kontrolü yürütür."""
-
     def __init__(
         self,
         guven_esigi: float = 0.35,
@@ -539,41 +467,28 @@ class OtonomKarsilastirmaMotoru:
         self.tarama_esigi = min(0.15, self.guven_esigi)
         self.fps = max(1.0, float(fps))
         self.kritik_soru_limiti = max(0, int(kritik_soru_limiti))
-
         self.paylasimli_gmc = _PaylasimliGuvenliGMC(downscale=4)
         self.takipci_a = ModelBotSortTakipci(self.guven_esigi, self.fps, self.paylasimli_gmc)
         self.takipci_b = ModelBotSortTakipci(self.guven_esigi, self.fps, self.paylasimli_gmc)
-
         self.mutabakat_haritasi: Dict[int, List[Dict[str, Any]]] = {}
         self.kare_iz_kayitlari_a: Dict[int, List[Dict[str, Any]]] = {}
         self.kare_iz_kayitlari_b: Dict[int, List[Dict[str, Any]]] = {}
-
-        # #4 Hedef boyutu karnesi
         self.boyut_veri = _kare_durumu_baslat()
-
-        # #5 Çoklu eşik dayanıklılığı
         self.esik_tespit_a: Dict[float, int] = {e: 0 for e in ESIK_LISTESI}
         self.esik_tespit_b: Dict[float, int] = {e: 0 for e in ESIK_LISTESI}
         self.esik_mutabakat_korunan_a: Dict[float, int] = {e: 0 for e in ESIK_LISTESI}
         self.esik_mutabakat_korunan_b: Dict[float, int] = {e: 0 for e in ESIK_LISTESI}
         self.esik_mutabakat_hedef_toplam: int = 0
-
-        # #6 Ayna testi özetleri
         self.ayna_stats: Dict[str, Dict[str, int]] = {
             "a": {"test": 0, "gecen": 0, "zayif": 0, "halusinasyon": 0},
             "b": {"test": 0, "gecen": 0, "zayif": 0, "halusinasyon": 0},
         }
-
-        # #7 Blur ve Hız
         self.kare_blur: Dict[int, float] = {}
         self.kare_tespit_durum: Dict[int, Tuple[bool, bool, float, float]] = {}
         self.sure_ms_a: List[Tuple[int, float]] = []
         self.sure_ms_b: List[Tuple[int, float]] = []
-
-        # Video zaman çizelgesi durumları
         self.zaman_durumlari: List[Tuple[int, str]] = []
         self.frame_boyutu_varsayilan: Tuple[int, int] = (1280, 720)
-
     def kare_isle(
         self,
         frame_no: int,
@@ -590,13 +505,9 @@ class OtonomKarsilastirmaMotoru:
         fno = int(frame_no)
         fh, fw = frame.shape[:2] if frame is not None else (720, 1280)
         self.frame_boyutu_varsayilan = (int(fw), int(fh))
-
-        # BoT-SORT + paylaşımlı GMC güncellemesi
         self.paylasimli_gmc.kare_ayarla(fno)
         self.takipci_a.guncelle(fno, raw_boxes_a, boxes_a, frame)
         self.takipci_b.guncelle(fno, raw_boxes_b, boxes_b, frame)
-
-        # Hafif konum/ID kayıtları (ilk yakalama, son bırakma ve köprü için)
         self.kare_iz_kayitlari_a[fno] = [
             {
                 "xyxy": list(b["xyxy"]),
@@ -615,8 +526,6 @@ class OtonomKarsilastirmaMotoru:
             }
             for b in boxes_b
         ]
-
-        # #7 Blur ve Hız
         blur = kare_blur_skoru(frame)
         self.kare_blur[fno] = blur
         max_ca = max((float(b.get("conf", 0.0)) for b in boxes_a), default=0.0)
@@ -624,8 +533,6 @@ class OtonomKarsilastirmaMotoru:
         self.kare_tespit_durum[fno] = (bool(boxes_a), bool(boxes_b), max_ca, max_cb)
         self.sure_ms_a.append((fno, float(max(0.0, sure_ms_a))))
         self.sure_ms_b.append((fno, float(max(0.0, sure_ms_b))))
-
-        # #5 Çoklu Eşik Dayanıklılığı (tek geçişte raw_boxes üzerinden)
         raw_max_a = max((float(b.get("conf", 0.0)) for b in raw_boxes_a), default=0.0)
         raw_max_b = max((float(b.get("conf", 0.0)) for b in raw_boxes_b), default=0.0)
         for esik in ESIK_LISTESI:
@@ -633,8 +540,6 @@ class OtonomKarsilastirmaMotoru:
                 self.esik_tespit_a[esik] += 1
             if raw_max_b >= esik:
                 self.esik_tespit_b[esik] += 1
-
-        # #4 Hedef Boyutu Karnesi (ana tespitler)
         gorulen_a = set()
         for b in boxes_a:
             s = hedef_boyut_sinifi(b["xyxy"])
@@ -643,7 +548,6 @@ class OtonomKarsilastirmaMotoru:
             self.boyut_veri["a"][s]["conf_adet"] += 1
         for s in gorulen_a:
             self.boyut_veri["a"][s]["tespit_kare"] += 1
-
         gorulen_b = set()
         for b in boxes_b:
             s = hedef_boyut_sinifi(b["xyxy"])
@@ -652,8 +556,6 @@ class OtonomKarsilastirmaMotoru:
             self.boyut_veri["b"][s]["conf_adet"] += 1
         for s in gorulen_b:
             self.boyut_veri["b"][s]["tespit_kare"] += 1
-
-        # Mutabakat & Zaman Çizelgesi
         eslesenler = ayrilik_bilgi.get("eslesenler") or []
         if not ayrilik_bilgi.get("ayrilik_var") and eslesenler:
             anchor_list: List[Dict[str, Any]] = []
@@ -666,8 +568,6 @@ class OtonomKarsilastirmaMotoru:
                 bsinif = hedef_boyut_sinifi(avg_xyxy)
                 self.boyut_veri["a"][bsinif]["mutabakat_kare"] += 1
                 self.boyut_veri["b"][bsinif]["mutabakat_kare"] += 1
-
-                # Mutabakat hedefinde eşik koruma (#5)
                 self.esik_mutabakat_hedef_toplam += 1
                 ca = float(ba.get("conf", 0.0))
                 cb = float(bb.get("conf", 0.0))
@@ -676,7 +576,6 @@ class OtonomKarsilastirmaMotoru:
                         self.esik_mutabakat_korunan_a[esik] += 1
                     if cb >= esik:
                         self.esik_mutabakat_korunan_b[esik] += 1
-
                 anchor_list.append({
                     "avg_xyxy": avg_xyxy,
                     "box_a": dict(ba),
@@ -699,10 +598,6 @@ class OtonomKarsilastirmaMotoru:
                 self.zaman_durumlari.append((fno, "catisma"))
         else:
             self.zaman_durumlari.append((fno, "bos"))
-
-    # ------------------------------------------------------------------
-    # #1 İKİ UÇTAN KÖPRÜ KONTROLÜ + #6 AYNA TESTİ + KRİTİK TRIAGE
-    # ------------------------------------------------------------------
     def _capaya_bagli_mi(
         self,
         kutu: Dict[str, Any],
@@ -724,7 +619,6 @@ class OtonomKarsilastirmaMotoru:
         diag = max(1.0, math.hypot(float(fw), float(fh)))
         gap = abs(int(t_kutu) - int(t_capa))
         return d_px <= max(0.14 * diag, gap * 0.06 * diag)
-
     def _taraf_kopru_kuruyor_mu(
         self,
         blok: Dict[str, Any],
@@ -742,12 +636,10 @@ class OtonomKarsilastirmaMotoru:
         son_kutular = son_f.get(key) or []
         if not ilk_kutular or not son_kutular:
             return False
-
         sol_ok = any(self._capaya_bagli_mi(b, ilk_f["frame_no"], anc_sol, f_sol, taraf) for b in ilk_kutular)
         sag_ok = any(self._capaya_bagli_mi(b, son_f["frame_no"], anc_sag, f_sag, taraf) for b in son_kutular)
         if not (sol_ok and sag_ok):
             return False
-
         c_sol_xy = anc_sol["box_a"]["xyxy"] if taraf == "A" else anc_sol["box_b"]["xyxy"]
         c_sag_xy = anc_sag["box_a"]["xyxy"] if taraf == "A" else anc_sag["box_b"]["xyxy"]
         sx, sy, _, _, _, _ = _kutu_geometri(c_sol_xy)
@@ -756,7 +648,6 @@ class OtonomKarsilastirmaMotoru:
         fh = max(1, int(anc_sol.get("frame_h", 720)))
         diag = max(1.0, math.hypot(float(fw), float(fh)))
         span = max(1.0, float(f_sag - f_sol))
-
         sapmalar: List[float] = []
         onceki_merkez: Optional[Tuple[float, float]] = None
         for fk in kareler:
@@ -771,8 +662,6 @@ class OtonomKarsilastirmaMotoru:
                 for b in kutular
             )
             sapmalar.append(en_yakin_d / diag)
-
-            # Ardışık kare tutarlılığı
             en_yakin_b = min(
                 kutular,
                 key=lambda b: math.hypot(_kutu_geometri(b["xyxy"])[0] - ix, _kutu_geometri(b["xyxy"])[1] - iy),
@@ -782,11 +671,9 @@ class OtonomKarsilastirmaMotoru:
                 if math.hypot(mcx - onceki_merkez[0], mcy - onceki_merkez[1]) > 0.25 * diag:
                     return False
             onceki_merkez = (mcx, mcy)
-
         if not sapmalar:
             return False
         return (sum(sapmalar) / len(sapmalar)) <= 0.25
-
     def _kopru_kontrolu(self, blok: Dict[str, Any]) -> Optional[str]:
         """Bloğun iki ucundaki mutabakat çapaları arasında tek tarafın kurduğu fiziksel köprüyü tespit eder."""
         if not self.mutabakat_haritasi:
@@ -794,15 +681,12 @@ class OtonomKarsilastirmaMotoru:
         pencere = max(12, int(round(self.fps * 0.6)))
         bas = int(blok["baslangic_kare"])
         bit = int(blok["bitis_kare"])
-
         f_sol = next((f for f in range(bas - 1, max(0, bas - pencere - 1), -1) if f in self.mutabakat_haritasi), None)
         f_sag = next((f for f in range(bit + 1, bit + pencere + 1) if f in self.mutabakat_haritasi), None)
         if f_sol is None or f_sag is None:
             return None
-
         sol_capalar = self.mutabakat_haritasi[f_sol]
         sag_capalar = self.mutabakat_haritasi[f_sag]
-
         a_kopru = False
         b_kopru = False
         for a_s in sol_capalar:
@@ -811,13 +695,11 @@ class OtonomKarsilastirmaMotoru:
                     a_kopru = True
                 if self._taraf_kopru_kuruyor_mu(blok, "B", f_sol, a_s, f_sag, a_e):
                     b_kopru = True
-
         if a_kopru and not b_kopru:
             return "A"
         if b_kopru and not a_kopru:
             return "B"
         return None
-
     def _blok_max_iz_uzunlugu(self, blok: Dict[str, Any], taraf: str) -> int:
         key = "boxes_a" if taraf == "A" else "boxes_b"
         takipci = self.takipci_a if taraf == "A" else self.takipci_b
@@ -828,7 +710,6 @@ class OtonomKarsilastirmaMotoru:
                 if tid is not None:
                     en_uzun = max(en_uzun, takipci.iz_uzunlugu(tid))
         return en_uzun
-
     def _ayna_kutulari_tahmin_et(
         self,
         model: Any,
@@ -855,7 +736,6 @@ class OtonomKarsilastirmaMotoru:
                     "cls": cls_val,
                 })
         return dedup_fn(raw, frame_w=fw, frame_h=fh)
-
     def _ayna_kutu_durumu(
         self,
         orijinal_kutular: List[Dict[str, Any]],
@@ -876,7 +756,6 @@ class OtonomKarsilastirmaMotoru:
                 if m_conf >= self.alt_esik and (iou >= 0.20 or ayni):
                     en_iyi = "zayif"
         return en_iyi
-
     def _ayna_testi_uygula(
         self,
         blok: Dict[str, Any],
@@ -892,16 +771,12 @@ class OtonomKarsilastirmaMotoru:
         jpeg = temsilci.get("jpeg")
         if not jpeg:
             return {"a": "yok", "b": "yok"}
-
         img = coz_fn(jpeg)
         ayna_img = cv2.flip(img, 1)
-
         mir_a = self._ayna_kutulari_tahmin_et(sol_model, ayna_img, cihaz, fw, fh, dedup_fn)
         mir_b = self._ayna_kutulari_tahmin_et(sag_model, ayna_img, cihaz, fw, fh, dedup_fn)
-
         durum_a = self._ayna_kutu_durumu(temsilci.get("boxes_a") or [], mir_a, fw, fh)
         durum_b = self._ayna_kutu_durumu(temsilci.get("boxes_b") or [], mir_b, fw, fh)
-
         for key, durum in (("a", durum_a), ("b", durum_b)):
             if durum != "yok":
                 self.ayna_stats[key]["test"] += 1
@@ -911,9 +786,7 @@ class OtonomKarsilastirmaMotoru:
                     self.ayna_stats[key]["zayif"] += 1
                 else:
                     self.ayna_stats[key]["halusinasyon"] += 1
-
         return {"a": durum_a, "b": durum_b}
-
     def bloklari_otonom_coz(
         self,
         bloklar: List[Dict[str, Any]],
@@ -931,24 +804,19 @@ class OtonomKarsilastirmaMotoru:
             _blok_kararini_puanla,
             _kare_coz_jpeg,
         )
-
         toplam = len(bloklar)
         blok_kararlari: List[Optional[List[Dict[str, Any]]]] = [None] * toplam
         blok_kaynaklari: List[str] = [""] * toplam
         cozulmemis: List[int] = []
-
         for idx, blok in enumerate(bloklar):
             if on_ilerleme is not None:
                 try:
                     on_ilerleme(idx + 1, max(1, toplam))
                 except Exception:
                     pass
-
             iz_a = self._blok_max_iz_uzunlugu(blok, "A")
             iz_b = self._blok_max_iz_uzunlugu(blok, "B")
             blok["iz_bilgi"] = {"a": iz_a, "b": iz_b}
-
-            # Adım 1: İki uçtan mutabakat köprüsü (#1)
             kopru_kazanan = self._kopru_kontrolu(blok)
             if kopru_kazanan in ("A", "B"):
                 kare_p, _ = _blok_kararini_puanla(kopru_kazanan, blok)
@@ -956,28 +824,22 @@ class OtonomKarsilastirmaMotoru:
                 blok_kaynaklari[idx] = f"kopru_{kopru_kazanan.lower()}"
                 blok["ayna_bilgi"] = {"a": "atlandi", "b": "atlandi"}
                 continue
-
-            # Adım 2: Yatay ayna testi (#6) + yörünge gürültüsü eleme
             ayna = self._ayna_testi_uygula(
                 blok, sol_model, sag_model, cihaz, _kare_coz_jpeg, _ayni_roi_en_yuksek_conf_filtrele
             )
             blok["ayna_bilgi"] = ayna
-
             sebep = str(blok.get("sebep", ""))
             ksay = int(blok.get("kare_sayisi", len(blok.get("kareler", []))))
-
             if sebep == "tek_taraf_a" and ayna["a"] == "basarisiz" and iz_a < 8:
                 kare_p, _ = _blok_kararini_puanla("IKISI_DE_HATALI", blok)
                 blok_kararlari[idx] = kare_p
                 blok_kaynaklari[idx] = "ayna_halusinasyon_a"
                 continue
-
             if sebep == "tek_taraf_b" and ayna["b"] == "basarisiz" and iz_b < 8:
                 kare_p, _ = _blok_kararini_puanla("IKISI_DE_HATALI", blok)
                 blok_kararlari[idx] = kare_p
                 blok_kaynaklari[idx] = "ayna_halusinasyon_b"
                 continue
-
             if sebep == "farkli_kutular":
                 if ayna["a"] == "guclu" and iz_a >= 8 and ayna["b"] == "basarisiz" and iz_b < 5:
                     kare_p, _ = _blok_kararini_puanla("A", blok)
@@ -989,22 +851,17 @@ class OtonomKarsilastirmaMotoru:
                     blok_kararlari[idx] = kare_p
                     blok_kaynaklari[idx] = "ayna_fark_b"
                     continue
-
             if sebep == "tek_taraf_a" and ksay <= 2 and iz_a <= 3 and ayna["a"] != "guclu":
                 kare_p, _ = _blok_kararini_puanla("IKISI_DE_HATALI", blok)
                 blok_kararlari[idx] = kare_p
                 blok_kaynaklari[idx] = "anlik_gurultu_a"
                 continue
-
             if sebep == "tek_taraf_b" and ksay <= 2 and iz_b <= 3 and ayna["b"] != "guclu":
                 kare_p, _ = _blok_kararini_puanla("IKISI_DE_HATALI", blok)
                 blok_kararlari[idx] = kare_p
                 blok_kaynaklari[idx] = "anlik_gurultu_b"
                 continue
-
             cozulmemis.append(idx)
-
-        # Adım 3: Etki puanına göre en kritik <= Top-K bloğu seç, kalanları otonom kapat
         def _etki_puani(b_idx: int) -> float:
             b = bloklar[b_idx]
             temsilci = b["temsilci_kayit"]
@@ -1012,11 +869,9 @@ class OtonomKarsilastirmaMotoru:
             max_c = max((float(x.get("conf", 0.0)) for x in tum_b), default=0.35)
             carpan = 1.35 if b.get("sebep") == "farkli_kutular" else 1.0
             return float(b.get("kare_sayisi", 1)) * (1.0 + max_c) * carpan
-
         cozulmemis.sort(key=_etki_puani, reverse=True)
         kritik_indeksler = sorted(cozulmemis[: self.kritik_soru_limiti])
         kritik_kumesi = set(kritik_indeksler)
-
         for idx in cozulmemis:
             if idx in kritik_kumesi:
                 blok_kaynaklari[idx] = "insan_kritik_bekliyor"
@@ -1037,16 +892,11 @@ class OtonomKarsilastirmaMotoru:
                 kare_p, _ = _blok_kararini_puanla("NOTR", b)
                 blok_kararlari[idx] = kare_p
                 blok_kaynaklari[idx] = "belirsiz_pas"
-
         return {
             "blok_kararlari": blok_kararlari,
             "blok_kaynaklari": blok_kaynaklari,
             "kritik_blok_indeksleri": kritik_indeksler,
         }
-
-    # ------------------------------------------------------------------
-    # #2 JITTER, STABİLİTE & KALMAN / BOT-SORT ANALİZİ
-    # ------------------------------------------------------------------
     def _jitter_ve_stabilite_hesapla(self) -> Dict[str, Any]:
         sirali_kareler = sorted(self.mutabakat_haritasi.keys())
         sonuc: Dict[str, Any] = {
@@ -1057,14 +907,11 @@ class OtonomKarsilastirmaMotoru:
             "a": {"j_px": [], "j_oran": [], "boy_j": [], "k_sapma": [], "conf": [], "id_degisim": 0, "gecis": 0},
             "b": {"j_px": [], "j_oran": [], "boy_j": [], "k_sapma": [], "conf": [], "id_degisim": 0, "gecis": 0},
         }
-
         if not sirali_kareler:
             for m in ("a", "b"):
                 veriler[m]["stabilite_skoru"] = 50.0
             sonuc.update(self._stabilite_sozlugu_don(veriler))
             return sonuc
-
-        # İlk olarak her mutabakat karesindeki kutuların conf ve kalman sapmalarını topla
         for fno in sirali_kareler:
             for anc in self.mutabakat_haritasi[fno]:
                 for m, bkey in (("a", "box_a"), ("b", "box_b")):
@@ -1075,7 +922,6 @@ class OtonomKarsilastirmaMotoru:
                         cx1, cy1, _, _, _, _ = _kutu_geometri(bx["xyxy"])
                         cx2, cy2, _, _, _, _ = _kutu_geometri(k_xyxy)
                         veriler[m]["k_sapma"].append(math.hypot(cx1 - cx2, cy1 - cy2))
-
         def _anc_esle(anc_hedef: Dict[str, Any], adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
             en_iyi = None
             en_skor = -1.0
@@ -1093,8 +939,6 @@ class OtonomKarsilastirmaMotoru:
                         en_skor = iou
                         en_iyi = a
             return en_iyi
-
-        # İkili boyut/ID değişimleri ve üçlü merkez jitter ölçümü
         for i in range(1, len(sirali_kareler)):
             f_prev = sirali_kareler[i - 1]
             f_curr = sirali_kareler[i]
@@ -1113,7 +957,6 @@ class OtonomKarsilastirmaMotoru:
                     tp, tc = anc_prev.get(tidkey), anc_curr.get(tidkey)
                     if tp is not None and tc is not None and int(tp) != int(tc):
                         veriler[m]["id_degisim"] += 1
-
         for i in range(1, len(sirali_kareler) - 1):
             f0, f1, f2 = sirali_kareler[i - 1], sirali_kareler[i], sirali_kareler[i + 1]
             if (f1 - f0) > 2 or (f2 - f1) > 2:
@@ -1135,10 +978,8 @@ class OtonomKarsilastirmaMotoru:
                     j_oran = (j_px / max(10.0, d1)) * 100.0
                     veriler[m]["j_px"].append(j_px)
                     veriler[m]["j_oran"].append(j_oran)
-
         sonuc.update(self._stabilite_sozlugu_don(veriler))
         return sonuc
-
     def _stabilite_sozlugu_don(self, veriler: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
         out: Dict[str, Any] = {}
         for m in ("a", "b"):
@@ -1151,11 +992,8 @@ class OtonomKarsilastirmaMotoru:
             gecis = max(1, vm["gecis"])
             id_switch = int(vm["id_degisim"])
             id_switch_orani = (id_switch / gecis) * 100.0
-
-            # 0-100 stabilite skoru (jitter ve id-switch arttıkça pürüzsüz düşer)
             ceza = min(90.0, ort_j_oran * 2.2 + ort_boy_j * 0.9 + id_switch_orani * 3.0 + min(15.0, ort_kalman * 0.4))
             stab_skor = round(max(10.0, min(100.0, 100.0 - ceza)), 1)
-
             out[f"merkez_jitter_px_{m}"] = round(ort_j_px, 2)
             out[f"merkez_jitter_oran_{m}"] = round(ort_j_oran, 2)
             out[f"boyut_jitter_oran_{m}"] = round(ort_boy_j, 2)
@@ -1164,10 +1002,6 @@ class OtonomKarsilastirmaMotoru:
             out[f"id_switch_{m}"] = id_switch
             out[f"stabilite_skoru_{m}"] = stab_skor
         return out
-
-    # ------------------------------------------------------------------
-    # #3 İLK YAKALAMA VE SON BIRAKMA YARIŞI
-    # ------------------------------------------------------------------
     def _hedef_sureklilik_siniri(
         self,
         kare_izleri: Dict[int, List[Dict[str, Any]]],
@@ -1184,7 +1018,6 @@ class OtonomKarsilastirmaMotoru:
         son_eslesen_f = baslangic_f
         ardisik_kayip = 0
         f = baslangic_f + yon
-
         while (f >= sinir_f if yon < 0 else f <= sinir_f):
             adaylar = kare_izleri.get(f)
             bulunan = None
@@ -1213,7 +1046,6 @@ class OtonomKarsilastirmaMotoru:
                     break
             f += yon
         return son_eslesen_f
-
     def _yakalama_ve_birakma_hesapla(self) -> Dict[str, Any]:
         sirali = sorted(self.mutabakat_haritasi.keys())
         if not sirali:
@@ -1232,7 +1064,6 @@ class OtonomKarsilastirmaMotoru:
                 "ort_gec_a": 0.0,
                 "ort_gec_b": 0.0,
             }
-
         ep_gap = max(15, int(round(self.fps * 0.8)))
         max_pencere = max(60, int(round(self.fps * 2.5)))
         bolumler: List[Tuple[int, int]] = []
@@ -1244,10 +1075,8 @@ class OtonomKarsilastirmaMotoru:
                 bas = f
             onceki = f
         bolumler.append((bas, onceki))
-
         top_ea = top_eb = top_ga = top_gb = 0
         kaz_ea = kaz_eb = kaz_ga = kaz_gb = 0
-
         for idx, (t_start, t_end) in enumerate(bolumler):
             alt_sinir = max(1, t_start - max_pencere)
             if idx > 0:
@@ -1255,10 +1084,8 @@ class OtonomKarsilastirmaMotoru:
             ust_sinir = t_end + max_pencere
             if idx + 1 < len(bolumler):
                 ust_sinir = min(ust_sinir, bolumler[idx + 1][0] - 1)
-
             anc_s = self.mutabakat_haritasi[t_start][0]
             anc_e = self.mutabakat_haritasi[t_end][0]
-
             ilk_a = self._hedef_sureklilik_siniri(self.kare_iz_kayitlari_a, t_start, anc_s["box_a"], -1, alt_sinir)
             ilk_b = self._hedef_sureklilik_siniri(self.kare_iz_kayitlari_b, t_start, anc_s["box_b"], -1, alt_sinir)
             if ilk_a < ilk_b:
@@ -1267,7 +1094,6 @@ class OtonomKarsilastirmaMotoru:
             elif ilk_b < ilk_a:
                 top_eb += (ilk_a - ilk_b)
                 kaz_eb += 1
-
             son_a = self._hedef_sureklilik_siniri(self.kare_iz_kayitlari_a, t_end, anc_e["box_a"], 1, ust_sinir)
             son_b = self._hedef_sureklilik_siniri(self.kare_iz_kayitlari_b, t_end, anc_e["box_b"], 1, ust_sinir)
             if son_a > son_b:
@@ -1276,7 +1102,6 @@ class OtonomKarsilastirmaMotoru:
             elif son_b > son_a:
                 top_gb += (son_b - son_a)
                 kaz_gb += 1
-
         n_b = max(1, len(bolumler))
         return {
             "bolum_sayisi": len(bolumler),
@@ -1293,10 +1118,6 @@ class OtonomKarsilastirmaMotoru:
             "ort_gec_a": round(top_ga / n_b, 1),
             "ort_gec_b": round(top_gb / n_b, 1),
         }
-
-    # ------------------------------------------------------------------
-    # #4, #5, #7 ÖZETLERİ VE 6 BOYUTLU BİLEŞİK SKOR DERLEME
-    # ------------------------------------------------------------------
     @staticmethod
     def _hiz_istatistigi(kayitlar: List[Tuple[int, float]]) -> Dict[str, Any]:
         if not kayitlar:
@@ -1318,7 +1139,6 @@ class OtonomKarsilastirmaMotoru:
             "teorik_fps": round(tfps, 1),
             "takilma": takilma,
         }
-
     def _bloklardan_boyut_ve_blur_tamamla(
         self,
         bloklar: List[Dict[str, Any]],
@@ -1337,7 +1157,6 @@ class OtonomKarsilastirmaMotoru:
                 ikisi_d = p.get("ikisi_dogru", 0) > 0
                 ba = fk.get("boxes_a") or []
                 bb = fk.get("boxes_b") or []
-
                 if hak_a:
                     blok_kare_karar[fno] = "A"
                     if ba:
@@ -1361,7 +1180,6 @@ class OtonomKarsilastirmaMotoru:
                 elif ikisi_h:
                     blok_kare_karar[fno] = "HATALI"
         return blok_kare_karar
-
     def _blur_analizi_hesapla(self, blok_kare_karar: Dict[int, str]) -> Dict[str, Any]:
         if not self.kare_blur:
             return {
@@ -1377,25 +1195,20 @@ class OtonomKarsilastirmaMotoru:
                 "blur_conf_a": 0.0,
                 "blur_conf_b": 0.0,
             }
-
         vals = list(self.kare_blur.values())
         min_v, max_v = min(vals), max(vals)
         p25 = float(np.percentile(vals, 25)) if len(vals) >= 4 else min_v
         ayrim_var = (max_v - min_v) > max(1.0, min_v * 0.05)
-
         bul_kareler = {f for f, v in self.kare_blur.items() if (ayrim_var and v <= p25)}
         norm_kareler = set(self.kare_blur.keys()) - bul_kareler
-
         sonuc: Dict[str, Any] = {
             "p25_esik": round(p25, 1),
             "bulanik_kare_sayisi": len(bul_kareler),
             "normal_kare_sayisi": len(norm_kareler),
         }
-
         for m, m_idx, rak_str, ben_str in (("a", 0, "B", "A"), ("b", 1, "A", "B")):
             n_det = sum(1 for f in norm_kareler if self.kare_tespit_durum.get(f, (False, False))[m_idx])
             n_oran = (n_det / len(norm_kareler) * 100.0) if norm_kareler else 0.0
-
             b_confs = [
                 self.kare_tespit_durum[f][2 + m_idx]
                 for f in bul_kareler
@@ -1403,8 +1216,6 @@ class OtonomKarsilastirmaMotoru:
             ]
             b_det = len(b_confs)
             b_oran = (b_det / len(bul_kareler) * 100.0) if bul_kareler else n_oran
-
-            # Bulanık karelerde hedef varken kaçırma oranı üzerinden tutunma
             bul_hedefli = 0
             bul_basarili = 0
             for f in bul_kareler:
@@ -1424,14 +1235,11 @@ class OtonomKarsilastirmaMotoru:
                 tutunma = min(100.0, (b_oran / max(1.0, n_oran)) * 100.0)
             else:
                 tutunma = 100.0
-
             sonuc[f"normal_tespit_{m}"] = round(n_oran, 1)
             sonuc[f"bulanik_tespit_{m}"] = round(b_oran, 1)
             sonuc[f"blur_conf_{m}"] = round((float(np.mean(b_confs)) * 100.0) if b_confs else 0.0, 1)
             sonuc[f"bulanik_tutunma_{m}"] = round(min(100.0, max(0.0, tutunma)), 1)
-
         return sonuc
-
     def _coklu_esik_hesapla(self, islenen_frame: int) -> Dict[str, Any]:
         toplam_hedef = self.esik_mutabakat_hedef_toplam
         denom = toplam_hedef if toplam_hedef > 0 else max(1, islenen_frame)
@@ -1439,7 +1247,6 @@ class OtonomKarsilastirmaMotoru:
         egri_b: List[float] = []
         tespit_say_a: List[int] = []
         tespit_say_b: List[int] = []
-
         for esik in ESIK_LISTESI:
             ts_a = self.esik_tespit_a[esik]
             ts_b = self.esik_tespit_b[esik]
@@ -1451,10 +1258,8 @@ class OtonomKarsilastirmaMotoru:
             else:
                 egri_a.append(round((ts_a / denom) * 100.0, 1))
                 egri_b.append(round((ts_b / denom) * 100.0, 1))
-
         auc_a = float(np.trapezoid(egri_a) / max(1, len(egri_a) - 1)) if hasattr(np, "trapezoid") else float(np.trapz(egri_a) / max(1, len(egri_a) - 1))
         auc_b = float(np.trapezoid(egri_b) / max(1, len(egri_b) - 1)) if hasattr(np, "trapezoid") else float(np.trapz(egri_b) / max(1, len(egri_b) - 1))
-
         return {
             "esikler": list(ESIK_LISTESI),
             "kaynak": "mutabakat" if toplam_hedef > 0 else "tum_video",
@@ -1465,7 +1270,6 @@ class OtonomKarsilastirmaMotoru:
             "auc_a": round(auc_a, 1),
             "auc_b": round(auc_b, 1),
         }
-
     def _boyut_ozeti_hesapla(self) -> Dict[str, Any]:
         out: Dict[str, Any] = {}
         for m in ("a", "b"):
@@ -1489,7 +1293,6 @@ class OtonomKarsilastirmaMotoru:
                     "dogruluk": round(dogruluk, 1),
                 }
         return out
-
     def _zaman_seridi_ozetle(self, toplam_dilim: int = 160) -> List[str]:
         if not self.zaman_durumlari:
             return []
@@ -1504,7 +1307,6 @@ class OtonomKarsilastirmaMotoru:
             baskin = max(alt, key=lambda d: (alt.count(d), oncelik.get(d, 0)))
             serit.append(baskin)
         return serit
-
     def _bilesik_skorlar_ve_teshisler(
         self,
         ozet_son: Dict[str, Any],
@@ -1529,15 +1331,11 @@ class OtonomKarsilastirmaMotoru:
         odul_b, ceza_b = int(ozet_son.get("odul_b", 0)), int(ozet_son.get("ceza_sayisi_b", 0))
         dog_a = (odul_a / (odul_a + ceza_a) * 100.0) if (odul_a + ceza_a) > 0 else 75.0
         dog_b = (odul_b / (odul_b + ceza_b) * 100.0) if (odul_b + ceza_b) > 0 else 75.0
-
         fark_norm = (skor_a_olay - skor_b_olay) / max(10.0, abs(skor_a_olay) + abs(skor_b_olay))
         olay_a = max(0.0, min(100.0, dog_a * 0.8 + 10.0 + fark_norm * 20.0))
         olay_b = max(0.0, min(100.0, dog_b * 0.8 + 10.0 - fark_norm * 20.0))
-
         stab_a = float(jitter.get("stabilite_skoru_a", 50.0))
         stab_b = float(jitter.get("stabilite_skoru_b", 50.0))
-
-        # Yakalama & Tutunma (Lead + Hold + En uzun iz)
         lead_a, lead_b = yakalama["toplam_erken_a"], yakalama["toplam_erken_b"]
         hold_a, hold_b = yakalama["toplam_gec_a"], yakalama["toplam_gec_b"]
         en_uzun_a, en_uzun_b = iz_a.get("en_uzun_iz", 0), iz_b.get("en_uzun_iz", 0)
@@ -1547,12 +1345,8 @@ class OtonomKarsilastirmaMotoru:
         lh_payda = max(10.0, float(lead_a + hold_a + lead_b + hold_b))
         yak_a = max(10.0, min(100.0, 50.0 + (lh_fark / lh_payda) * 35.0 + (iz_oran_a - 50.0) * 0.3))
         yak_b = max(10.0, min(100.0, 50.0 - (lh_fark / lh_payda) * 35.0 + (iz_oran_b - 50.0) * 0.3))
-
-        # Eşik dayanıklılığı
         esik_a = max(0.0, min(100.0, float(esik["auc_a"]) * 0.85 + max(0.0, 15.0 - float(jitter["conf_std_a"]))))
         esik_b = max(0.0, min(100.0, float(esik["auc_b"]) * 0.85 + max(0.0, 15.0 - float(jitter["conf_std_b"]))))
-
-        # Uzak (<32px) + Blur dayanıklılığı
         uzak_a_d = boyut["a"]["kucuk"]
         uzak_b_d = boyut["b"]["kucuk"]
         uzak_toplam = max(1, uzak_a_d["tespit_kare"] + uzak_b_d["tespit_kare"])
@@ -1562,8 +1356,6 @@ class OtonomKarsilastirmaMotoru:
         uzak_basari_b = (uzak_b_d["dogruluk"] * 0.6 + uzak_pay_b * 0.4) if uzak_b_d["tespit_kare"] > 0 else float(blur["bulanik_tutunma_b"])
         zor_a = round(max(10.0, min(100.0, 0.50 * uzak_basari_a + 0.50 * float(blur["bulanik_tutunma_a"]))), 1)
         zor_b = round(max(10.0, min(100.0, 0.50 * uzak_basari_b + 0.50 * float(blur["bulanik_tutunma_b"]))), 1)
-
-        # Hız skoru (gerçek zamanlı bütçe ~33.3ms baz alınarak + göreli P95 kıyas)
         def _tek_hiz_skoru(h: Dict[str, Any], diger_p95: float) -> float:
             ort = float(h.get("ort_ms", 0.0))
             p95 = float(h.get("p95_ms", 0.0))
@@ -1576,10 +1368,8 @@ class OtonomKarsilastirmaMotoru:
                 goreli = 0.0
             takilma_cez = min(20.0, float(h.get("takilma", 0)) * 2.0)
             return round(max(10.0, min(100.0, fps_puan + goreli - takilma_cez)), 1)
-
         hiz_sk_a = _tek_hiz_skoru(hiz_a, float(hiz_b.get("p95_ms", 0.0)))
         hiz_sk_b = _tek_hiz_skoru(hiz_b, float(hiz_a.get("p95_ms", 0.0)))
-
         alt_boyutlar = {
             "a": {
                 "olay_hakem": round(olay_a, 1),
@@ -1600,12 +1390,8 @@ class OtonomKarsilastirmaMotoru:
         }
         top_a = round(sum(alt_boyutlar["a"][k] * w for k, w in AGIRLIKLAR.items()), 1)
         top_b = round(sum(alt_boyutlar["b"][k] * w for k, w in AGIRLIKLAR.items()), 1)
-
-        # Somut Mühendislik Teşhisleri
         teshisler: List[str] = []
         a_ad, b_ad = sol_model_adi, sag_model_adi
-
-        # 1. Genel ve Köprü/Ayna özeti
         toplam_otonom = (
             kaynak_ozet["kopru_kare"] + kaynak_ozet["ayna_hal_kare"]
             + kaynak_ozet["anlik_gurultu_kare"] + kaynak_ozet["yorunge_ayna_kare"]
@@ -1617,8 +1403,6 @@ class OtonomKarsilastirmaMotoru:
                 f"Ayna Halüsinasyon: {kaynak_ozet['ayna_hal_kare']}k) otonom çözüldü; "
                 f"yalnızca {kaynak_ozet['insan_blok']} kritik blok onaya sunuldu."
             )
-
-        # 2. Uzak hedef teşhisi
         uk_a, uk_b = uzak_a_d["tespit_kare"], uzak_b_d["tespit_kare"]
         if uk_a > 0 or uk_b > 0:
             if uk_a > uk_b * 1.15:
@@ -1631,8 +1415,6 @@ class OtonomKarsilastirmaMotoru:
                     f"Uzak / Küçük Hedef (<32px): {b_ad} {uk_b} karede tespit yaparken {a_ad} {uk_a} karede kaldı "
                     f"(Doğruluk: %{uzak_b_d['dogruluk']:.0f} vs %{uzak_a_d['dogruluk']:.0f})."
                 )
-
-        # 3. Stabilite & Jitter teşhisi
         ja, jb = jitter["merkez_jitter_px_a"], jitter["merkez_jitter_px_b"]
         if ja > 0 or jb > 0:
             daha_stabil = a_ad if stab_a >= stab_b else b_ad
@@ -1640,15 +1422,11 @@ class OtonomKarsilastirmaMotoru:
                 f"Kutu Stabilitesi & BoT-SORT: {daha_stabil} daha kararlı kilitlenme sağladı "
                 f"(Merkez Jitter: {ja:.2f}px vs {jb:.2f}px | ID Switch: {jitter['id_switch_a']} vs {jitter['id_switch_b']})."
             )
-
-        # 4. İlk Yakalama / Son Bırakma
         if (lead_a + lead_b + hold_a + hold_b) > 0:
             teshisler.append(
                 f"Yakalama Yarışı: {a_ad} erken +{lead_a} / geç +{hold_a} kare avantaj sağlarken, "
                 f"{b_ad} erken +{lead_b} / geç +{hold_b} kare avantaj elde etti."
             )
-
-        # 5. Çoklu Eşik & Güven Dayanıklılığı
         if esik["egri_a"] and esik["egri_b"]:
             p65_a = esik["egri_a"][3] if len(esik["egri_a"]) > 3 else 0.0
             p65_b = esik["egri_b"][3] if len(esik["egri_b"]) > 3 else 0.0
@@ -1656,24 +1434,18 @@ class OtonomKarsilastirmaMotoru:
                 f"Çoklu Eşik Dayanıklılığı: 0.65 yüksek güven eşiğinde {a_ad} %{p65_a:.0f}, "
                 f"{b_ad} %{p65_b:.0f} tutunma gösterdi (AUC: {esik['auc_a']:.1f} vs {esik['auc_b']:.1f})."
             )
-
-        # 6. Blur & P95 Hız
         if hiz_a["ort_ms"] > 0 or hiz_b["ort_ms"] > 0:
             teshisler.append(
                 f"Hız & Zorluk: {a_ad} ort. {hiz_a['ort_ms']:.1f}ms (P95: {hiz_a['p95_ms']:.1f}ms, Blur Tutunma: %{blur['bulanik_tutunma_a']:.0f}) | "
                 f"{b_ad} ort. {hiz_b['ort_ms']:.1f}ms (P95: {hiz_b['p95_ms']:.1f}ms, Blur Tutunma: %{blur['bulanik_tutunma_b']:.0f})."
             )
-
-        # 7. Ayna halüsinasyon özeti
         hal_a, hal_b = ayna["a"]["halusinasyon"], ayna["b"]["halusinasyon"]
         if hal_a > 0 or hal_b > 0:
             teshisler.append(
                 f"Ayna Halüsinasyon Testi: Yatay çevirmede kaybolan sahte kutu sayısı -> "
                 f"{a_ad}: {hal_a} blok | {b_ad}: {hal_b} blok."
             )
-
         return alt_boyutlar, top_a, top_b, teshisler
-
     def sonuclari_derle(
         self,
         bloklar: List[Dict[str, Any]],
@@ -1689,15 +1461,12 @@ class OtonomKarsilastirmaMotoru:
     ) -> Dict[str, Any]:
         """7 katmanlı otonom analizin tüm çıktılarını raporlanabilir tek sözlükte toplar."""
         blok_kare_karar = self._bloklardan_boyut_ve_blur_tamamla(bloklar, blok_kararlari)
-
-        # Çözüm kaynakları özeti
         kaynak_say: Dict[str, int] = {}
         kaynak_kare: Dict[str, int] = {}
         for blok, kay in zip(bloklar, blok_kaynaklari):
             k_ad = kay or "insan_kritik"
             kaynak_say[k_ad] = kaynak_say.get(k_ad, 0) + 1
             kaynak_kare[k_ad] = kaynak_kare.get(k_ad, 0) + int(blok.get("kare_sayisi", len(blok.get("kareler", []))))
-
         kaynak_ozet = {
             "toplam_blok": len(bloklar),
             "toplam_ayrilik_kare": sum(int(b.get("kare_sayisi", len(b.get("kareler", [])))) for b in bloklar),
@@ -1719,7 +1488,6 @@ class OtonomKarsilastirmaMotoru:
             "pas_blok": kaynak_say.get("belirsiz_pas", 0),
             "pas_kare": kaynak_kare.get("belirsiz_pas", 0),
         }
-
         jitter = self._jitter_ve_stabilite_hesapla()
         yakalama = self._yakalama_ve_birakma_hesapla()
         boyut = self._boyut_ozeti_hesapla()
@@ -1729,15 +1497,12 @@ class OtonomKarsilastirmaMotoru:
         hiz_b = self._hiz_istatistigi(self.sure_ms_b)
         iz_a = self.takipci_a.iz_ozeti()
         iz_b = self.takipci_b.iz_ozeti()
-
-        # Ayna tutarlılık yüzdesi ekle
         ayna_rapor: Dict[str, Any] = {}
         for m in ("a", "b"):
             st = dict(self.ayna_stats[m])
             t = max(1, st["test"])
             st["tutarlilik_yuzde"] = round(((st["gecen"] + 0.5 * st["zayif"]) / t) * 100.0, 1) if st["test"] > 0 else 100.0
             ayna_rapor[m] = st
-
         alt_boyutlar, bilesik_a, bilesik_b, teshisler = self._bilesik_skorlar_ve_teshisler(
             ozet_son=ozet_son,
             jitter=jitter,
@@ -1755,7 +1520,6 @@ class OtonomKarsilastirmaMotoru:
             sag_model_adi=sag_model_adi,
             islenen_frame=islenen_frame,
         )
-
         return {
             "bilesik_skor_a": bilesik_a,
             "bilesik_skor_b": bilesik_b,
