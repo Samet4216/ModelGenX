@@ -14,8 +14,8 @@
       "title": "Veriseti Oluşturma İşlemleri",
       "theme": "blue",
       "items": [
-        {"module": "etiket_islemleri.model_karsilastir", "func": "arayuzden_calistir", "text": "Model Karşılaştır", "icon": "⚖️", "is_new": false},
-        {"module": "veriseti_olusturma.bolgesel_veri_madencisi", "func": "arayuzden_calistir", "text": "Bölgesel Veri Madencisi", "icon": "⛏️", "is_new": false}
+        {"module": "", "func": "", "text": "Model Karşılaştır", "icon": "⚖️", "is_new": false},
+        {"module": "", "func": "", "text": "Bölgesel Veri Madencisi", "icon": "⛏️", "is_new": false}
       ]
     },
     {

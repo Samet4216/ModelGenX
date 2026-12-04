@@ -92,8 +92,7 @@ TR_CACHE = {
     "Kapalı": False,
 }
 _KATALOG_YOLU = Path(__file__).resolve().parent / 'katalog.json'
-with open(_KATALOG_YOLU, 'r', encoding='utf-8') as _kf:
-    _KATALOG = json.load(_kf)
+with open(_KATALOG_YOLU, 'r', encoding='utf-8') as _kf: _KATALOG = json.load(_kf)
 AUG_PRESETS = _KATALOG['AUG_PRESETS']
 EVREN_PARAM_GROUPS = [tuple(g) for g in _KATALOG['EVREN_PARAM_GROUPS']]
 EVREN_PARAM_SPECS = _KATALOG['EVREN_PARAM_SPECS']
@@ -146,8 +145,7 @@ def hiperparametreleri_excel_kaydet(
         import openpyxl
         from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
         from openpyxl.utils import get_column_letter
-    except ImportError:
-        return False
+    except ImportError: return False
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "Hiperparametreler"
@@ -239,8 +237,7 @@ def hiperparametreleri_excel_kaydet(
         c_exp.font = EXP_FONT
         c_exp.fill = EXP_BANNER_FILL
         c_exp.alignment = Alignment(horizontal="center", vertical="center")
-        for ci in range(1, 4):
-            ws.cell(row=cur_r, column=ci).border = EXP_BOX_BORDER
+        for ci in range(1, 4): ws.cell(row=cur_r, column=ci).border = EXP_BOX_BORDER
         cur_r += 1
     ws.row_dimensions[cur_r].height = 10
     cur_r += 1
@@ -255,13 +252,11 @@ def hiperparametreleri_excel_kaydet(
         c.font = HEADER_FONT; c.fill = HEADER_FILL; c.alignment = h_align; c.border = HEADER_BORDER
     cur_r += 1
     specs_by_group: Dict[str, List[dict]] = {}
-    for spec in EVREN_PARAM_SPECS:
-        specs_by_group.setdefault(spec.get("group", "diger"), []).append(spec)
+    for spec in EVREN_PARAM_SPECS: specs_by_group.setdefault(spec.get("group", "diger"), []).append(spec)
     gosterilen_keys = set()
     for grp_code, grp_title in EVREN_PARAM_GROUPS:
         grp_specs = specs_by_group.get(grp_code, [])
-        if not grp_specs:
-            continue
+        if not grp_specs: continue
         bg_hex, fg_hex = GRP_COLORS.get(grp_code, ("F1F5F9", "334155"))
         grp_fill = PatternFill(start_color=bg_hex, end_color=bg_hex, fill_type="solid")
         grp_font = Font(name="Segoe UI", size=9.5, bold=True, color=fg_hex)
@@ -270,8 +265,7 @@ def hiperparametreleri_excel_kaydet(
         c_grp = ws.cell(row=cur_r, column=1, value=f"{grp_title} ({len(grp_specs)} Parametre)")
         c_grp.font = grp_font; c_grp.fill = grp_fill
         c_grp.alignment = Alignment(horizontal="left", vertical="center", indent=1)
-        for ci in range(1, 4):
-            ws.cell(row=cur_r, column=ci).border = GRID_BORDER
+        for ci in range(1, 4): ws.cell(row=cur_r, column=ci).border = GRID_BORDER
         cur_r += 1
         is_zebra = False
         grp_start_r = cur_r
@@ -280,16 +274,11 @@ def hiperparametreleri_excel_kaydet(
             gosterilen_keys.add(k)
             lbl = spec.get("label", k)
             d = spec.get("default", "")
-            if k == "arch":
-                v = arch or d
-            elif k in hp and hp[k] is not None:
-                v = hp[k]
-            else:
-                v = d
-            if isinstance(v, bool):
-                v_yaz = "True" if v else "False"
-            else:
-                v_yaz = v
+            if k == "arch": v = arch or d
+            elif k in hp and hp[k] is not None: v = hp[k]
+            else: v = d
+            if isinstance(v, bool): v_yaz = "True" if v else "False"
+            else: v_yaz = v
             is_farkli = (grp_code == "temel") and (str(v_yaz).strip() != str(d).strip() and str(v_yaz).strip() != "")
             row_fill = HIGHLIGHT_FILL if is_farkli else (ZEBRA_FILL if is_zebra else WHITE_FILL)
             val_font = DIFF_VAL_FONT if is_farkli else VAL_FONT
@@ -303,8 +292,7 @@ def hiperparametreleri_excel_kaydet(
             c3.font = val_font; c3.fill = row_fill; c3.alignment = Alignment(horizontal="center", vertical="center"); c3.border = bdr
             cur_r += 1
             is_zebra = not is_zebra
-        if cur_r > grp_start_r:
-            ws.row_dimensions.group(grp_start_r, cur_r - 1, outline_level=1, hidden=False)
+        if cur_r > grp_start_r: ws.row_dimensions.group(grp_start_r, cur_r - 1, outline_level=1, hidden=False)
     haric = {"run_name", "task", "project_name", "experiment_id", "experiment_name", "project_id"}
     ekstra_keys = [k for k in sorted(hp.keys()) if k not in gosterilen_keys and k not in haric]
     if ekstra_keys:
@@ -314,8 +302,7 @@ def hiperparametreleri_excel_kaydet(
         c_grp.font = Font(name="Segoe UI", size=9.5, bold=True, color="334155")
         c_grp.fill = PatternFill(start_color="F1F5F9", end_color="F1F5F9", fill_type="solid")
         c_grp.alignment = Alignment(horizontal="left", vertical="center", indent=1)
-        for ci in range(1, 4):
-            ws.cell(row=cur_r, column=ci).border = GRID_BORDER
+        for ci in range(1, 4): ws.cell(row=cur_r, column=ci).border = GRID_BORDER
         cur_r += 1
         is_zebra = False
         ek_start_r = cur_r
@@ -330,14 +317,12 @@ def hiperparametreleri_excel_kaydet(
             c3 = ws.cell(row=cur_r, column=3, value=v_yaz); c3.font = VAL_FONT; c3.fill = row_fill; c3.border = bdr; c3.alignment = Alignment(horizontal="center", vertical="center")
             cur_r += 1
             is_zebra = not is_zebra
-        if cur_r > ek_start_r:
-            ws.row_dimensions.group(ek_start_r, cur_r - 1, outline_level=1, hidden=False)
+        if cur_r > ek_start_r: ws.row_dimensions.group(ek_start_r, cur_r - 1, outline_level=1, hidden=False)
     last_r = cur_r - 1
     if is_exp:
         for rr in range(meta_start_r, last_r + 1):
             for cc in range(1, 4):
-                if rr not in (meta_start_r, last_r) and cc not in (1, 3):
-                    continue
+                if rr not in (meta_start_r, last_r) and cc not in (1, 3): continue
                 cell = ws.cell(row=rr, column=cc)
                 b = cell.border or GRID_BORDER
                 cell.border = Border(
@@ -346,8 +331,7 @@ def hiperparametreleri_excel_kaydet(
                     top=EXP_GREEN if rr == meta_start_r else b.top,
                     bottom=EXP_GREEN if rr == last_r else b.bottom,
                 )
-    for col_idx, width in {1: 22, 2: 32, 3: 24}.items():
-        ws.column_dimensions[get_column_letter(col_idx)].width = width
+    for col_idx, width in {1: 22, 2: 32, 3: 24}.items(): ws.column_dimensions[get_column_letter(col_idx)].width = width
     wb.save(str(hedef_dosya))
     return True
 def sonuclari_excel_kaydet(
@@ -366,8 +350,7 @@ def sonuclari_excel_kaydet(
         from openpyxl.utils import get_column_letter
         from openpyxl.chart import LineChart, Reference
         from openpyxl.drawing.image import Image as OpenpyxlImage
-    except ImportError:
-        return False
+    except ImportError: return False
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "Eğitim Sonuçları"
@@ -415,12 +398,9 @@ def sonuclari_excel_kaydet(
         ("Eğitim Durumu:", status),
         ("Dışa Aktarma Tarihi:", tarih),
     ]
-    if meta.get("duration"):
-        meta_satirlari.append(("Eğitim Süresi:", str(meta["duration"])))
-    if meta.get("gpu_info"):
-        meta_satirlari.append(("Donanım / GPU:", str(meta["gpu_info"])))
-    if meta.get("file_size"):
-        meta_satirlari.append(("Model Dosya Boyutu:", str(meta["file_size"])))
+    if meta.get("duration"): meta_satirlari.append(("Eğitim Süresi:", str(meta["duration"])))
+    if meta.get("gpu_info"): meta_satirlari.append(("Donanım / GPU:", str(meta["gpu_info"])))
+    if meta.get("file_size"): meta_satirlari.append(("Model Dosya Boyutu:", str(meta["file_size"])))
     for lbl, val in meta_satirlari:
         ws.row_dimensions[cur_r].height = 20
         c_l = ws.cell(row=cur_r, column=1, value=lbl)
@@ -430,8 +410,7 @@ def sonuclari_excel_kaydet(
         c_v = ws.cell(row=cur_r, column=2, value=str(val))
         c_v.font = META_VAL_FONT; c_v.fill = META_VAL_FILL
         c_v.alignment = Alignment(horizontal="left", vertical="center")
-        for ci in range(2, 5):
-            ws.cell(row=cur_r, column=ci).border = GRID_BORDER
+        for ci in range(2, 5): ws.cell(row=cur_r, column=ci).border = GRID_BORDER
         cur_r += 1
     ws.row_dimensions[cur_r].height = 12
     cur_r += 1
@@ -440,8 +419,7 @@ def sonuclari_excel_kaydet(
     c_sec = ws.cell(row=cur_r, column=1, value="🎯 TEMEL PERFORMANS GÖSTERGELERİ (KPI)")
     c_sec.font = SECTION_FONT; c_sec.fill = SECTION_FILL
     c_sec.alignment = Alignment(horizontal="left", vertical="center", indent=1)
-    for ci in range(1, 5):
-        ws.cell(row=cur_r, column=ci).border = GRID_BORDER
+    for ci in range(1, 5): ws.cell(row=cur_r, column=ci).border = GRID_BORDER
     cur_r += 1
     ws.row_dimensions[cur_r].height = 24
     headers = [
@@ -476,8 +454,7 @@ def sonuclari_excel_kaydet(
         try:
             p_val = float(prec) if float(prec) <= 1.0 else float(prec)/100.0
             r_val = float(rec) if float(rec) <= 1.0 else float(rec)/100.0
-            if p_val + r_val > 0:
-                f1 = 2 * (p_val * r_val) / (p_val + r_val)
+            if p_val + r_val > 0: f1 = 2 * (p_val * r_val) / (p_val + r_val)
         except Exception: pass
     kpi_listesi = [
         ("mAP@50 (IoU 0.50 Başarısı)", "mAP50", _fmt_num(m50), _fmt_pct(m50)),
@@ -488,10 +465,8 @@ def sonuclari_excel_kaydet(
     ]
     best_ep = met.get("best_epoch")
     tot_ep = met.get("total_epochs")
-    if best_ep is not None or tot_ep is not None:
-        kpi_listesi.append(("En İyi Eğitim Turu (Best Epoch)", "best_epoch", str(best_ep or "-"), f"Toplam: {tot_ep or '-'}"))
-    if met.get("fitness") is not None:
-        kpi_listesi.append(("Fitness Skoru", "fitness", _fmt_num(met["fitness"]), "-"))
+    if best_ep is not None or tot_ep is not None: kpi_listesi.append(("En İyi Eğitim Turu (Best Epoch)", "best_epoch", str(best_ep or "-"), f"Toplam: {tot_ep or '-'}"))
+    if met.get("fitness") is not None: kpi_listesi.append(("Fitness Skoru", "fitness", _fmt_num(met["fitness"]), "-"))
     is_zebra = False
     for m_ad, m_kod, m_sayi, m_yuzde in kpi_listesi:
         ws.row_dimensions[cur_r].height = 22
@@ -557,8 +532,7 @@ def sonuclari_excel_kaydet(
             ws.cell(row=cur_r, column=4).fill = fill; ws.cell(row=cur_r, column=4).border = GRID_BORDER; ws.cell(row=cur_r, column=4).alignment = Alignment(horizontal="center")
             cur_r += 1
             is_zebra = not is_zebra
-    for col_idx, width in {1: 34, 2: 22, 3: 18, 4: 20}.items():
-        ws.column_dimensions[get_column_letter(col_idx)].width = width
+    for col_idx, width in {1: 34, 2: 22, 3: 18, 4: 20}.items(): ws.column_dimensions[get_column_letter(col_idx)].width = width
     has_epoch = bool(epoch_history and isinstance(epoch_history, list) and len(epoch_history) > 0)
     img_chart_path = None
     if has_epoch:
@@ -583,14 +557,11 @@ def sonuclari_excel_kaydet(
             fill = ZEBRA_FILL if ri % 2 == 0 else WHITE_FILL
             for ci, k in enumerate(all_keys, start=1):
                 val = ep_row.get(k, "")
-                if isinstance(val, (int, float)):
-                    c = ws_data.cell(row=ri, column=ci, value=float(val))
-                else:
-                    c = ws_data.cell(row=ri, column=ci, value=str(val) if val is not None else "")
+                if isinstance(val, (int, float)): c = ws_data.cell(row=ri, column=ci, value=float(val))
+                else: c = ws_data.cell(row=ri, column=ci, value=str(val) if val is not None else "")
                 c.font = ROW_FONT; c.fill = fill; c.border = GRID_BORDER
                 c.alignment = Alignment(horizontal="center", vertical="center")
-        for ci, k in enumerate(all_keys, start=1):
-            ws_data.column_dimensions[get_column_letter(ci)].width = max(14, len(k) + 4)
+        for ci, k in enumerate(all_keys, start=1): ws_data.column_dimensions[get_column_letter(ci)].width = max(14, len(k) + 4)
         ws_chart = wb.create_sheet(title="Eğitim Grafikleri")
         ws_chart.views.sheetView[0].showGridLines = True
         total_rows = len(epoch_history) + 1
@@ -635,10 +606,8 @@ def sonuclari_excel_kaydet(
             axs[0, 0].set_title("mAP@50 & mAP@50-95 Eğrisi", fontsize=11, fontweight="bold")
             map50_vals = [row.get("mAP50") or row.get("metrics/mAP50(B)") for row in epoch_history]
             map5095_vals = [row.get("mAP50_95") or row.get("metrics/mAP50-95(B)") for row in epoch_history]
-            if any(v is not None for v in map50_vals):
-                axs[0, 0].plot(epochs, [float(v or 0) for v in map50_vals], label="mAP@50", color="#10b981", lw=2)
-            if any(v is not None for v in map5095_vals):
-                axs[0, 0].plot(epochs, [float(v or 0) for v in map5095_vals], label="mAP@50-95", color="#0284c7", lw=2)
+            if any(v is not None for v in map50_vals): axs[0, 0].plot(epochs, [float(v or 0) for v in map50_vals], label="mAP@50", color="#10b981", lw=2)
+            if any(v is not None for v in map5095_vals): axs[0, 0].plot(epochs, [float(v or 0) for v in map5095_vals], label="mAP@50-95", color="#0284c7", lw=2)
             axs[0, 0].set_xlabel("Epoch")
             axs[0, 0].set_ylabel("Skor")
             axs[0, 0].grid(True, linestyle="--", alpha=0.5)
@@ -646,10 +615,8 @@ def sonuclari_excel_kaydet(
             axs[0, 1].set_title("Precision, Recall & F1-Score", fontsize=11, fontweight="bold")
             p_vals = [row.get("precision") or row.get("metrics/precision(B)") for row in epoch_history]
             r_vals = [row.get("recall") or row.get("metrics/recall(B)") for row in epoch_history]
-            if any(v is not None for v in p_vals):
-                axs[0, 1].plot(epochs, [float(v or 0) for v in p_vals], label="Precision", color="#3b82f6", lw=2)
-            if any(v is not None for v in r_vals):
-                axs[0, 1].plot(epochs, [float(v or 0) for v in r_vals], label="Recall", color="#f59e0b", lw=2)
+            if any(v is not None for v in p_vals): axs[0, 1].plot(epochs, [float(v or 0) for v in p_vals], label="Precision", color="#3b82f6", lw=2)
+            if any(v is not None for v in r_vals): axs[0, 1].plot(epochs, [float(v or 0) for v in r_vals], label="Recall", color="#f59e0b", lw=2)
             axs[0, 1].set_xlabel("Epoch")
             axs[0, 1].set_ylabel("Oran")
             axs[0, 1].grid(True, linestyle="--", alpha=0.5)
@@ -657,10 +624,8 @@ def sonuclari_excel_kaydet(
             axs[1, 0].set_title("Kutu Kaybı (train/box_loss vs val/box_loss)", fontsize=11, fontweight="bold")
             tb_vals = [row.get("train/box_loss") for row in epoch_history]
             vb_vals = [row.get("val/box_loss") for row in epoch_history]
-            if any(v is not None for v in tb_vals):
-                axs[1, 0].plot(epochs, [float(v or 0) for v in tb_vals], label="Train Box Loss", color="#ef4444", lw=2)
-            if any(v is not None for v in vb_vals):
-                axs[1, 0].plot(epochs, [float(v or 0) for v in vb_vals], label="Val Box Loss", color="#b91c1c", lw=2, linestyle="--")
+            if any(v is not None for v in tb_vals): axs[1, 0].plot(epochs, [float(v or 0) for v in tb_vals], label="Train Box Loss", color="#ef4444", lw=2)
+            if any(v is not None for v in vb_vals): axs[1, 0].plot(epochs, [float(v or 0) for v in vb_vals], label="Val Box Loss", color="#b91c1c", lw=2, linestyle="--")
             axs[1, 0].set_xlabel("Epoch")
             axs[1, 0].set_ylabel("Kayıp")
             axs[1, 0].grid(True, linestyle="--", alpha=0.5)
@@ -668,10 +633,8 @@ def sonuclari_excel_kaydet(
             axs[1, 1].set_title("Sınıf & DFL Kayıpları (cls_loss & dfl_loss)", fontsize=11, fontweight="bold")
             tc_vals = [row.get("train/cls_loss") or row.get("val/cls_loss") for row in epoch_history]
             td_vals = [row.get("train/dfl_loss") or row.get("val/dfl_loss") for row in epoch_history]
-            if any(v is not None for v in tc_vals):
-                axs[1, 1].plot(epochs, [float(v or 0) for v in tc_vals], label="Cls Loss", color="#8b5cf6", lw=2)
-            if any(v is not None for v in td_vals):
-                axs[1, 1].plot(epochs, [float(v or 0) for v in td_vals], label="Dfl Loss", color="#ec4899", lw=2)
+            if any(v is not None for v in tc_vals): axs[1, 1].plot(epochs, [float(v or 0) for v in tc_vals], label="Cls Loss", color="#8b5cf6", lw=2)
+            if any(v is not None for v in td_vals): axs[1, 1].plot(epochs, [float(v or 0) for v in td_vals], label="Dfl Loss", color="#ec4899", lw=2)
             axs[1, 1].set_xlabel("Epoch")
             axs[1, 1].set_ylabel("Kayıp")
             axs[1, 1].grid(True, linestyle="--", alpha=0.5)
@@ -687,8 +650,7 @@ def sonuclari_excel_kaydet(
                 op_img.width = 980
                 op_img.height = 560
                 ws_chart.add_image(op_img, "B25")
-        except Exception:
-            pass
+        except Exception: pass
     else:
         try:
             import matplotlib
@@ -725,8 +687,7 @@ def sonuclari_excel_kaydet(
                 op_img.width = 680
                 op_img.height = 380
                 ws_chart.add_image(op_img, "B2")
-        except Exception:
-            pass
+        except Exception: pass
     wb.save(str(hedef_dosya))
     return True
 def yolo_egitim_analizlerini_olustur(
@@ -822,8 +783,7 @@ def yolo_egitim_analizlerini_olustur(
                 )
                 f.write(line)
         olusan_dosyalar["results_csv"] = csv_path
-    except Exception as exc:
-        gunluk_yaz(None, f"[YOLO ANALİZ] results.csv yazılamadı: {exc}")
+    except Exception as exc: gunluk_yaz(None, f"[YOLO ANALİZ] results.csv yazılamadı: {exc}")
     results_png = out_dir / "results.png"
     try:
         fig, axes = plt.subplots(2, 5, figsize=(16, 8), dpi=150)
@@ -857,13 +817,11 @@ def yolo_egitim_analizlerini_olustur(
             ax.plot(epochs, y_smooth, linestyle=":", lw=1.8, color="#ff7f0e", label="smooth")
             ax.set_title(title, fontsize=10.5, pad=6)
             ax.tick_params(axis="both", labelsize=9)
-            if r_idx == 0 and c_idx == 1:
-                ax.legend(loc="upper right", fontsize=8.5)
+            if r_idx == 0 and c_idx == 1: ax.legend(loc="upper right", fontsize=8.5)
         plt.savefig(str(results_png), bbox_inches="tight")
         plt.close(fig)
         olusan_dosyalar["results_png"] = results_png
-    except Exception as exc:
-        gunluk_yaz(None, f"[YOLO ANALİZ] results.png çizilemedi: {exc}")
+    except Exception as exc: gunluk_yaz(None, f"[YOLO ANALİZ] results.png çizilemedi: {exc}")
     try:
         labels = class_names or ["ucak"]
         labels_with_bg = labels + ["background"]
@@ -897,8 +855,7 @@ def yolo_egitim_analizlerini_olustur(
                 for j in range(n_classes):
                     val = cm_norm[i, j] if is_norm else cm[i, j]
                     val_str = f"{val:.2f}" if is_norm else f"{int(val)}"
-                    if int(cm[i, j]) == 0 and not is_norm:
-                        val_str = ""
+                    if int(cm[i, j]) == 0 and not is_norm: val_str = ""
                     if val_str:
                         color = "white" if val > thresh else "black"
                         ax_cm.text(j, i, val_str, ha="center", va="center", color=color, fontsize=9)
@@ -908,8 +865,7 @@ def yolo_egitim_analizlerini_olustur(
             plt.savefig(str(cm_out_path), bbox_inches="tight")
             plt.close(fig_cm)
             olusan_dosyalar[cm_name] = cm_out_path
-    except Exception as exc:
-        gunluk_yaz(None, f"[YOLO ANALİZ] confusion_matrix çizilemedi: {exc}")
+    except Exception as exc: gunluk_yaz(None, f"[YOLO ANALİZ] confusion_matrix çizilemedi: {exc}")
     return olusan_dosyalar
 def hiperparametreleri_excelden_oku(dosya_yolu: str | Path) -> Dict[str, Any]:
     """Excel (.xlsx) dosyasından EVREN hiperparametrelerini okur ve anahtar-değer sözlüğü döndürür."""
@@ -936,41 +892,30 @@ def hiperparametreleri_excelden_oku(dosya_yolu: str | Path) -> Dict[str, Any]:
     for r in range(1, (header_row or 10)):
         c1 = str(ws.cell(row=r, column=1).value or "").strip().lower()
         c2 = str(ws.cell(row=r, column=2).value or "").strip()
-        if not c2 or c2 == "-":
-            continue
-        if any(k in c1 for k in ("model / koşum adı", "run_name", "model adı")):
-            sonuc["_run_name"] = c2
-        elif any(k in c1 for k in ("proje klasörü", "proje adı", "project_name")):
-            sonuc["_project_name"] = c2
-        elif any(k in c1 for k in ("model mimarisi", "architecture")):
-            sonuc["_architecture"] = c2
+        if not c2 or c2 == "-": continue
+        if any(k in c1 for k in ("model / koşum adı", "run_name", "model adı")): sonuc["_run_name"] = c2
+        elif any(k in c1 for k in ("proje klasörü", "proje adı", "project_name")): sonuc["_project_name"] = c2
+        elif any(k in c1 for k in ("model mimarisi", "architecture")): sonuc["_architecture"] = c2
     start_row = (header_row + 1) if header_row else 1
     for r in range(start_row, ws.max_row + 1):
         raw_key = ws.cell(row=r, column=key_col).value
-        if raw_key is None:
-            continue
+        if raw_key is None: continue
         k = str(raw_key).strip()
-        if not k or k.startswith("#") or k.startswith("🚀") or "Parametre" in k:
-            continue
+        if not k or k.startswith("#") or k.startswith("🚀") or "Parametre" in k: continue
         raw_val = ws.cell(row=r, column=val_col).value
-        if raw_val is None:
-            continue
+        if raw_val is None: continue
         val_str = str(raw_val).strip()
         for v_tag in ("(varsayılan)", "(varsayilan)"):
-            if v_tag in val_str:
-                val_str = val_str.replace(v_tag, "").strip()
+            if v_tag in val_str: val_str = val_str.replace(v_tag, "").strip()
         if k == "arch":
             val_clean = val_str.lower()
             split_done = False
             for s_cand in ("n", "s", "m", "l", "x"):
                 if val_clean.endswith(s_cand) and len(val_clean) > 2 and val_clean[:-1] in ("yolo11", "yolo26", "yolov10", "yolov9", "yolov8", "rtdetr", "rfdetr", "dfine"):
                     sonuc["arch"] = val_clean[:-1]
-                    if "size" not in sonuc or not sonuc["size"]:
-                        sonuc["size"] = s_cand
+                    if "size" not in sonuc or not sonuc["size"]: sonuc["size"] = s_cand
                     split_done = True
                     break
-            if not split_done:
-                sonuc["arch"] = val_str
-        else:
-            sonuc[k] = val_str
+            if not split_done: sonuc["arch"] = val_str
+        else: sonuc[k] = val_str
     return sonuc

@@ -42,51 +42,34 @@ class IlerlemePenceresi:
                 )
                 self.btn_iptal.pack(pady=10)
                 pencereyi_ortala(self.pencere, ebeveyn)
-            except Exception:
-                self.pencere = None
+            except Exception: self.pencere = None
     def _arayuzde(self, callback, *args):
         if self.ebeveyn:
-            try:
-                self.ebeveyn.after(0, callback, *args)
-            except Exception:
-                pass
+            try: self.ebeveyn.after(0, callback, *args)
+            except Exception: pass
         else:
-            try:
-                callback(*args)
-            except Exception:
-                pass
+            try: callback(*args)
+            except Exception: pass
     def _guncelle_safe(self, deger, mesaj):
-        if self.pencere is None:
-            return
+        if self.pencere is None: return
         try:
-            if mesaj and hasattr(self, "mesaj_degiskeni"):
-                self.mesaj_degiskeni.set(mesaj)
-            if hasattr(self, "ilerleme"):
-                self.ilerleme["value"] = deger
-        except Exception:
-            pass
-    def guncelle(self, deger, mesaj=None):
-        self._arayuzde(self._guncelle_safe, deger, mesaj)
+            if mesaj and hasattr(self, "mesaj_degiskeni"): self.mesaj_degiskeni.set(mesaj)
+            if hasattr(self, "ilerleme"): self.ilerleme["value"] = deger
+        except Exception: pass
+    def guncelle(self, deger, mesaj=None): self._arayuzde(self._guncelle_safe, deger, mesaj)
     def iptal_et(self):
         self.iptal_edildi = True
         self._arayuzde(self._iptal_safe)
     def _iptal_safe(self):
-        if self.pencere is None:
-            return
+        if self.pencere is None: return
         try:
-            if hasattr(self, "mesaj_degiskeni"):
-                self.mesaj_degiskeni.set("İptal ediliyor, lütfen bekleyin...")
-            if hasattr(self, "btn_iptal"):
-                self.btn_iptal.config(state="disabled")
-        except Exception:
-            pass
-    def kapat(self):
-        self._arayuzde(self._kapat_safe)
+            if hasattr(self, "mesaj_degiskeni"): self.mesaj_degiskeni.set("İptal ediliyor, lütfen bekleyin...")
+            if hasattr(self, "btn_iptal"): self.btn_iptal.config(state="disabled")
+        except Exception: pass
+    def kapat(self): self._arayuzde(self._kapat_safe)
     def _kapat_safe(self):
-        if self.pencere is None:
-            return
+        if self.pencere is None: return
         try:
             self.pencere.grab_release()
             self.pencere.destroy()
-        except Exception:
-            pass
+        except Exception: pass

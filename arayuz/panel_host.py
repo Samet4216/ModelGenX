@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 import customtkinter as ctk
 from arayuz.tema import BG_APP, BG_PANEL, BORDER, TEXT
+from ortak.arayuz import etiket
 from ortak.kaydirma import canvas_tekerlek_kaydir
 class PanelViewRecord:
     """Her bir açılan modülün canlı arayüz ve kaydırma bileşenlerini saklar."""
@@ -71,53 +72,42 @@ class PanelHost(ctk.CTkFrame):
         self.surface.bind_all("<Button-5>", self._on_mousewheel)
     def _is_pointer_in_canvas(self, event):
         canvas = self._content_canvas
-        if canvas is None or not canvas.winfo_exists():
-            return False
+        if canvas is None or not canvas.winfo_exists(): return False
         try:
             x, y = event.x_root, event.y_root
             cx, cy = canvas.winfo_rootx(), canvas.winfo_rooty()
             cw, ch = canvas.winfo_width(), canvas.winfo_height()
             return (cx <= x <= cx + cw) and (cy <= y <= cy + ch)
-        except Exception:
-            return False
+        except Exception: return False
     def _is_descendant_of(self, widget, parent):
-        if widget is None or parent is None:
-            return False
+        if widget is None or parent is None: return False
         w_str = str(widget)
         p_str = str(parent)
         return w_str == p_str or w_str.startswith(p_str + ".")
     def _has_inner_scroller(self, widget, boundary):
         curr = widget
         while curr is not None and curr != boundary:
-            if isinstance(curr, (tk.Text, ttk.Treeview, tk.Listbox)):
-                return True
+            if isinstance(curr, (tk.Text, ttk.Treeview, tk.Listbox)): return True
             if isinstance(curr, tk.Canvas) and str(curr) != str(self._content_canvas):
                 if not type(curr).__name__.startswith("CTk"):
-                    if getattr(curr, "_is_inner_scroller", False):
-                        return True
+                    if getattr(curr, "_is_inner_scroller", False): return True
                     try:
-                        if curr.cget("yscrollcommand"):
-                            return True
-                    except Exception:
-                        pass
+                        if curr.cget("yscrollcommand"): return True
+                    except Exception: pass
             curr = getattr(curr, "master", None)
         return False
     def _on_mousewheel(self, event):
         canvas = self._content_canvas
-        if canvas is None or not canvas.winfo_exists():
-            return
+        if canvas is None or not canvas.winfo_exists(): return
         w = getattr(event, "widget", None)
         in_canvas = self._is_descendant_of(w, canvas) or self._is_pointer_in_canvas(event)
-        if not in_canvas:
-            return
-        if w is not None and self._has_inner_scroller(w, canvas):
-            return
+        if not in_canvas: return
+        if w is not None and self._has_inner_scroller(w, canvas): return
         return canvas_tekerlek_kaydir(canvas, event)
     def _get_scrollbar_style(self):
         try:
             stil = ttk.Style()
-            if "clam" in stil.theme_names():
-                stil.theme_use("clam")
+            if "clam" in stil.theme_names(): stil.theme_use("clam")
             stil.configure(
                 "ModernDark.Vertical.TScrollbar",
                 gripcount=0,
@@ -134,36 +124,28 @@ class PanelHost(ctk.CTkFrame):
                 background=[("active", "#08c7ef"), ("pressed", "#0794bd")],
             )
             return "ModernDark.Vertical.TScrollbar"
-        except Exception:
-            return "Vertical.TScrollbar"
-    def set_title(self, title):
-        self.title_label.configure(text=title)
+        except Exception: return "Vertical.TScrollbar"
+    def set_title(self, title): self.title_label.configure(text=title)
     def update_back_button(self):
         alt_panel = getattr(self.current_panel, "_previous_panel", None) is not None
         self.back_button.configure(text="←  Geri" if alt_panel else "←  Ana Sayfa")
     def go_back(self):
-        if getattr(self.current_panel, "_previous_panel", None) is not None:
-            self.current_panel.close_panel()
-        else:
-            self._on_home()
+        if getattr(self.current_panel, "_previous_panel", None) is not None: self.current_panel.close_panel()
+        else: self._on_home()
     def _hide_active_view(self):
         """Mevcut görünümü (Ana Sayfa veya bir modül viewport'unu) yok etmeden gizler."""
         if self._current_view_id == "__home__":
-            if self._home_widget is not None and self._home_widget.winfo_exists():
-                self._home_widget.pack_forget()
+            if self._home_widget is not None and self._home_widget.winfo_exists(): self._home_widget.pack_forget()
         elif self._current_view_id in self._views:
             view = self._views[self._current_view_id]
             if view.viewport is not None and view.viewport.winfo_exists():
-                try:
-                    view.saved_scroll_y = view.canvas.yview()[0]
-                except Exception:
-                    pass
+                try: view.saved_scroll_y = view.canvas.yview()[0]
+                except Exception: pass
                 view.viewport.pack_forget()
     def show_home_view(self, on_open_module, menu_data):
         """Ana Sayfaya geçerken açık modülleri kapatmaz; arka planda çalışmalarını sürdürür."""
         from arayuz.anasayfa import LaunchPage
-        if self._current_view_id == "__home__":
-            return
+        if self._current_view_id == "__home__": return
         self._hide_active_view()
         self.header.pack_forget()
         self.set_title("Ana Sayfa")
@@ -184,19 +166,16 @@ class PanelHost(ctk.CTkFrame):
         self.update_back_button()
     def is_view_active_and_alive(self, view_id):
         """Belirtilen modülün daha önceden açılmış, arayüzünün kurulmuş (panel!=None) ve halen ayakta olup olmadığını kontrol eder."""
-        if not view_id or view_id not in self._views:
-            return False
+        if not view_id or view_id not in self._views: return False
         view = self._views[view_id]
         if view.viewport is None or not view.viewport.winfo_exists():
             self._views.pop(view_id, None)
             return False
-        if view.panel is None or not view.panel.winfo_exists():
-            return False
+        if view.panel is None or not view.panel.winfo_exists(): return False
         return True
     def switch_to_view(self, view_id):
         """Önceden açılmış ve çalışması devam eden modülü anında ekrana geri getirir."""
-        if not self.is_view_active_and_alive(view_id):
-            return
+        if not self.is_view_active_and_alive(view_id): return
         if self._current_view_id == view_id:
             view = self._views[view_id]
             if not view.viewport.winfo_ismapped():
@@ -219,23 +198,19 @@ class PanelHost(ctk.CTkFrame):
         self.set_title(view.title)
         self.update_back_button()
         top = self.winfo_toplevel()
-        if hasattr(top, "_ram_bosalt"):
-            top.after(200, lambda: top._ram_bosalt(logla=False))
+        if hasattr(top, "_ram_bosalt"): top.after(200, lambda: top._ram_bosalt(logla=False))
         self.after_idle(self._update_scroll_region)
-        if view.saved_scroll_y > 0:
-            self.after(40, lambda: view.canvas.yview_moveto(view.saved_scroll_y))
+        self.after_idle(self._force_redraw)
+        if view.saved_scroll_y > 0: self.after(40, lambda: view.canvas.yview_moveto(view.saved_scroll_y))
     def prepare(self, title, view_id=None):
         """Yeni bir modül için bağımsız, kaydırılabilir çalışma yüzeyi kurar."""
-        if view_id is None:
-            view_id = f"mod_{self._generation + 1}_{title}"
+        if view_id is None: view_id = f"mod_{self._generation + 1}_{title}"
         if self.is_view_active_and_alive(view_id):
             self.switch_to_view(view_id)
             return
         if view_id in self._views:
-            try:
-                self._views[view_id].viewport.destroy()
-            except Exception:
-                pass
+            try: self._views[view_id].viewport.destroy()
+            except Exception: pass
             self._views.pop(view_id, None)
         self._hide_active_view()
         self.header.pack(fill="x", padx=1, pady=1, before=self.surface)
@@ -255,13 +230,7 @@ class PanelHost(ctk.CTkFrame):
         xbar.grid_remove()
         inner = tk.Frame(canvas, bg=BG_APP)
         item = canvas.create_window((0, 0), window=inner, anchor="nw")
-        loading_label = tk.Label(
-            inner,
-            text="Modül yükleniyor…",
-            bg=BG_APP,
-            fg=TEXT,
-            font=("Segoe UI", 12, "bold"),
-        )
+        loading_label = etiket(inner, "Modül yükleniyor…", bg=BG_APP, fg=TEXT, font=("Segoe UI", 12, "bold"))
         loading_label.pack(expand=True, pady=24)
         canvas.bind("<Configure>", lambda e: self._update_scroll_region() if e.widget == canvas else None)
         canvas.bind(
@@ -292,33 +261,37 @@ class PanelHost(ctk.CTkFrame):
         self.update_back_button()
     def mount_panel(self, panel):
         """Modül paneli oluşturulduğunda kendi çalışma alanına bağlar."""
-        if self.content_parent is None:
-            raise RuntimeError("Görev için orta çalışma alanı hazırlanmadı")
+        if self.content_parent is None: raise RuntimeError("Görev için orta çalışma alanı hazırlanmadı")
         if self._loading_label is not None:
-            try:
-                self._loading_label.destroy()
-            except Exception:
-                pass
+            try: self._loading_label.destroy()
+            except Exception: pass
             self._loading_label = None
         if self._current_view_id in self._views:
             view = self._views[self._current_view_id]
             view.panel = panel
             if view.loading_label is not None:
-                try:
-                    view.loading_label.destroy()
-                except Exception:
-                    pass
+                try: view.loading_label.destroy()
+                except Exception: pass
                 view.loading_label = None
         self.current_panel = panel
         self.update_back_button()
         panel.pack(fill="both", expand=True)
-        try:
-            panel.bind("<Configure>", lambda _e: self._update_scroll_region())
-        except Exception:
-            pass
+        try: panel.bind("<Configure>", lambda _e: self._update_scroll_region())
+        except Exception: pass
         self.after_idle(self._update_scroll_region)
         self.after(80, self._update_scroll_region)
         self.after_idle(lambda: self._scroll_to_start(panel))
+        self.after(100, self._force_redraw)
+
+    def _force_redraw(self):
+        """Windows Tkinter/CustomTkinter geçişlerinde yarım çizilen bileşenleri zorla yeniler."""
+        try:
+            if not self.winfo_exists(): return
+            self.update_idletasks()
+            if self._content_canvas is not None and self._content_canvas.winfo_exists(): self._content_canvas.update_idletasks()
+            top = self.winfo_toplevel()
+            if top is not None and top.winfo_exists(): top.update_idletasks()
+        except Exception: pass
     def on_panel_destroyed(self, panel):
         """Bir panel kapatıldığında ilgili görünümü temizler."""
         destroyed_vid = None
@@ -326,10 +299,8 @@ class PanelHost(ctk.CTkFrame):
             if view.panel is panel:
                 destroyed_vid = vid
                 try:
-                    if view.viewport.winfo_exists():
-                        view.viewport.destroy()
-                except Exception:
-                    pass
+                    if view.viewport.winfo_exists(): view.viewport.destroy()
+                except Exception: pass
                 self._views.pop(vid, None)
                 break
         if destroyed_vid == self._current_view_id:
@@ -342,28 +313,21 @@ class PanelHost(ctk.CTkFrame):
             self._loading_label = None
             self.show_no_panel_message()
         top = self.winfo_toplevel()
-        if hasattr(top, "_ram_bosalt"):
-            top.after(150, lambda: top._ram_bosalt(logla=False))
+        if hasattr(top, "_ram_bosalt"): top.after(150, lambda: top._ram_bosalt(logla=False))
     def clear(self):
         """Uygulama kapanırken veya sıfırlanırken tüm görünümleri temizler."""
         self._generation += 1
         for vid, view in list(self._views.items()):
             try:
-                if view.panel is not None and view.panel.winfo_exists():
-                    view.panel.close_panel()
-            except Exception:
-                pass
+                if view.panel is not None and view.panel.winfo_exists(): view.panel.close_panel()
+            except Exception: pass
             try:
-                if view.viewport.winfo_exists():
-                    view.viewport.destroy()
-            except Exception:
-                pass
+                if view.viewport.winfo_exists(): view.viewport.destroy()
+            except Exception: pass
         self._views.clear()
         if self._home_widget is not None:
-            try:
-                self._home_widget.destroy()
-            except Exception:
-                pass
+            try: self._home_widget.destroy()
+            except Exception: pass
             self._home_widget = None
         self._current_view_id = None
         self.current_panel = None
@@ -377,24 +341,19 @@ class PanelHost(ctk.CTkFrame):
         """Geriye dönük uyumluluk için tekil widget bağlama."""
         self._hide_active_view()
         self.set_title(title)
-        if title == "Ana Sayfa":
-            self.header.pack_forget()
-        else:
-            self.header.pack(fill="x", padx=1, pady=1, before=self.surface)
+        if title == "Ana Sayfa": self.header.pack_forget()
+        else: self.header.pack(fill="x", padx=1, pady=1, before=self.surface)
         widget.pack(fill="both", expand=True)
     def _scroll_to_start(self, panel):
-        if self.current_panel is panel and self._content_canvas is not None:
-            self._content_canvas.yview_moveto(0)
+        if self.current_panel is panel and self._content_canvas is not None: self._content_canvas.yview_moveto(0)
     def _update_scroll_region(self, _event=None):
         canvas = self._content_canvas
         inner = self.content_parent
         panel = self.current_panel
-        if canvas is None or inner is None or not canvas.winfo_exists():
-            return
+        if canvas is None or inner is None or not canvas.winfo_exists(): return
         c_w = canvas.winfo_width()
         c_h = canvas.winfo_height()
-        if c_w <= 1 or c_h <= 1:
-            return
+        if c_w <= 1 or c_h <= 1: return
         min_w = 740
         req_w = max(c_w, min_w)
         inner_req_h = 1
@@ -404,35 +363,27 @@ class PanelHost(ctk.CTkFrame):
                 try:
                     inner_req_h = max(inner_req_h, panel.get_content_req_height())
                     has_custom_h = True
-                except Exception:
-                    inner_req_h = max(inner_req_h, panel.winfo_reqheight())
-            else:
-                inner_req_h = max(inner_req_h, panel.winfo_reqheight())
+                except Exception: inner_req_h = max(inner_req_h, panel.winfo_reqheight())
+            else: inner_req_h = max(inner_req_h, panel.winfo_reqheight())
             if not has_custom_h:
                 for child in panel.winfo_children():
                     try:
-                        if child.winfo_ismapped():
-                            inner_req_h = max(inner_req_h, child.winfo_reqheight())
-                    except Exception:
-                        pass
-        else:
-            inner_req_h = max(inner.winfo_reqheight(), 1)
+                        if child.winfo_ismapped(): inner_req_h = max(inner_req_h, child.winfo_reqheight())
+                    except Exception: pass
+        else: inner_req_h = max(inner.winfo_reqheight(), 1)
         req_h = max(c_h, inner_req_h)
         if not has_custom_h and panel is not None and panel.winfo_exists():
             for child in panel.winfo_children():
                 try:
                     if child.winfo_ismapped():
                         bottom = child.winfo_y() + child.winfo_height()
-                        if bottom > req_h:
-                            req_h = bottom
-                except Exception:
-                    pass
+                        if bottom > req_h: req_h = bottom
+                except Exception: pass
         if self._content_canvas_item is not None:
             try:
                 curr_w = int(float(canvas.itemcget(self._content_canvas_item, "width") or 0))
                 curr_h = int(float(canvas.itemcget(self._content_canvas_item, "height") or 0))
-            except Exception:
-                curr_w = curr_h = -1
+            except Exception: curr_w = curr_h = -1
             if curr_w != req_w or curr_h != req_h:
                 canvas.itemconfigure(
                     self._content_canvas_item,
@@ -441,27 +392,21 @@ class PanelHost(ctk.CTkFrame):
                 )
         new_sr = (0, 0, req_w, req_h)
         new_sr_str = f"0 0 {req_w} {req_h}"
-        if canvas.cget("scrollregion") != new_sr_str:
-            canvas.configure(scrollregion=new_sr)
+        if canvas.cget("scrollregion") != new_sr_str: canvas.configure(scrollregion=new_sr)
         if self._xbar is not None:
             if req_w > c_w + 2:
-                if not self._xbar.winfo_ismapped():
-                    self._xbar.grid()
+                if not self._xbar.winfo_ismapped(): self._xbar.grid()
             else:
                 if self._xbar.winfo_ismapped():
                     self._xbar.grid_remove()
                     canvas.xview_moveto(0)
     def show_no_panel_message(self, expected_generation=None):
-        if expected_generation is not None and expected_generation != self._generation:
-            return
-        if self.current_panel is not None:
-            return
+        if expected_generation is not None and expected_generation != self._generation: return
+        if self.current_panel is not None: return
         target_parent = self.content_parent if (self.content_parent and self.content_parent.winfo_exists()) else self.surface
         for child in target_parent.winfo_children():
-            try:
-                child.destroy()
-            except Exception:
-                pass
+            try: child.destroy()
+            except Exception: pass
         ctk.CTkLabel(
             target_parent,
             text=(
@@ -477,10 +422,8 @@ class PanelHost(ctk.CTkFrame):
         self.header.pack(fill="x", padx=1, pady=1, before=self.surface)
         self.set_title(title)
         if self._loading_label is not None:
-            try:
-                self._loading_label.destroy()
-            except Exception:
-                pass
+            try: self._loading_label.destroy()
+            except Exception: pass
             self._loading_label = None
         parent = self.content_parent or self.surface
         ctk.CTkLabel(

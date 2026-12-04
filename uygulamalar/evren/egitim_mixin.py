@@ -1,10 +1,13 @@
 """EVREN Model Eğitimi & Hiperparametre Mixin'i."""
 from __future__ import annotations
+
+from ortak.arayuz import etiket, stil_entry
+
+from ortak.arayuz import duz_buton, kart_olustur
 from uygulamalar.evren.sabitler import (
     csv,
     json,
     shutil,
-    threading,
     time,
     tk,
     Path,
@@ -54,25 +57,14 @@ class EvrenEgitimMixin:
         sol_cockpit.rowconfigure(0, weight=0)
         sol_cockpit.rowconfigure(1, weight=1)
         sol_cockpit.rowconfigure(2, weight=1)
-        ds_kart = tk.Frame(
-            sol_cockpit, bg=BG_KART, bd=1, relief="flat",
-            highlightthickness=1, highlightbackground=BORDER, padx=12, pady=7,
-        )
+        ds_kart = kart_olustur(sol_cockpit, bg=BG_KART, bd=1, border=BORDER, padx=12, pady=7)
         ds_kart.grid(row=0, column=0, sticky="ew", pady=(0, 6))
         ds_kart.columnconfigure(0, weight=1)
         ds_hdr = tk.Frame(ds_kart, bg=BG_KART)
         ds_hdr.pack(fill="x", pady=(0, 4))
         tk.Label(ds_hdr, text="📁  Veri & Sürüm", bg=BG_KART, fg=FG_CYAN, font=("Segoe UI", 10, "bold")).pack(side="left")
-        tk.Button(
-            ds_hdr, text="📁 Veri Seti Değiştir", bg="#0e2a47", activebackground="#0284c7",
-            fg=FG_CYAN, font=("Segoe UI", 8, "bold"), relief="flat", bd=0, cursor="hand2", padx=8, pady=2,
-            command=lambda: self._sekme_degistir("tab1"),
-        ).pack(side="right")
-        self.lbl_egitim_veri_ozet = tk.Label(
-            ds_kart, text="Veri Kaynağı: Seçilmedi (Sekme 1'den seçin)", bg="#040d18", fg=FG_SUCCESS,
-            font=("Segoe UI", 8, "bold"), padx=10, pady=5, anchor="w",
-            bd=1, relief="flat", highlightthickness=1, highlightbackground=BORDER,
-        )
+        duz_buton(ds_hdr, "📁 Veri Seti Değiştir", bg="#0e2a47", activebackground="#0284c7", fg=FG_CYAN, font=("Segoe UI", 8, "bold"), padx=8, pady=2, command=lambda: self._sekme_degistir("tab1")).pack(side="right")
+        self.lbl_egitim_veri_ozet = etiket(ds_kart, "Veri Kaynağı: Seçilmedi (Sekme 1'den seçin)", bg="#040d18", fg=FG_SUCCESS, font=("Segoe UI", 8, "bold"), padx=10, pady=5, anchor="w", bd=1, relief="flat", highlightthickness=1, highlightbackground=BORDER)
         self.lbl_egitim_veri_ozet.pack(fill="x", pady=(1, 4))
         ver_row = tk.Frame(ds_kart, bg=BG_KART)
         ver_row.pack(fill="x")
@@ -82,10 +74,7 @@ class EvrenEgitimMixin:
         )
         self.cb_egitim_versiyon.pack(side="left", padx=(6, 10))
         self.cb_egitim_versiyon.bind("<<ComboboxSelected>>", self._on_egitim_versiyon_secildi)
-        cfg_kart = tk.Frame(
-            sol_cockpit, bg=BG_KART, bd=1, relief="flat",
-            highlightthickness=1, highlightbackground=BORDER, padx=12, pady=8,
-        )
+        cfg_kart = kart_olustur(sol_cockpit, bg=BG_KART, bd=1, border=BORDER, padx=12, pady=8)
         cfg_kart.grid(row=1, column=0, sticky="nsew", pady=(0, 6))
         cfg_kart.columnconfigure(0, weight=1, uniform="cfg_half")
         cfg_kart.columnconfigure(1, weight=1, uniform="cfg_half")
@@ -97,26 +86,12 @@ class EvrenEgitimMixin:
         cfg_hdr = tk.Frame(cfg_kart, bg=BG_KART)
         cfg_hdr.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 6))
         tk.Label(cfg_hdr, text="🧠  Model & Görev", bg=BG_KART, fg=FG_CYAN, font=("Segoe UI", 10, "bold")).pack(side="left")
-        self.btn_model_visibility = tk.Button(
-            cfg_hdr,
-            text="🌐 Herkese Açık",
-            font=("Segoe UI", 8, "bold"),
-            relief="flat",
-            bd=0,
-            cursor="hand2",
-            padx=8,
-            pady=2,
-            command=self._toggle_model_visibility,
-        )
+        self.btn_model_visibility = duz_buton(cfg_hdr, "🌐 Herkese Açık", font=("Segoe UI", 8, "bold"), padx=8, pady=2, command=self._toggle_model_visibility)
         self.btn_model_visibility.pack(side="left", padx=(8, 0))
         hdr_ad_box = tk.Frame(cfg_hdr, bg=BG_KART)
         hdr_ad_box.pack(side="right")
         tk.Label(hdr_ad_box, text="🏷️ Eğitim Adı:", bg=BG_KART, fg=FG_METIN, font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0, 4))
-        tk.Entry(
-            hdr_ad_box, textvariable=self.run_name_var, bg=BG_ENTRY, fg=FG_CYAN,
-            insertbackground="white", relief="flat", font=("Segoe UI", 9, "bold"),
-            bd=1, highlightthickness=1, highlightbackground=BORDER, width=19,
-        ).pack(side="left", ipady=2)
+        stil_entry(hdr_ad_box, textvariable=self.run_name_var, bg=BG_ENTRY, fg=FG_CYAN, insertbackground="white", font=("Segoe UI", 9, "bold"), bd=1, highlightbackground=BORDER, width=19).pack(side="left", ipady=2)
         c1_left = tk.Frame(cfg_kart, bg=BG_KART)
         c1_left.grid(row=1, column=0, sticky="nsew", padx=(0, 6), pady=(0, 4))
         c1_left.columnconfigure(0, weight=3)
@@ -158,34 +133,17 @@ class EvrenEgitimMixin:
             font=("Segoe UI", 9, "bold"), style="Evren.TCombobox",
         )
         self.cb_tier.pack(fill="x", ipady=3)
-        self.ft_box = tk.Frame(
-            cfg_kart, bg="#0b1d2e", bd=1, relief="flat",
-            highlightthickness=1, highlightbackground="#d97706", padx=8, pady=6,
-        )
+        self.ft_box = kart_olustur(cfg_kart, bg="#0b1d2e", bd=1, border="#d97706", padx=8, pady=6)
         self.ft_box.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(0, 4))
         self.ft_box.columnconfigure(0, weight=3)
         self.ft_box.columnconfigure(1, weight=2)
         self.ft_box.columnconfigure(2, weight=0)
         ft_hdr = tk.Frame(self.ft_box, bg="#0b1d2e")
         ft_hdr.grid(row=0, column=0, columnspan=3, sticky="ew", pady=(0, 4))
-        tk.Label(
-            ft_hdr, text="🔁 Fine-Tuning Baz Model & Sürüm Seçimi",
-            bg="#0b1d2e", fg="#fbbf24", font=("Segoe UI", 8, "bold"),
-        ).pack(side="left")
-        self.lbl_ft_next_ver = tk.Label(
-            ft_hdr, text="✨ Yeni Sürüm: v2.0",
-            bg="#064e3b", fg="#6ee7b7", font=("Segoe UI", 8, "bold"), padx=6, pady=1,
-        )
+        etiket(ft_hdr, "🔁 Fine-Tuning Baz Model & Sürüm Seçimi", bg="#0b1d2e", fg="#fbbf24", font=("Segoe UI", 8, "bold")).pack(side="left")
+        self.lbl_ft_next_ver = etiket(ft_hdr, "✨ Yeni Sürüm: v2.0", bg="#064e3b", fg="#6ee7b7", font=("Segoe UI", 8, "bold"), padx=6, pady=1)
         self.lbl_ft_next_ver.pack(side="right")
-        self.btn_ft_model_sec = tk.Button(
-            self.ft_box, text="📁 Baz Model Seçin...  ▾",
-            bg="#061220", activebackground="#0e253d",
-            fg="#f8fafc", activeforeground="white",
-            font=("Segoe UI", 8, "bold"), relief="flat", bd=0,
-            highlightthickness=1, highlightbackground="#1e3a5f",
-            anchor="w", cursor="hand2", padx=8, pady=4,
-            command=self._ft_model_secici_ac,
-        )
+        self.btn_ft_model_sec = duz_buton(self.ft_box, "📁 Baz Model Seçin...  ▾", bg="#061220", activebackground="#0e253d", fg="#f8fafc", activeforeground="white", font=("Segoe UI", 8, "bold"), highlightthickness=1, highlightbackground="#1e3a5f", anchor="w", padx=8, pady=4, command=self._ft_model_secici_ac)
         self.btn_ft_model_sec.grid(row=1, column=0, sticky="ew", padx=(0, 4))
         self.cb_ft_version = ttk.Combobox(
             self.ft_box, textvariable=self.ft_version_var, state="readonly",
@@ -193,11 +151,7 @@ class EvrenEgitimMixin:
         )
         self.cb_ft_version.grid(row=1, column=1, sticky="ew", padx=(0, 4), ipady=2)
         self.cb_ft_version.bind("<<ComboboxSelected>>", self._on_ft_version_secildi)
-        tk.Button(
-            self.ft_box, text="🔄", bg="#132d48", activebackground="#1e4268",
-            fg="#38bdf8", font=("Segoe UI", 8, "bold"), relief="flat", bd=0, cursor="hand2", padx=6, pady=2,
-            command=lambda: self._ft_modelleri_doldur(force_refresh=True),
-        ).grid(row=1, column=2)
+        duz_buton(self.ft_box, "🔄", bg="#132d48", activebackground="#1e4268", fg="#38bdf8", font=("Segoe UI", 8, "bold"), padx=6, pady=2, command=lambda: self._ft_modelleri_doldur(force_refresh=True)).grid(row=1, column=2)
         self.ft_box.grid_remove()
         opt_bar = tk.Frame(cfg_kart, bg=BG_KART)
         opt_bar.grid(row=4, column=0, columnspan=2, sticky="ew", pady=(6, 0))
@@ -215,10 +169,7 @@ class EvrenEgitimMixin:
             bd=0, highlightthickness=0, cursor="hand2",
         ).pack(side="left")
         self._set_model_visibility(self.train_visibility_var.get() or "public")
-        step3_kart = tk.Frame(
-            sol_cockpit, bg=BG_KART, bd=1, relief="flat",
-            highlightthickness=1, highlightbackground=BORDER, padx=12, pady=8,
-        )
+        step3_kart = kart_olustur(sol_cockpit, bg=BG_KART, bd=1, border=BORDER, padx=12, pady=8)
         step3_kart.grid(row=2, column=0, sticky="nsew")
         step3_kart.columnconfigure(0, weight=1)
         step3_kart.rowconfigure(0, weight=0)
@@ -244,8 +195,7 @@ class EvrenEgitimMixin:
         ]
         def _preset_anim_sec(target_key: str):
             self._preset_active_key = target_key
-            if hasattr(self, "lbl_step3_badge") and target_key != "custom":
-                self.lbl_step3_badge.config(text="", bg=BG_KART)
+            if hasattr(self, "lbl_step3_badge") and target_key != "custom": self.lbl_step3_badge.config(text="", bg=BG_KART)
             for pk, card_data in self._preset_cards.items():
                 is_active = (pk == target_key)
                 f = card_data["frame"]
@@ -260,13 +210,10 @@ class EvrenEgitimMixin:
                                 try:
                                     _f.config(bg=colors[step], highlightbackground="#38bdf8")
                                     self.dialog.after(25, lambda: _pulse(step + 1, _f, _accent))
-                                except Exception:
-                                    pass
+                                except Exception: pass
                             else:
-                                try:
-                                    _f.config(bg="#143452", highlightbackground="#00d2ff", highlightthickness=2)
-                                except Exception:
-                                    pass
+                                try: _f.config(bg="#143452", highlightbackground="#00d2ff", highlightthickness=2)
+                                except Exception: pass
                     _pulse()
                     l_baslik.config(bg="#143452", fg="#38bdf8", font=("Segoe UI", 8, "bold"))
                     l_alt.config(bg="#143452", fg="#ffffff", font=("Segoe UI", 8, "bold"))
@@ -274,34 +221,21 @@ class EvrenEgitimMixin:
                     f.config(bg="#081829", highlightbackground="#162e45", highlightthickness=1)
                     l_baslik.config(bg="#081829", fg="#94a3b8", font=("Segoe UI", 8, "bold"))
                     l_alt.config(bg="#081829", fg="#64748b", font=("Segoe UI", 7))
-            if target_key != "custom":
-                self._preset_uygula(target_key)
+            if target_key != "custom": self._preset_uygula(target_key)
         self._preset_anim_sec = _preset_anim_sec
         for idx, (pkey, baslik, alt, acc_color) in enumerate(preset_items):
             is_init_active = (pkey == self._preset_active_key)
             card_bg = "#143452" if is_init_active else "#081829"
             card_border = "#00d2ff" if is_init_active else "#162e45"
             card_thick = 2 if is_init_active else 1
-            p_card = tk.Frame(
-                pre_frame, bg=card_bg, bd=0, relief="flat",
-                highlightthickness=card_thick, highlightbackground=card_border,
-                cursor="hand2", padx=4, pady=5,
-            )
+            p_card = tk.Frame(pre_frame, bg=card_bg, bd=0, relief="flat", highlightthickness=card_thick, highlightbackground=card_border, cursor="hand2", padx=4, pady=5)
             p_card.grid(row=0, column=idx, sticky="nsew", padx=2)
             p_card.columnconfigure(0, weight=1)
             p_card.rowconfigure(0, weight=1)
             p_card.rowconfigure(1, weight=1)
-            lbl_b = tk.Label(
-                p_card, text=baslik, bg=card_bg,
-                fg="#38bdf8" if is_init_active else "#94a3b8",
-                font=("Segoe UI", 8, "bold"), cursor="hand2",
-            )
+            lbl_b = etiket(p_card, baslik, bg=card_bg, fg="#38bdf8" if is_init_active else "#94a3b8", font=("Segoe UI", 8, "bold"), cursor="hand2")
             lbl_b.grid(row=0, column=0, sticky="s", pady=(2, 1))
-            lbl_a = tk.Label(
-                p_card, text=alt, bg=card_bg,
-                fg="#ffffff" if is_init_active else "#64748b",
-                font=("Segoe UI", 8 if is_init_active else 7, "bold" if is_init_active else "normal"), cursor="hand2",
-            )
+            lbl_a = etiket(p_card, alt, bg=card_bg, fg="#ffffff" if is_init_active else "#64748b", font=("Segoe UI", 8 if is_init_active else 7, "bold" if is_init_active else "normal"), cursor="hand2")
             lbl_a.grid(row=1, column=0, sticky="n", pady=(1, 2))
             def _on_p_enter(_e, k=pkey, _f=p_card, _lb=lbl_b, _la=lbl_a):
                 if self._preset_active_key != k:
@@ -323,10 +257,7 @@ class EvrenEgitimMixin:
                 "lbl_alt": lbl_a,
                 "accent": acc_color,
             }
-        param_grid = tk.Frame(
-            step3_kart, bg=BG_KUTU, padx=10, pady=8, bd=1, relief="flat",
-            highlightthickness=1, highlightbackground=BORDER,
-        )
+        param_grid = kart_olustur(step3_kart, bg=BG_KUTU, padx=10, pady=8, bd=1, border=BORDER)
         param_grid.grid(row=2, column=0, sticky="nsew", pady=(0, 2))
         param_grid.columnconfigure((0, 1, 2, 3), weight=1, uniform="p4")
         param_grid.rowconfigure(0, weight=1)
@@ -380,10 +311,8 @@ class EvrenEgitimMixin:
             highlightthickness=1, highlightbackground=BORDER,
         )
         sp_workers.grid(row=1, column=0, sticky="new", ipady=3)
-        def _focus_in_spin(event):
-            event.widget.config(highlightbackground="#00d2ff", highlightthickness=2)
-        def _focus_out_spin(event):
-            event.widget.config(highlightbackground=BORDER, highlightthickness=1)
+        def _focus_in_spin(event): event.widget.config(highlightbackground="#00d2ff", highlightthickness=2)
+        def _focus_out_spin(event): event.widget.config(highlightbackground=BORDER, highlightthickness=1)
         sp_epochs.bind("<FocusIn>", _focus_in_spin)
         sp_epochs.bind("<FocusOut>", _focus_out_spin)
         sp_workers.bind("<FocusIn>", _focus_in_spin)
@@ -395,10 +324,7 @@ class EvrenEgitimMixin:
         cat_bar = tk.Frame(sag_cockpit, bg=BG_KART, padx=10, pady=7, bd=1, relief="flat", highlightthickness=1, highlightbackground=BORDER)
         cat_bar.grid(row=0, column=0, sticky="ew", pady=(0, 6))
         self.hp_search_var = tk.StringVar(value="")
-        search_wrap = tk.Frame(
-            cat_bar, bg="#040d18", bd=0, relief="flat",
-            highlightthickness=1, highlightbackground="#1e3a5f", padx=8, pady=3,
-        )
+        search_wrap = kart_olustur(cat_bar, bg="#040d18", border="#1e3a5f", padx=8, pady=3)
         search_wrap.pack(side="left", fill="x", expand=True, padx=(0, 10))
         tk.Label(search_wrap, text="🔍", bg="#040d18", fg=FG_CYAN, font=("Segoe UI", 9)).pack(side="left", padx=(0, 5))
         self.en_hp_ara = tk.Entry(
@@ -406,12 +332,7 @@ class EvrenEgitimMixin:
             insertbackground="white", relief="flat", bd=0, font=("Segoe UI", 9),
         )
         self.en_hp_ara.pack(side="left", fill="x", expand=True)
-        btn_hp_ara_temizle = tk.Button(
-            search_wrap, text="✕", bg="#040d18", activebackground="#162e45",
-            fg="#64748b", activeforeground="white", font=("Segoe UI", 8, "bold"),
-            relief="flat", bd=0, cursor="hand2", padx=4, pady=0,
-            command=lambda: self.hp_search_var.set(""),
-        )
+        btn_hp_ara_temizle = duz_buton(search_wrap, "✕", bg="#040d18", activebackground="#162e45", fg="#64748b", activeforeground="white", font=("Segoe UI", 8, "bold"), padx=4, pady=0, command=lambda: self.hp_search_var.set(""))
         btn_hp_ara_temizle.pack(side="right")
         self.hp_search_var.trace_add("write", lambda *_: self._on_hp_arama_degisti())
         self.hp_only_modified_var = tk.BooleanVar(value=False)
@@ -421,28 +342,11 @@ class EvrenEgitimMixin:
             self.hp_only_modified_var.set(yeni)
             self._hp_degistirilenler_sayaci_guncelle()
             self._on_hp_arama_degisti()
-        self.btn_hp_degistirilenler = tk.Button(
-            cat_bar, text="Değiştirilenler (0)", bg="#0b1d30", activebackground="#143252",
-            fg="#94a3b8", activeforeground="#ffffff", font=("Segoe UI", 8, "bold"),
-            relief="flat", bd=1, highlightthickness=1, highlightbackground="#1a3350",
-            cursor="hand2", padx=9, pady=3, command=_toggle_degistirilenler,
-        )
+        self.btn_hp_degistirilenler = duz_buton(cat_bar, "Değiştirilenler (0)", bg="#0b1d30", activebackground="#143252", fg="#94a3b8", activeforeground="#ffffff", font=("Segoe UI", 8, "bold"), bd=1, highlightthickness=1, highlightbackground="#1a3350", padx=9, pady=3, command=_toggle_degistirilenler)
         self.btn_hp_degistirilenler.pack(side="left", padx=(0, 8))
-        tk.Button(
-            cat_bar, text="↺ Varsayılanlar", bg="#162e45", activebackground="#214466",
-            fg=FG_METIN, font=("Segoe UI", 8, "bold"), relief="flat", bd=0, cursor="hand2", padx=10, pady=4,
-            command=self._hp_varsayilanlara_don,
-        ).pack(side="right")
-        tk.Button(
-            cat_bar, text="💾 Kaydet", bg="#059669", activebackground="#10b981",
-            fg="white", font=("Segoe UI", 8, "bold"), relief="flat", bd=0, cursor="hand2", padx=10, pady=4,
-            command=self._hp_parametreleri_kaydet,
-        ).pack(side="right", padx=(0, 6))
-        tk.Button(
-            cat_bar, text="📥 Yükle", bg="#0284c7", activebackground="#0369a1",
-            fg="white", font=("Segoe UI", 8, "bold"), relief="flat", bd=0, cursor="hand2", padx=10, pady=4,
-            command=self._hp_parametreleri_yukle,
-        ).pack(side="right", padx=(0, 6))
+        duz_buton(cat_bar, "↺ Varsayılanlar", bg="#162e45", activebackground="#214466", fg=FG_METIN, font=("Segoe UI", 8, "bold"), padx=10, pady=4, command=self._hp_varsayilanlara_don).pack(side="right")
+        duz_buton(cat_bar, "💾 Kaydet", bg="#059669", activebackground="#10b981", fg="white", font=("Segoe UI", 8, "bold"), padx=10, pady=4, command=self._hp_parametreleri_kaydet).pack(side="right", padx=(0, 6))
+        duz_buton(cat_bar, "📥 Yükle", bg="#0284c7", activebackground="#0369a1", fg="white", font=("Segoe UI", 8, "bold"), padx=10, pady=4, command=self._hp_parametreleri_yukle).pack(side="right", padx=(0, 6))
         hp_outer = tk.Frame(sag_cockpit, bg=BG_PANEL)
         hp_outer.grid(row=1, column=0, sticky="nsew")
         hp_outer.columnconfigure(0, weight=1)
@@ -471,20 +375,13 @@ class EvrenEgitimMixin:
         }
         for grp_idx, (grp_key, grp_title) in enumerate(EVREN_PARAM_GROUPS):
             specs = [s for s in EVREN_PARAM_SPECS if s["group"] == grp_key and s["key"] not in sol_temel_keys]
-            if not specs:
-                continue
-            grp_card = tk.Frame(
-                self.hp_inner, bg=sakin_pal["card_bg"], padx=10, pady=8, bd=1, relief="flat",
-                highlightthickness=1, highlightbackground=sakin_pal["border"],
-            )
+            if not specs: continue
+            grp_card = kart_olustur(self.hp_inner, bg=sakin_pal["card_bg"], padx=10, pady=8, bd=1, border=sakin_pal["border"])
             grp_card.grid(row=grp_idx, column=0, sticky="ew", pady=(0, 6))
             grp_card.columnconfigure(0, weight=1)
             grp_hdr = tk.Frame(grp_card, bg=sakin_pal["card_bg"])
             grp_hdr.grid(row=0, column=0, sticky="ew", pady=(0, 6))
-            tk.Label(
-                grp_hdr, text=grp_title, bg=sakin_pal["card_bg"], fg=sakin_pal["grp_fg"],
-                font=("Segoe UI", 9, "bold"),
-            ).pack(anchor="w")
+            etiket(grp_hdr, grp_title, bg=sakin_pal["card_bg"], fg=sakin_pal["grp_fg"], font=("Segoe UI", 9, "bold")).pack(anchor="w")
             tk.Frame(grp_hdr, bg="#13263d", height=1).pack(fill="x", pady=(4, 0))
             grp_grid = tk.Frame(grp_card, bg=sakin_pal["card_bg"])
             grp_grid.grid(row=1, column=0, sticky="ew")
@@ -503,47 +400,24 @@ class EvrenEgitimMixin:
         act_box = tk.Frame(sag_cockpit, bg=BG_KART, padx=12, pady=10, bd=1, relief="flat", highlightthickness=1, highlightbackground=BORDER)
         act_box.grid(row=2, column=0, sticky="ew", pady=(6, 0))
         act_box.columnconfigure(0, weight=1)
-        self.exp_ready_banner = tk.Frame(
-            act_box, bg="#06281e", padx=10, pady=6, bd=1, relief="flat",
-            highlightthickness=1, highlightbackground="#10b981",
-        )
+        self.exp_ready_banner = kart_olustur(act_box, bg="#06281e", padx=10, pady=6, bd=1, border="#10b981")
         self.exp_ready_banner.grid(row=0, column=0, sticky="ew", pady=(0, 6))
         self.exp_ready_banner.columnconfigure(0, weight=1)
-        self.lbl_exp_ready = tk.Label(
-            self.exp_ready_banner, text="", bg="#06281e", fg="#34d399",
-            font=("Segoe UI", 8, "bold"), anchor="w",
-        )
+        self.lbl_exp_ready = etiket(self.exp_ready_banner, "", bg="#06281e", fg="#34d399", font=("Segoe UI", 8, "bold"), anchor="w")
         self.lbl_exp_ready.grid(row=0, column=0, sticky="ew")
-        tk.Button(
-            self.exp_ready_banner, text="✕ İptal", bg="#162e45", activebackground="#7f1d1d",
-            fg=FG_METIN, font=("Segoe UI", 8, "bold"), relief="flat", bd=0, cursor="hand2",
-            padx=8, pady=2, command=lambda: self._deney_parametresi_sec("", user_triggered=False),
-        ).grid(row=0, column=1, sticky="e", padx=(6, 0))
+        duz_buton(self.exp_ready_banner, "✕ İptal", bg="#162e45", activebackground="#7f1d1d", fg=FG_METIN, font=("Segoe UI", 8, "bold"), padx=8, pady=2, command=lambda: self._deney_parametresi_sec("", user_triggered=False)).grid(row=0, column=1, sticky="e", padx=(6, 0))
         self.exp_ready_banner.grid_remove()
         act_row = tk.Frame(act_box, bg=BG_KART)
         act_row.grid(row=1, column=0, sticky="ew")
         act_row.columnconfigure(0, weight=1)
-        self.lbl_dry_run = tk.Label(
-            act_row, text="Tahmini Maliyet: -", bg=BG_KART, fg=FG_CYAN,
-            font=("Segoe UI", 9, "bold"), anchor="w", wraplength=260, justify="left",
-        )
+        self.lbl_dry_run = etiket(act_row, "Tahmini Maliyet: -", bg=BG_KART, fg=FG_CYAN, font=("Segoe UI", 9, "bold"), anchor="w", wraplength=260, justify="left")
         self.lbl_dry_run.grid(row=0, column=0, sticky="ew", padx=(0, 6))
-        tk.Button(
-            act_row, text="🧮 Maliyet Hesapla", bg="#1e3a5f", activebackground="#2b5285",
-            fg="white", font=("Segoe UI", 9, "bold"), relief="flat", bd=0, cursor="hand2", padx=14, pady=8,
-            command=self._dry_run_hesapla,
-        ).grid(row=0, column=1, sticky="e", padx=(0, 6))
-        self.btn_start_train = tk.Button(
-            act_row, text="BAŞLAT", bg="#059669", activebackground="#10b981",
-            fg="white", font=("Segoe UI", 10, "bold"), relief="flat", bd=0, cursor="hand2", padx=18, pady=8,
-            command=self._tekli_egitim_baslat,
-        )
+        duz_buton(act_row, "🧮 Maliyet Hesapla", bg="#1e3a5f", activebackground="#2b5285", fg="white", font=("Segoe UI", 9, "bold"), padx=14, pady=8, command=self._dry_run_hesapla).grid(row=0, column=1, sticky="e", padx=(0, 6))
+        self.btn_start_train = duz_buton(act_row, "BAŞLAT", bg="#059669", activebackground="#10b981", fg="white", font=("Segoe UI", 10, "bold"), padx=18, pady=8, command=self._tekli_egitim_baslat)
         self.btn_start_train.grid(row=0, column=2, sticky="e")
     def _s2_alt_degistir(self, hedef: str):
-        if hedef == "s2_isler":
-            self._sekme_degistir("tab3")
-        else:
-            self._sekme_degistir("tab2")
+        if hedef == "s2_isler": self._sekme_degistir("tab3")
+        else: self._sekme_degistir("tab2")
     def _hp_kategori_sec(self, secilen_g: str):
         for g_key, btn in getattr(self, "btn_hp_cats", {}).items():
             aktif = (g_key == secilen_g)
@@ -563,25 +437,18 @@ class EvrenEgitimMixin:
                 "temel": "🎛️ Temel Eğitim & Mimari",
             }
             if secilen_g in rev_map:
-                try:
-                    self.cb_hp_cat_sec.set(rev_map[secilen_g])
-                except Exception:
-                    pass
+                try: self.cb_hp_cat_sec.set(rev_map[secilen_g])
+                except Exception: pass
         for g_key, frame in getattr(self, "_hp_group_frames", {}).items():
-            if secilen_g == "all" or g_key == secilen_g:
-                frame.grid()
-            else:
-                frame.grid_remove()
+            if secilen_g == "all" or g_key == secilen_g: frame.grid()
+            else: frame.grid_remove()
     def _hp_kart_olustur(self, parent: tk.Frame, spec: Dict[str, Any], row: int, col: int, shade: Optional[Dict[str, str]] = None):
         key = spec["key"]
         var = self.hp_vars[key]
         box_bg = shade["inner_bg"] if shade else "#081626"
         box_border = shade["border"] if shade else "#14273e"
         title_fg = shade["title_fg"] if shade else "#cbd5e1"
-        card = tk.Frame(
-            parent, bg=box_bg, bd=0, relief="flat",
-            highlightthickness=1, highlightbackground=box_border, cursor="hand2",
-        )
+        card = kart_olustur(parent, bg=box_bg, border=box_border, cursor="hand2")
         card.grid(row=row, column=col, sticky="nsew", padx=4, pady=4)
         card.columnconfigure(1, weight=1)
         card.rowconfigure(0, weight=1)
@@ -594,40 +461,22 @@ class EvrenEgitimMixin:
         hdr = tk.Frame(inner, bg=box_bg)
         hdr.grid(row=0, column=0, sticky="ew", pady=(0, 5))
         hdr.columnconfigure(0, weight=1)
-        lbl_title = tk.Label(
-            hdr, text=key, bg=box_bg, fg=title_fg,
-            font=("Segoe UI", 9, "bold"), anchor="w", cursor="hand2",
-        )
+        lbl_title = etiket(hdr, key, bg=box_bg, fg=title_fg, font=("Segoe UI", 9, "bold"), anchor="w", cursor="hand2")
         lbl_title.grid(row=0, column=0, sticky="w")
         def _tek_param_sifirla(k=key, s=spec):
             v = self.hp_vars.get(k)
             if v is not None:
                 d = self._aktif_hp_varsayilan_getir(k)
                 try:
-                    if s.get("type") == "bool":
-                        v.set(bool(d))
-                    elif s.get("type") in ("int", "int_combo"):
-                        v.set(int(float(d)))
-                    elif s.get("type") == "float":
-                        v.set(float(d))
-                    else:
-                        v.set(str(d))
-                except Exception:
-                    pass
-        btn_reset = tk.Button(
-            hdr, text="↺", bg=box_bg, activebackground="#162e45",
-            fg="#64748b", activeforeground="#38bdf8", font=("Segoe UI", 8, "bold"),
-            relief="flat", bd=0, cursor="hand2", padx=4, pady=0,
-            command=_tek_param_sifirla,
-        )
+                    if s.get("type") == "bool": v.set(bool(d))
+                    elif s.get("type") in ("int", "int_combo"): v.set(int(float(d)))
+                    elif s.get("type") == "float": v.set(float(d))
+                    else: v.set(str(d))
+                except Exception: pass
+        btn_reset = duz_buton(hdr, "↺", bg=box_bg, activebackground="#162e45", fg="#64748b", activeforeground="#38bdf8", font=("Segoe UI", 8, "bold"), padx=4, pady=0, command=_tek_param_sifirla)
         btn_reset.grid(row=0, column=1, sticky="e", padx=(0, 2))
         btn_reset.grid_remove()
-        btn_pick = tk.Button(
-            hdr, text="🧪 Deney", bg="#0e2a47", activebackground="#059669",
-            fg="#7dd3fc", font=("Segoe UI", 8, "bold"), relief="flat", bd=0,
-            cursor="hand2", padx=7, pady=1,
-            command=lambda k=key: self._deney_parametresi_sec(k),
-        )
+        btn_pick = duz_buton(hdr, "🧪 Deney", bg="#0e2a47", activebackground="#059669", fg="#7dd3fc", font=("Segoe UI", 8, "bold"), padx=7, pady=1, command=lambda k=key: self._deney_parametresi_sec(k))
         btn_pick.grid(row=0, column=2, sticky="e")
         btn_pick.grid_remove()
         ptype = spec["type"]
@@ -658,23 +507,17 @@ class EvrenEgitimMixin:
             )
             ctrl.grid(row=1, column=0, sticky="ew", ipady=2)
         else:
-            ctrl = tk.Entry(
-                inner, textvariable=var, bg=BG_ENTRY, fg="white", insertbackground="white",
-                relief="flat", font=("Segoe UI", 9), bd=1,
-                highlightthickness=1, highlightbackground=BORDER,
-            )
+            ctrl = stil_entry(inner, textvariable=var, bg=BG_ENTRY, fg="white", insertbackground="white", font=("Segoe UI", 9), bd=1, highlightbackground=BORDER)
             ctrl.grid(row=1, column=0, sticky="ew", ipady=3)
         def _on_enter(_e, k=key):
-            if k in getattr(self, "_hp_sari_kartlar", set()):
-                return
+            if k in getattr(self, "_hp_sari_kartlar", set()): return
             aktif = (self.sweep_param_key_var.get() == k)
             if not aktif:
                 card.config(highlightbackground="#254c73")
                 btn_pick.config(text="🧪", bg="#0e2a47", fg="#7dd3fc")
                 btn_pick.grid()
         def _on_leave(_e, k=key):
-            if k in getattr(self, "_hp_sari_kartlar", set()):
-                return
+            if k in getattr(self, "_hp_sari_kartlar", set()): return
             aktif = (self.sweep_param_key_var.get() == k)
             if not aktif:
                 self._hp_kart_vurgu_guncelle(k)
@@ -702,12 +545,10 @@ class EvrenEgitimMixin:
         try:
             var.trace_add("write", lambda *_a, k=key: self._hp_kart_vurgu_guncelle(k))
             self._hp_kart_vurgu_guncelle(key)
-        except Exception:
-            pass
+        except Exception: pass
     def _hp_degistirilenler_sayaci_guncelle(self):
         """Üst bardaki 'Değiştirilenler (N)' filtre butonunun sayacını ve görünümünü günceller."""
-        if not hasattr(self, "btn_hp_degistirilenler") or not self.btn_hp_degistirilenler.winfo_exists():
-            return
+        if not hasattr(self, "btn_hp_degistirilenler") or not self.btn_hp_degistirilenler.winfo_exists(): return
         degisen_sayisi = sum(1 for r in self._hp_cards.values() if r.get("is_modified"))
         aktif = bool(getattr(self, "hp_only_modified_var", None) and self.hp_only_modified_var.get())
         self.btn_hp_degistirilenler.config(
@@ -719,53 +560,39 @@ class EvrenEgitimMixin:
     def _aktif_hp_varsayilan_getir(self, key: str) -> Any:
         """Aktif modun veya dışarıdan yüklenen setin ilgili parametre için varsayılan değerini döndürür."""
         aktif_map = getattr(self, "_aktif_hp_varsayilanlar", None)
-        if isinstance(aktif_map, dict) and key in aktif_map:
-            return aktif_map[key]
+        if isinstance(aktif_map, dict) and key in aktif_map: return aktif_map[key]
         return EVREN_SPEC_BY_KEY.get(key, {}).get("default")
     def _hp_kart_vurgu_guncelle(self, key: str):
         """Parametre değeri aktif varsayılandan farklıysa sol kenarda ince cyan şerit + ↺ sıfırla ikonu gösterir."""
         refs = self._hp_cards.get(key)
-        if not refs:
-            return
+        if not refs: return
         spec = refs.get("spec") or EVREN_SPEC_BY_KEY.get(key, {})
         default_val = self._aktif_hp_varsayilan_getir(key)
         var = self.hp_vars.get(key)
-        if var is None:
-            return
+        if var is None: return
         try:
             cur_val = var.get()
-            if spec.get("type") == "float":
-                is_diff = abs(float(cur_val) - float(default_val)) > 1e-9
-            elif spec.get("type") in ("int", "int_combo"):
-                is_diff = int(float(cur_val)) != int(float(default_val))
-            elif spec.get("type") == "bool":
-                is_diff = bool(cur_val) != bool(default_val)
-            else:
-                is_diff = str(cur_val).strip() != str(default_val).strip()
-        except Exception:
-            is_diff = False
+            if spec.get("type") == "float": is_diff = abs(float(cur_val) - float(default_val)) > 1e-9
+            elif spec.get("type") in ("int", "int_combo"): is_diff = int(float(cur_val)) != int(float(default_val))
+            elif spec.get("type") == "bool": is_diff = bool(cur_val) != bool(default_val)
+            else: is_diff = str(cur_val).strip() != str(default_val).strip()
+        except Exception: is_diff = False
         refs["is_modified"] = is_diff
         self._hp_degistirilenler_sayaci_guncelle()
-        if key in getattr(self, "_hp_sari_kartlar", set()):
-            return
-        if self.sweep_param_key_var.get() == key:
-            return
+        if key in getattr(self, "_hp_sari_kartlar", set()): return
+        if self.sweep_param_key_var.get() == key: return
         accent = refs.get("accent_bar")
         btn_reset = refs.get("btn_reset")
         if is_diff:
             refs["card"].config(highlightbackground="#1e4976", highlightthickness=1)
-            if accent:
-                accent.config(bg="#38bdf8")
+            if accent: accent.config(bg="#38bdf8")
             refs["title"].config(text=key, fg="#ffffff")
-            if btn_reset:
-                btn_reset.grid()
+            if btn_reset: btn_reset.grid()
         else:
             refs["card"].config(highlightbackground=refs["default_border"], highlightthickness=1)
-            if accent:
-                accent.config(bg=refs["default_bg"])
+            if accent: accent.config(bg=refs["default_bg"])
             refs["title"].config(text=key, fg=refs["default_title_fg"])
-            if btn_reset:
-                btn_reset.grid_remove()
+            if btn_reset: btn_reset.grid_remove()
     def _on_hp_arama_degisti(self):
         """Sağ paneldeki arama çubuğu ve 'Değiştirilenler' filtresine göre parametreleri anlık süzer."""
         q = (self.hp_search_var.get() if hasattr(self, "hp_search_var") else "").strip().lower()
@@ -773,8 +600,7 @@ class EvrenEgitimMixin:
         sol_temel_keys = {"epochs", "batch", "imgsz", "workers", "arch", "size"}
         for grp_key, _grp_title in EVREN_PARAM_GROUPS:
             grp_frame = self._hp_group_frames.get(grp_key)
-            if not grp_frame:
-                continue
+            if not grp_frame: continue
             specs = [s for s in EVREN_PARAM_SPECS if s["group"] == grp_key and s["key"] not in sol_temel_keys]
             visible_specs = []
             for spec in specs:
@@ -783,24 +609,19 @@ class EvrenEgitimMixin:
                 refs = self._hp_cards.get(k)
                 mod_ok = (not only_mod) or bool(refs and refs.get("is_modified"))
                 q_ok = (not q) or (q in k.lower()) or (q in lbl)
-                if mod_ok and q_ok:
-                    visible_specs.append(spec)
+                if mod_ok and q_ok: visible_specs.append(spec)
                 else:
-                    if refs:
-                        refs["card"].grid_remove()
-            if not visible_specs:
-                grp_frame.grid_remove()
+                    if refs: refs["card"].grid_remove()
+            if not visible_specs: grp_frame.grid_remove()
             else:
                 grp_frame.grid()
                 for idx, spec in enumerate(visible_specs):
                     refs = self._hp_cards.get(spec["key"])
-                    if refs:
-                        refs["card"].grid(row=idx // 2, column=idx % 2, sticky="nsew", padx=4, pady=4)
+                    if refs: refs["card"].grid(row=idx // 2, column=idx % 2, sticky="nsew", padx=4, pady=4)
     def _hp_kartlari_guncelle(self, active_key: str):
         for k, refs in self._hp_cards.items():
             aktif = bool(active_key) and k == active_key
-            if not aktif and k in getattr(self, "_hp_sari_kartlar", set()):
-                continue
+            if not aktif and k in getattr(self, "_hp_sari_kartlar", set()): continue
             def_bg = refs.get("default_bg", BG_KUTU)
             def_border = refs.get("default_border", BORDER)
             def_title = refs.get("default_title_fg", FG_CYAN)
@@ -823,11 +644,9 @@ class EvrenEgitimMixin:
                     fg=def_title,
                 )
                 refs["btn"].grid_remove()
-            if refs["type"] == "bool":
-                refs["ctrl"].config(bg=bg, activebackground=bg)
+            if refs["type"] == "bool": refs["ctrl"].config(bg=bg, activebackground=bg)
     def _egitim_buton_durumu_guncelle(self):
-        if not hasattr(self, "btn_start_train"):
-            return
+        if not hasattr(self, "btn_start_train"): return
         param = self.sweep_param_key_var.get().strip()
         vals = self._parse_sweep_values(self.sweep_values_var.get()) if param else []
         if param and vals:
@@ -847,26 +666,19 @@ class EvrenEgitimMixin:
                 text="BAŞLAT",
                 bg="#059669",
             )
-            if hasattr(self, "exp_ready_banner"):
-                self.exp_ready_banner.grid_remove()
+            if hasattr(self, "exp_ready_banner"): self.exp_ready_banner.grid_remove()
     def _hp_varsayilanlara_don(self):
         self._hp_tum_sarilari_temizle()
         for spec in EVREN_PARAM_SPECS:
             k = spec["key"]
-            if k in ("size", "arch"):
-                continue
+            if k in ("size", "arch"): continue
             d = self._aktif_hp_varsayilan_getir(k)
             try:
-                if spec["type"] == "bool":
-                    self.hp_vars[k].set(bool(d))
-                elif spec["type"] in ("int", "int_combo"):
-                    self.hp_vars[k].set(int(float(d)))
-                elif spec["type"] == "float":
-                    self.hp_vars[k].set(float(d))
-                else:
-                    self.hp_vars[k].set(str(d))
-            except Exception:
-                self.hp_vars[k].set(spec["default"])
+                if spec["type"] == "bool": self.hp_vars[k].set(bool(d))
+                elif spec["type"] in ("int", "int_combo"): self.hp_vars[k].set(int(float(d)))
+                elif spec["type"] == "float": self.hp_vars[k].set(float(d))
+                else: self.hp_vars[k].set(str(d))
+            except Exception: self.hp_vars[k].set(spec["default"])
         kaynak = getattr(self, "_aktif_varsayilan_kaynak", "EVREN")
         self._log_ekle(f"Tüm hiperparametreler '{kaynak}' varsayılanlarına sıfırlandı.")
     def _hp_onayla_ve_don(self):
@@ -875,8 +687,7 @@ class EvrenEgitimMixin:
         self._log_ekle("Hiperparametre ayarları onaylandı.")
     def _hp_sari_vurgula(self, key: str):
         """Eksik veya değeri girilmemiş parametre kartını sarı (uyarı) ile vurgular."""
-        if key not in self._hp_cards:
-            return
+        if key not in self._hp_cards: return
         self._hp_sari_kartlar.add(key)
         c = self._hp_cards[key]
         yellow_border = "#eab308"
@@ -886,25 +697,19 @@ class EvrenEgitimMixin:
         c["hdr"].config(bg=yellow_bg)
         c["title"].config(bg=yellow_bg, fg=yellow_title, text=f"⚠️ {key}")
         if c["type"] == "bool":
-            try:
-                c["ctrl"].config(bg=yellow_bg, activebackground=yellow_bg)
-            except Exception:
-                pass
-        def _temizle_cb(_e=None, k=key):
-            self._hp_sari_temizle(k)
+            try: c["ctrl"].config(bg=yellow_bg, activebackground=yellow_bg)
+            except Exception: pass
+        def _temizle_cb(_e=None, k=key): self._hp_sari_temizle(k)
         for w in (c["card"], c["hdr"], c["title"], c["ctrl"]):
             try:
                 w.bind("<FocusIn>", _temizle_cb, add="+")
                 w.bind("<Button-1>", _temizle_cb, add="+")
                 w.bind("<KeyRelease>", _temizle_cb, add="+")
-            except Exception:
-                pass
+            except Exception: pass
     def _hp_sari_temizle(self, key: str):
         """Belirtilen kartın sarı vurgusunu kaldırıp normal temaya döndürür."""
-        if key in self._hp_sari_kartlar:
-            self._hp_sari_kartlar.discard(key)
-        if key not in self._hp_cards:
-            return
+        if key in self._hp_sari_kartlar: self._hp_sari_kartlar.discard(key)
+        if key not in self._hp_cards: return
         c = self._hp_cards[key]
         def_bg = c.get("default_bg", BG_KUTU)
         def_border = c.get("default_border", BORDER)
@@ -916,14 +721,11 @@ class EvrenEgitimMixin:
         c["hdr"].config(bg=def_bg)
         c["title"].config(bg=def_bg, fg=def_title, text=key)
         if c["type"] == "bool":
-            try:
-                c["ctrl"].config(bg=def_bg, activebackground=def_bg)
-            except Exception:
-                pass
+            try: c["ctrl"].config(bg=def_bg, activebackground=def_bg)
+            except Exception: pass
     def _hp_tum_sarilari_temizle(self):
         """Tüm sarı vurgulanmış kartları temizler."""
-        for k in list(self._hp_sari_kartlar):
-            self._hp_sari_temizle(k)
+        for k in list(self._hp_sari_kartlar): self._hp_sari_temizle(k)
         self._hp_sari_kartlar.clear()
     def _hp_parametreleri_kaydet(self):
         """Tüm mevcut hiperparametreleri renkli Excel (.xlsx), CSV, TXT veya JSON dosyası olarak dışa aktarır."""
@@ -940,8 +742,7 @@ class EvrenEgitimMixin:
             ],
             initialfile="evren_hiperparametreler.xlsx",
         )
-        if not dosya:
-            return
+        if not dosya: return
         uzanti = Path(dosya).suffix.lower()
         try:
             cur_hp = {}
@@ -957,11 +758,9 @@ class EvrenEgitimMixin:
                 "status": "Eğitim Öncesi Yapılandırma",
                 "tarih": time.strftime("%Y-%m-%d %H:%M:%S"),
             }
-            if uzanti == ".xlsx":
-                hiperparametreleri_excel_kaydet(dosya, cur_hp, metadata=meta)
+            if uzanti == ".xlsx": hiperparametreleri_excel_kaydet(dosya, cur_hp, metadata=meta)
             elif uzanti == ".json":
-                with open(dosya, "w", encoding="utf-8") as f:
-                    json.dump(cur_hp, f, indent=4, ensure_ascii=False)
+                with open(dosya, "w", encoding="utf-8") as f: json.dump(cur_hp, f, indent=4, ensure_ascii=False)
             elif uzanti == ".txt":
                 with open(dosya, "w", encoding="utf-8") as f:
                     f.write("# ============================================================\n")
@@ -993,8 +792,7 @@ class EvrenEgitimMixin:
                         tip = spec.get("type", "")
                         ornek = spec.get("example", "")
                         desc_parts = [f"Tür: {tip}"]
-                        if ornek:
-                            desc_parts.append(f"Örnek: {ornek}")
+                        if ornek: desc_parts.append(f"Örnek: {ornek}")
                         aciklama = " | ".join(desc_parts)
                         writer.writerow([k, lbl, v, d, grp_name, aciklama])
             self._log_ekle(f"Hiperparametreler başarıyla kaydedildi: {Path(dosya).name}")
@@ -1009,24 +807,19 @@ class EvrenEgitimMixin:
     def _egitim_seceneklerini_doldur(self):
         proje_adlari = [p["name"] for p in self._projects]
         self.cb_train_project.configure(values=proje_adlari)
-        if proje_adlari and not self.train_project_var.get():
-            self.train_project_var.set(proje_adlari[0])
+        if proje_adlari and not self.train_project_var.get(): self.train_project_var.set(proje_adlari[0])
         filtre_projeler = ["Tüm Projeler"] + proje_adlari
         self.cb_job_project.configure(values=filtre_projeler)
-        if hasattr(self, "cb_ds_proje"):
-            self.cb_ds_proje.configure(values=filtre_projeler)
-        if hasattr(self, "cb_exp_project"):
-            self.cb_exp_project.configure(values=filtre_projeler)
+        if hasattr(self, "cb_ds_proje"): self.cb_ds_proje.configure(values=filtre_projeler)
+        if hasattr(self, "cb_exp_project"): self.cb_exp_project.configure(values=filtre_projeler)
         tier_labels = [
             f"{t['display_name']} ({t['cr_per_hour']} CR/sa)"
             for t in self._compute_tiers
         ]
         self.cb_tier.configure(values=tier_labels)
-        if tier_labels and not self.train_tier_var.get():
-            self.train_tier_var.set(tier_labels[0])
+        if tier_labels and not self.train_tier_var.get(): self.train_tier_var.set(tier_labels[0])
         self._yukle_proje_seceneklerini_doldur()
-        if self.upload_hedef_mod_var.get() == "existing":
-            self._on_yukle_proje_secildi()
+        if self.upload_hedef_mod_var.get() == "existing": self._on_yukle_proje_secildi()
         self._egitim_ozetini_guncelle()
     def _egitim_ozetini_guncelle(self):
         ds = next((d for d in self._datasets if d["id"] == self._selected_dataset_id), None)
@@ -1050,34 +843,26 @@ class EvrenEgitimMixin:
             if p.get("key") == key:
                 hp = p.get("hyperparams", {})
                 break
-        if hp is None:
-            hp = BUILTIN_PRESETS.get(key, BUILTIN_PRESETS["balanced"])
+        if hp is None: hp = BUILTIN_PRESETS.get(key, BUILTIN_PRESETS["balanced"])
         self._hp_tum_sarilari_temizle()
         for spec in EVREN_PARAM_SPECS:
             sk = spec["key"]
-            if sk not in self.hp_vars or sk in ("size", "arch"):
-                continue
+            if sk not in self.hp_vars or sk in ("size", "arch"): continue
             self.hp_vars[sk].set(spec["default"])
         for k, val in hp.items():
-            if k not in self.hp_vars or k in ("size", "arch", "display_name"):
-                continue
+            if k not in self.hp_vars or k in ("size", "arch", "display_name"): continue
             spec = EVREN_SPEC_BY_KEY.get(k)
-            if not spec:
-                continue
+            if not spec: continue
             if k == "optimizer":
                 opt_val = str(val)
                 self.hp_vars[k].set("Otomatik" if opt_val == "auto" else opt_val)
             elif k == "cache":
                 lbl = "RAM" if (val is True or val == "ram") else ("Kapalı" if (val is False or val == "false") else "Disk (NVMe)")
                 self.hp_vars[k].set(lbl)
-            elif spec["type"] in ("int", "int_combo"):
-                self.hp_vars[k].set(int(val))
-            elif spec["type"] == "float":
-                self.hp_vars[k].set(float(val))
-            elif spec["type"] == "bool":
-                self.hp_vars[k].set(bool(val))
-            else:
-                self.hp_vars[k].set(str(val))
+            elif spec["type"] in ("int", "int_combo"): self.hp_vars[k].set(int(val))
+            elif spec["type"] == "float": self.hp_vars[k].set(float(val))
+            elif spec["type"] == "bool": self.hp_vars[k].set(bool(val))
+            else: self.hp_vars[k].set(str(val))
         preset_ad = TR_PRESET_AD.get(key, key)
         self._aktif_varsayilanlari_guncelle(preset_ad)
         self.lbl_dry_run.config(
@@ -1088,43 +873,33 @@ class EvrenEgitimMixin:
     def _hp_deger_donustur(spec: Dict[str, Any], raw_val: Any) -> Any:
         ptype = spec["type"]
         key = spec["key"]
-        if ptype in ("int", "int_combo"):
-            return int(float(raw_val))
-        if ptype == "float":
-            return float(raw_val)
+        if ptype in ("int", "int_combo"): return int(float(raw_val))
+        if ptype == "float": return float(raw_val)
         if ptype == "bool":
-            if isinstance(raw_val, bool):
-                return raw_val
+            if isinstance(raw_val, bool): return raw_val
             return str(raw_val).strip().lower() in ("true", "1", "evet", "acik", "açık", "yes", "on")
         if ptype == "cache":
-            if isinstance(raw_val, bool):
-                return raw_val
+            if isinstance(raw_val, bool): return raw_val
             sval = str(raw_val).strip()
             low = sval.lower()
-            if low in ("ram", "true"):
-                return True
-            if low in ("false", "kapalı", "kapali"):
-                return False
-            if low in ("disk", "nvme", "disk (nvme)"):
-                return "disk"
+            if low in ("ram", "true"): return True
+            if low in ("false", "kapalı", "kapali"): return False
+            if low in ("disk", "nvme", "disk (nvme)"): return "disk"
             return TR_CACHE.get(sval, "disk")
         if ptype == "choice" and key == "optimizer":
             sval = str(raw_val).strip()
             return TR_OPT.get(sval, sval)
         if ptype == "tags":
-            if isinstance(raw_val, list):
-                return [str(x).strip() for x in raw_val if str(x).strip()]
+            if isinstance(raw_val, list): return [str(x).strip() for x in raw_val if str(x).strip()]
             return [t.strip() for t in str(raw_val).split(",") if t.strip()]
         return str(raw_val).strip()
     def _on_train_task_degisti(self, _e=None):
         """Görev Türü 'Fine-Tuning' seçildiğinde baz model seçicisini açar; diğerlerinde gizler."""
-        if not hasattr(self, "ft_box"):
-            return
+        if not hasattr(self, "ft_box"): return
         if self.train_task_var.get().strip() == "Fine-Tuning":
             self.ft_box.grid()
             self._ft_modelleri_doldur()
-        else:
-            self.ft_box.grid_remove()
+        else: self.ft_box.grid_remove()
     def _egitim_payload_olustur(
         self,
         override_param: Optional[str] = None,
@@ -1137,14 +912,11 @@ class EvrenEgitimMixin:
         raw_task = self.train_task_var.get().strip()
         is_fine_tune = (raw_task == "Fine-Tuning")
         task = self._ft_base_task if is_fine_tune else TR_TASK.get(raw_task, raw_task)
-        if override_param == "size":
-            size = str(override_val).strip()
-        elif override_param == "arch":
-            arch_base = str(override_val).strip()
+        if override_param == "size": size = str(override_val).strip()
+        elif override_param == "arch": arch_base = str(override_val).strip()
         is_ultra = arch_base not in ("rtdetr", "rfdetr", "dfine", "sybil")
         task_suffix = {"detect": "", "segment": "-seg", "classify": "-cls", "pose": "-pose", "obb": "-obb"}.get(task, "")
-        if not is_ultra:
-            architecture = arch_base if arch_base == "sybil" else f"{arch_base}-{size}"
+        if not is_ultra: architecture = arch_base if arch_base == "sybil" else f"{arch_base}-{size}"
         else:
             for s_char in ("n", "s", "m", "l", "x"):
                 if arch_base.endswith(s_char) and len(arch_base) > 2 and arch_base[:-1] in ("yolo11", "yolo26", "yolov10", "yolov9", "yolov8"):
@@ -1163,20 +935,14 @@ class EvrenEgitimMixin:
         classify_omit = {"box", "dfl", "mosaic", "copy_paste", "perspective", "shear", "target_steps", "close_mosaic"}
         for spec in EVREN_PARAM_SPECS:
             k = spec["key"]
-            if k in ("size", "arch", "target_steps"):
-                continue
-            if spec.get("non_ultra") and is_ultra:
-                continue
-            if spec.get("task_only") and spec["task_only"] != task:
-                continue
-            if task == "classify" and k in classify_omit:
-                continue
+            if k in ("size", "arch", "target_steps"): continue
+            if spec.get("non_ultra") and is_ultra: continue
+            if spec.get("task_only") and spec["task_only"] != task: continue
+            if task == "classify" and k in classify_omit: continue
             val = self._hp_deger_donustur(spec, self.hp_vars[k].get())
             if k == "tags":
-                if val:
-                    hyperparams["tags"] = val
-            else:
-                hyperparams[k] = val
+                if val: hyperparams["tags"] = val
+            else: hyperparams[k] = val
         if override_param:
             if override_param not in ("size", "arch", "target_steps"):
                 spec = EVREN_SPEC_BY_KEY.get(override_param, {"key": override_param, "type": "str"})
@@ -1187,8 +953,7 @@ class EvrenEgitimMixin:
             for opt_key in ("tags", "dropout", "shear", "perspective", "label_smoothing", "freeze"):
                 if opt_key in hyperparams and len(hyperparams) > 50:
                     val = hyperparams[opt_key]
-                    if val in (0, 0.0, "", False, None, []):
-                        del hyperparams[opt_key]
+                    if val in (0, 0.0, "", False, None, []): del hyperparams[opt_key]
         vis = self.train_visibility_var.get().strip() or "private"
         payload: Dict[str, Any] = {
             "architecture": architecture,
@@ -1201,14 +966,10 @@ class EvrenEgitimMixin:
         if description:
             payload["description"] = description
             payload["notes"] = description
-        if is_fine_tune and self._ft_base_version_id:
-            payload["base_model_version_id"] = self._ft_base_version_id
-        if experiment_id:
-            payload["experiment_id"] = experiment_id
-        if self._selected_version_id:
-            payload["dataset_version_id"] = self._selected_version_id
-        elif self._selected_dataset_id:
-            payload["dataset_id"] = self._selected_dataset_id
+        if is_fine_tune and self._ft_base_version_id: payload["base_model_version_id"] = self._ft_base_version_id
+        if experiment_id: payload["experiment_id"] = experiment_id
+        if self._selected_version_id: payload["dataset_version_id"] = self._selected_version_id
+        elif self._selected_dataset_id: payload["dataset_id"] = self._selected_dataset_id
         return payload
     def _egitim_aciklama_sor_diyalogu(self) -> Tuple[bool, str]:
         """Model eğitimi başlatılırken kullanıcıya açıklama eklemek isteyip istemediğini sorar.
@@ -1227,24 +988,11 @@ class EvrenEgitimMixin:
             x = self.dialog.winfo_rootx() + (self.dialog.winfo_width() // 2) - 240
             y = self.dialog.winfo_rooty() + (self.dialog.winfo_height() // 2) - 165
             dlg.geometry(f"+{max(0, x)}+{max(0, y)}")
-        except Exception:
-            pass
+        except Exception: pass
         top_f = tk.Frame(dlg, bg="#0b1726")
         top_f.pack(fill="x", padx=20, pady=(16, 8))
-        tk.Label(
-            top_f,
-            text="📝  Model Eğitimi Açıklaması",
-            font=("Segoe UI", 12, "bold"),
-            fg="#f8fafc",
-            bg="#0b1726"
-        ).pack(anchor="w")
-        tk.Label(
-            top_f,
-            text="Modele özel bir açıklama veya eğitim notu eklemek ister misiniz?",
-            font=("Segoe UI", 9),
-            fg="#94a3b8",
-            bg="#0b1726"
-        ).pack(anchor="w", pady=(3, 0))
+        etiket(top_f, "📝  Model Eğitimi Açıklaması", font=("Segoe UI", 12, "bold"), fg="#f8fafc", bg="#0b1726").pack(anchor="w")
+        etiket(top_f, "Modele özel bir açıklama veya eğitim notu eklemek ister misiniz?", font=("Segoe UI", 9), fg="#94a3b8", bg="#0b1726").pack(anchor="w", pady=(3, 0))
         secim_var = tk.StringVar(value="hayir")
         opts_f = tk.Frame(dlg, bg="#0b1726")
         opts_f.pack(fill="x", padx=20, pady=4)
@@ -1309,40 +1057,15 @@ class EvrenEgitimMixin:
         btn_f.pack(fill="x", padx=20, pady=(4, 16), side="bottom")
         def _tamam(event=None):
             sonuc["onay"] = True
-            if secim_var.get() == "evet":
-                sonuc["not"] = txt_not.get("1.0", "end").strip()
-            else:
-                sonuc["not"] = ""
+            if secim_var.get() == "evet": sonuc["not"] = txt_not.get("1.0", "end").strip()
+            else: sonuc["not"] = ""
             dlg.destroy()
         def _iptal(event=None):
             sonuc["onay"] = False
             dlg.destroy()
-        btn_iptal = tk.Button(
-            btn_f,
-            text="İptal",
-            command=_iptal,
-            bg="#1e293b",
-            fg="#94a3b8",
-            relief="flat",
-            padx=14,
-            pady=6,
-            font=("Segoe UI", 9),
-            cursor="hand2",
-        )
+        btn_iptal = duz_buton(btn_f, "İptal", command=_iptal, bg="#1e293b", fg="#94a3b8", padx=14, pady=6, font=("Segoe UI", 9))
         btn_iptal.pack(side="left")
-        btn_baslat = tk.Button(
-            btn_f,
-            text="🚀 Eğitimi Başlat",
-            command=_tamam,
-            bg="#059669",
-            fg="white",
-            activebackground="#10b981",
-            relief="flat",
-            padx=18,
-            pady=6,
-            font=("Segoe UI", 9, "bold"),
-            cursor="hand2",
-        )
+        btn_baslat = duz_buton(btn_f, "🚀 Eğitimi Başlat", command=_tamam, bg="#059669", fg="white", activebackground="#10b981", padx=18, pady=6, font=("Segoe UI", 9, "bold"))
         btn_baslat.pack(side="right")
         dlg.bind("<Return>", lambda e: _tamam() if secim_var.get() == "hayir" else None)
         dlg.bind("<Control-Return>", _tamam)
@@ -1369,8 +1092,7 @@ class EvrenEgitimMixin:
             )
             return
         onay, aciklama_notu = self._egitim_aciklama_sor_diyalogu()
-        if not onay:
-            return
+        if not onay: return
         payload = self._egitim_payload_olustur(description=aciklama_notu)
         self.btn_start_train.config(state="disabled", text="⏳ Gönderiliyor...")
         def _w():
@@ -1381,16 +1103,13 @@ class EvrenEgitimMixin:
                     if p and p.get("visibility") != vis:
                         self.client.update_project(pid, visibility=vis)
                         p["visibility"] = vis
-                except Exception:
-                    pass
+                except Exception: pass
                 job = self.client.start_training_job(pid, payload)
                 job_id = str(job.get("id") or "").strip()
                 r_nm = str(payload.get("hyperparams", {}).get("run_name") or "").strip()
                 if aciklama_notu:
-                    if job_id:
-                        self._job_user_notes[job_id] = aciklama_notu
-                    if r_nm:
-                        self._job_user_notes[r_nm] = aciklama_notu
+                    if job_id: self._job_user_notes[job_id] = aciklama_notu
+                    if r_nm: self._job_user_notes[r_nm] = aciklama_notu
                     self._ayarlari_kaydet(sessiz=True)
                 def _u():
                     self.btn_start_train.config(state="normal", text="BAŞLAT")
@@ -1407,19 +1126,16 @@ class EvrenEgitimMixin:
                     self.btn_start_train.config(state="normal", text="BAŞLAT"),
                     messagebox.showerror("Eğitim Başlatılamadı", str(err), parent=self.dialog),
                 ))
-        threading.Thread(target=_w, daemon=True).start()
+        self._arkaplanda(_w)
     def _egitim_durum_bildirimlerini_kontrol_et(self, yeni_jobs: List[Dict[str, Any]]):
         """Eğitimi devam eden bir iş COMPLETED veya FAILED durumuna geçtiğinde Windows bildirimi fırlatır."""
-        if not hasattr(self, "_bilinen_is_durumlari"):
-            self._bilinen_is_durumlari = {}
-        if not hasattr(self, "_bildirim_yapilan_isler"):
-            self._bildirim_yapilan_isler = set()
+        if not hasattr(self, "_bilinen_is_durumlari"): self._bilinen_is_durumlari = {}
+        if not hasattr(self, "_bildirim_yapilan_isler"): self._bildirim_yapilan_isler = set()
         bildirim_izin = getattr(self, "bildirim_aktif_var", None)
         bildirim_acik = bildirim_izin.get() if bildirim_izin else True
         for j in yeni_jobs:
             jid = j.get("id")
-            if not jid:
-                continue
+            if not jid: continue
             st = j.get("status")
             onceki_st = self._bilinen_is_durumlari.get(jid)
             if onceki_st is not None and onceki_st != st:
@@ -1436,8 +1152,7 @@ class EvrenEgitimMixin:
                     mesaj = f"'{model_adi}' ({arch}) eğitimi başarıyla bitti!\n{ep_txt}{m50_txt}\nModelGen-X'ten .pt ağırlığını indirebilirsiniz."
                     self._log_ekle(f"🔔 Bildirim gönderildi: {model_adi} tamamlandı.")
                     gunluk_yaz(self.parent, f"[EVREN BİLDİRİM] {baslik} - {model_adi}")
-                    if bildirim_acik:
-                        masaustu_bildirim_gonder(baslik, mesaj, durum="success")
+                    if bildirim_acik: masaustu_bildirim_gonder(baslik, mesaj, durum="success")
                 elif st in ("FAILED", "CANCELLED") and jid not in self._bildirim_yapilan_isler:
                     self._bildirim_yapilan_isler.add(jid)
                     err = j.get("error_message") or ("Kullanıcı tarafından iptal edildi" if st == "CANCELLED" else "Eğitim hatası")
@@ -1445,8 +1160,7 @@ class EvrenEgitimMixin:
                     mesaj = f"'{model_adi}' ({arch}) eğitimi durdu!\nDurum: {st}\nDetay: {str(err)[:100]}"
                     self._log_ekle(f"🔔 Bildirim gönderildi: {model_adi} durdu ({st}).")
                     gunluk_yaz(self.parent, f"[EVREN BİLDİRİM] {baslik} - {model_adi}")
-                    if bildirim_acik:
-                        masaustu_bildirim_gonder(baslik, mesaj, durum="warning")
+                    if bildirim_acik: masaustu_bildirim_gonder(baslik, mesaj, durum="warning")
             self._bilinen_is_durumlari[jid] = st
     def _secili_isi_tekrar_egit(self):
         """Seçili eğitim koşumuna (job) ait mimari, veri seti ve hiperparametreleri kokpite yükleyip Sekme 2'ye geçer."""
@@ -1464,10 +1178,8 @@ class EvrenEgitimMixin:
         }
         ds_id = job.get("dataset_id")
         ver_id = job.get("dataset_version_id") or job.get("version_id")
-        if ds_id:
-            self._selected_dataset_id = ds_id
-        if ver_id:
-            self._selected_version_id = ver_id
+        if ds_id: self._selected_dataset_id = ds_id
+        if ver_id: self._selected_version_id = ver_id
         self._sekme_degistir("tab2")
         self._hp_sozlukten_kokpite_yukle(hp, meta_dict=meta)
         self._log_ekle(f"🔁 '{run_name}' parametreleri eğitim kokpitine yüklendi. Eğitime hazır!")
@@ -1523,37 +1235,27 @@ class EvrenEgitimMixin:
             if "file_size_bytes" in job_veya_ver:
                 sz = job_veya_ver["file_size_bytes"]
                 meta["file_size"] = f"{sz / (1024 * 1024):.1f} MB"
-            elif saved_model_path.exists():
-                meta["file_size"] = f"{saved_model_path.stat().st_size / (1024 * 1024):.1f} MB"
-            if "training_duration_hours" in job_veya_ver and job_veya_ver["training_duration_hours"] is not None:
-                meta["duration"] = f"{float(job_veya_ver['training_duration_hours']):.2f} sa"
-            elif job_veya_ver.get("actual_gpu_hours") is not None:
-                meta["duration"] = f"{float(job_veya_ver['actual_gpu_hours']):.2f} sa"
-            if job_veya_ver.get("gpu_count"):
-                meta["gpu_info"] = f"{job_veya_ver['gpu_count']}x GPU"
+            elif saved_model_path.exists(): meta["file_size"] = f"{saved_model_path.stat().st_size / (1024 * 1024):.1f} MB"
+            if "training_duration_hours" in job_veya_ver and job_veya_ver["training_duration_hours"] is not None: meta["duration"] = f"{float(job_veya_ver['training_duration_hours']):.2f} sa"
+            elif job_veya_ver.get("actual_gpu_hours") is not None: meta["duration"] = f"{float(job_veya_ver['actual_gpu_hours']):.2f} sa"
+            if job_veya_ver.get("gpu_count"): meta["gpu_info"] = f"{job_veya_ver['gpu_count']}x GPU"
             parent_dir = saved_model_path.parent
             hedef_param_xlsx = parent_dir / f"{safe_name}-param.xlsx"
             hedef_param_sade = parent_dir / "hiperparametreler.xlsx"
             hiperparametreleri_excel_kaydet(hedef_param_xlsx, hp, metadata=meta)
-            try:
-                shutil.copy2(str(hedef_param_xlsx), str(hedef_param_sade))
-            except Exception:
-                hiperparametreleri_excel_kaydet(hedef_param_sade, hp, metadata=meta)
+            try: shutil.copy2(str(hedef_param_xlsx), str(hedef_param_sade))
+            except Exception: hiperparametreleri_excel_kaydet(hedef_param_sade, hp, metadata=meta)
             self._log_ekle(f"📊 Model hiperparametreleri Excel formatında kaydedildi: {hedef_param_xlsx.name}")
             metrikler = {}
-            if isinstance(job_veya_ver.get("metrics"), dict):
-                metrikler.update(job_veya_ver["metrics"])
-            if isinstance(job_veya_ver.get("final_metrics"), dict):
-                metrikler.update(job_veya_ver["final_metrics"])
+            if isinstance(job_veya_ver.get("metrics"), dict): metrikler.update(job_veya_ver["metrics"])
+            if isinstance(job_veya_ver.get("final_metrics"), dict): metrikler.update(job_veya_ver["final_metrics"])
             epoch_history = job_veya_ver.get("epoch_metrics") if isinstance(job_veya_ver.get("epoch_metrics"), list) else None
             jid = job_veya_ver.get("id") or job_veya_ver.get("job_id")
             if not epoch_history and jid and hasattr(self, "client") and self.client:
                 try:
                     m_list = self.client.get_training_metrics(jid)
-                    if isinstance(m_list, list) and len(m_list) > 0:
-                        epoch_history = m_list
-                except Exception:
-                    pass
+                    if isinstance(m_list, list) and len(m_list) > 0: epoch_history = m_list
+                except Exception: pass
             hedef_sonuc_xlsx = parent_dir / f"{safe_name}-sonuçlar.xlsx"
             sonuclari_excel_kaydet(hedef_sonuc_xlsx, metrikler, metadata=meta, epoch_history=epoch_history)
             self._log_ekle(f"📈 Model eğitim sonuç metrikleri Excel formatında kaydedildi: {hedef_sonuc_xlsx.name}")
@@ -1572,10 +1274,8 @@ class EvrenEgitimMixin:
                 try:
                     hiperparametreleri_excel_kaydet(v_param, hp, metadata=meta)
                     sonuclari_excel_kaydet(v_sonuc, metrikler, metadata=meta, epoch_history=epoch_history)
-                except Exception:
-                    pass
-        except Exception as e:
-            self._log_ekle(f"⚠️ Model Excel rapor dosyalarını kaydetme hatası: {e}")
+                except Exception: pass
+        except Exception as e: self._log_ekle(f"⚠️ Model Excel rapor dosyalarını kaydetme hatası: {e}")
     def _secili_model_hp_csv_indir(self):
         """Seçili eğitim koşumuna (job) ait tüm hiperparametreleri renkli Excel (.xlsx) veya CSV dosyası olarak kaydeder."""
         job = getattr(self, "_jd_son_job", None) or self._secili_is_bul()
@@ -1599,8 +1299,7 @@ class EvrenEgitimMixin:
             ],
             initialfile=varsayilan_ad,
         )
-        if not dosya:
-            return
+        if not dosya: return
         uzanti = Path(dosya).suffix.lower()
         try:
             meta = {
@@ -1611,15 +1310,13 @@ class EvrenEgitimMixin:
                 "status": job.get("status", "-"),
                 "tarih": time.strftime("%Y-%m-%d %H:%M:%S"),
             }
-            if uzanti == ".xlsx":
-                hiperparametreleri_excel_kaydet(dosya, hp, metadata=meta)
+            if uzanti == ".xlsx": hiperparametreleri_excel_kaydet(dosya, hp, metadata=meta)
             elif uzanti == ".json":
                 veri = {
                     "_model_meta": meta,
                     "hyperparameters": hp,
                 }
-                with open(dosya, "w", encoding="utf-8") as f:
-                    json.dump(veri, f, indent=4, ensure_ascii=False)
+                with open(dosya, "w", encoding="utf-8") as f: json.dump(veri, f, indent=4, ensure_ascii=False)
             elif uzanti == ".txt":
                 with open(dosya, "w", encoding="utf-8") as f:
                     f.write("# ============================================================\n")
@@ -1638,12 +1335,9 @@ class EvrenEgitimMixin:
                             f.write(f"\n# --- {grp_name} ---\n")
                         k = spec["key"]
                         lbl = spec.get("label", k)
-                        if k == "arch":
-                            v = job.get("architecture") or hp.get("arch") or spec.get("default", "-")
-                        elif k in hp and hp[k] is not None:
-                            v = hp[k]
-                        else:
-                            v = f"{spec.get('default', '-')} (varsayılan)"
+                        if k == "arch": v = job.get("architecture") or hp.get("arch") or spec.get("default", "-")
+                        elif k in hp and hp[k] is not None: v = hp[k]
+                        else: v = f"{spec.get('default', '-')} (varsayılan)"
                         f.write(f"{lbl:<32} ({k}) = {v}\n")
             else:
                 with open(dosya, "w", newline="", encoding="utf-8-sig") as f:
@@ -1663,17 +1357,13 @@ class EvrenEgitimMixin:
                         grp_code = spec.get("group", "")
                         grp_name = grp_title_map.get(grp_code, grp_code)
                         d = spec.get("default", "")
-                        if k == "arch":
-                            v = job.get("architecture") or hp.get("arch") or d
-                        elif k in hp and hp[k] is not None:
-                            v = hp[k]
-                        else:
-                            v = f"{d} (varsayılan)"
+                        if k == "arch": v = job.get("architecture") or hp.get("arch") or d
+                        elif k in hp and hp[k] is not None: v = hp[k]
+                        else: v = f"{d} (varsayılan)"
                         tip = spec.get("type", "")
                         ornek = spec.get("example", "")
                         desc_parts = [f"Tür: {tip}"]
-                        if ornek:
-                            desc_parts.append(f"Örnek: {ornek}")
+                        if ornek: desc_parts.append(f"Örnek: {ornek}")
                         aciklama = " | ".join(desc_parts)
                         writer.writerow([k, lbl, v, d, grp_name, aciklama])
                     haric = {"run_name", "task", "project_name", "experiment_id", "project_id"}
@@ -1681,8 +1371,7 @@ class EvrenEgitimMixin:
                     if ekstra_keys:
                         writer.writerow([])
                         writer.writerow(["# DİĞER EVREN PARAMETRELERİ", "", "", "", "", ""])
-                        for ek in ekstra_keys:
-                            writer.writerow([ek, ek, hp[ek], "-", "Diğer", "Sistem Ekstra"])
+                        for ek in ekstra_keys: writer.writerow([ek, ek, hp[ek], "-", "Diğer", "Sistem Ekstra"])
             self._log_ekle(f"Model parametreleri kaydedildi: {Path(dosya).name}")
             messagebox.showinfo(
                 "İndirildi",
@@ -1696,8 +1385,7 @@ class EvrenEgitimMixin:
         """Seçili veya silinmiş koşumun proje, veri seti, sürüm, mimari ve tüm hiperparametrelerini
         Sekme 2 (Model Eğit) kokpitine aktararak tek tıkla yeniden eğitime hazır hale getirir.
         """
-        if not run:
-            return
+        if not run: return
         info = self._run_bilgisi_zenginlestir(run, getattr(self, "_selected_experiment_id", None))
         hp = dict(info.get("hyperparams") or {})
         is_deleted = bool(info.get("_deleted"))
@@ -1717,27 +1405,20 @@ class EvrenEgitimMixin:
                 (d for d in (getattr(self, "_datasets", []) or []) if str(d.get("name") or "").strip().lower() == ds_name.lower()),
                 None,
             )
-            if ds_match:
-                ds_id = ds_match.get("id")
+            if ds_match: ds_id = ds_match.get("id")
         ver_id = info.get("dataset_version_id") or info.get("version_id")
         if ds_id:
             self._selected_dataset_id = ds_id
             self._selected_version_id = ver_id if ver_id else None
-        elif ver_id:
-            self._selected_version_id = ver_id
+        elif ver_id: self._selected_version_id = ver_id
         proj_name = str(info.get("project_name") or info.get("_project_name") or "").strip()
         if (not proj_name or proj_name == "-") and info.get("project_id"):
             p_obj = next((p for p in (getattr(self, "_projects", []) or []) if str(p.get("id")) == str(info["project_id"])), None)
-            if p_obj and p_obj.get("name"):
-                proj_name = str(p_obj["name"])
-        if hasattr(self, "sweep_param_key_var"):
-            self.sweep_param_key_var.set("")
-        if hasattr(self, "sweep_values_var"):
-            self.sweep_values_var.set("")
-        try:
-            self._deney_parametresi_sec("", user_triggered=False)
-        except Exception:
-            pass
+            if p_obj and p_obj.get("name"): proj_name = str(p_obj["name"])
+        if hasattr(self, "sweep_param_key_var"): self.sweep_param_key_var.set("")
+        if hasattr(self, "sweep_values_var"): self.sweep_values_var.set("")
+        try: self._deney_parametresi_sec("", user_triggered=False)
+        except Exception: pass
         task_tr_map = {
             "detect": "Detect",
             "segment": "Segment",
@@ -1745,19 +1426,14 @@ class EvrenEgitimMixin:
             "pose": "Pose",
             "obb": "OBB",
         }
-        if hasattr(self, "train_task_var"):
-            self.train_task_var.set(task_tr_map.get(task, "Detect"))
+        if hasattr(self, "train_task_var"): self.train_task_var.set(task_tr_map.get(task, "Detect"))
         if hasattr(self, "ft_box") and self.train_task_var.get() != "Fine-Tuning":
-            try:
-                self.ft_box.grid_remove()
-            except Exception:
-                pass
+            try: self.ft_box.grid_remove()
+            except Exception: pass
         self._sekme_degistir("tab2")
         if hasattr(self, "cb_train_project") and (not self.cb_train_project["values"] or len(self.cb_train_project["values"]) == 0):
-            try:
-                self._egitim_seceneklerini_doldur()
-            except Exception:
-                pass
+            try: self._egitim_seceneklerini_doldur()
+            except Exception: pass
         base_run = str(hp.get("run_name") or info.get("name") or clean_arch or "model").strip()
         yeni_ad = base_run if is_deleted else f"{base_run}-v2"
         meta = {
@@ -1774,10 +1450,8 @@ class EvrenEgitimMixin:
         self._egitim_ozetini_guncelle()
         self._egitim_buton_durumu_guncelle()
         if ds_id and not ver_id and self.bagli_mi:
-            try:
-                self._versiyonlari_yukle()
-            except Exception:
-                pass
+            try: self._versiyonlari_yukle()
+            except Exception: pass
         self._log_ekle(f"🔁 '{yeni_ad}' parametreleri Sekme 2 eğitim kokpitine aktarıldı.")
         messagebox.showinfo(
             "Eğitime Hazır",

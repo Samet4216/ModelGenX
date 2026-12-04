@@ -15,8 +15,7 @@ def _hata_penceresi_goster(parent, hata_mesaji, hata):
             messagebox.showerror("İşlem Hatası", metin, parent=parent)
             if hasattr(parent, "focus_force"): parent.focus_force()
         else: messagebox.showerror("İşlem Hatası", metin)
-    except Exception:
-        pass
+    except Exception: pass
 def guvenli_islem(parent_arg_idx=0, hata_mesaji="Bir hata oluştu"):
     """Fonksiyon istisnalarını loglayan ve kullanıcıya gösteren dekoratör."""
     def decorator(func):

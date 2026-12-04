@@ -6,15 +6,13 @@ from ctypes import wintypes
 WM_DROPFILES = 0x0233
 GWL_WNDPROC = -4
 _AKTIF_KANCALAR = {}
-def _win_dnd_destekli_mi() -> bool:
-    return sys.platform == "win32" and os.name == "nt"
+def _win_dnd_destekli_mi() -> bool: return sys.platform == "win32" and os.name == "nt"
 def surukle_birak_bagla(widget, dosya_birakildi_cb):
     """Verilen Tkinter widget/penceresinin toplevel penceresine Windows Drag & Drop bağlar.
 
     dosya_birakildi_cb(yollar: list[str]) fonksiyonu ana Tk thread'inde çağrılır.
     """
-    if not _win_dnd_destekli_mi():
-        return False
+    if not _win_dnd_destekli_mi(): return False
     try:
         user32 = ctypes.windll.user32
         shell32 = ctypes.windll.shell32
@@ -34,19 +32,15 @@ def surukle_birak_bagla(widget, dosya_birakildi_cb):
         shell32.DragQueryFileW.restype = wintypes.UINT
         shell32.DragFinish.argtypes = [wintypes.HANDLE]
         def _kur():
-            if not widget.winfo_exists():
-                return
+            if not widget.winfo_exists(): return
             try:
                 top = widget.winfo_toplevel()
                 hwnd = user32.GetParent(top.winfo_id()) or top.winfo_id()
-                if not hwnd:
-                    return
+                if not hwnd: return
                 if hwnd in _AKTIF_KANCALAR:
                     eski_proc, _ = _AKTIF_KANCALAR.pop(hwnd)
-                    try:
-                        set_wnd_long(hwnd, GWL_WNDPROC, eski_proc)
-                    except Exception:
-                        pass
+                    try: set_wnd_long(hwnd, GWL_WNDPROC, eski_proc)
+                    except Exception: pass
                 shell32.DragAcceptFiles(hwnd, True)
                 eski_proc_ref = [0]
                 def _wnd_proc(h, msg, wparam, lparam):
@@ -59,13 +53,10 @@ def surukle_birak_bagla(widget, dosya_birakildi_cb):
                                 uzunluk = shell32.DragQueryFileW(hdrop, i, None, 0)
                                 buf = ctypes.create_unicode_buffer(uzunluk + 1)
                                 shell32.DragQueryFileW(hdrop, i, buf, uzunluk + 1)
-                                if buf.value:
-                                    yollar.append(buf.value)
+                                if buf.value: yollar.append(buf.value)
                             shell32.DragFinish(hdrop)
-                            if yollar and widget.winfo_exists():
-                                widget.after(0, lambda y=yollar: dosya_birakildi_cb(y))
-                        except Exception:
-                            pass
+                            if yollar and widget.winfo_exists(): widget.after(0, lambda y=yollar: dosya_birakildi_cb(y))
+                        except Exception: pass
                         return 0
                     return call_wnd_proc(eski_proc_ref[0], h, msg, wparam, lparam)
                 yeni_proc = WNDPROC(_wnd_proc)
@@ -79,12 +70,9 @@ def surukle_birak_bagla(widget, dosya_birakildi_cb):
                         try:
                             set_wnd_long(hwnd, GWL_WNDPROC, orig)
                             shell32.DragAcceptFiles(hwnd, False)
-                        except Exception:
-                            pass
+                        except Exception: pass
                 widget.bind("<Destroy>", _temizle, add="+")
-            except Exception:
-                pass
+            except Exception: pass
         widget.after(150, _kur)
         return True
-    except Exception:
-        return False
+    except Exception: return False

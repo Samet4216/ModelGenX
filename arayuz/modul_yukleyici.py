@@ -1,5 +1,5 @@
 """Menü modüllerini gecikmeli ve thread-güvenli yükler."""
-import importlib.util
+import importlib
 import sys
 import threading
 from importlib import import_module
@@ -20,14 +20,12 @@ class ModulYukleyici:
         with self._kilit: return self._cache.setdefault(modul_adi, modul)
     def sifirla(self, modul_adi):
         """Tamamlanan modülün önbelleğini ve Python modül referansını temizler."""
-        with self._kilit:
-            self._cache.pop(modul_adi, None)
+        with self._kilit: self._cache.pop(modul_adi, None)
         silinecekler = [
             ad for ad in tuple(sys.modules)
             if ad == modul_adi or ad.startswith(f"{modul_adi}.")
         ]
-        for ad in silinecekler:
-            sys.modules.pop(ad, None)
+        for ad in silinecekler: sys.modules.pop(ad, None)
         importlib.invalidate_caches()
     def onceden_yukle(self, menu_data):
         import time

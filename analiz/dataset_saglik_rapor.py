@@ -11,20 +11,17 @@ def _eksen_stili(eksen, baslik, x_etiketi="", y_etiketi=""):
     eksen.set_xlabel(x_etiketi, color="#7a828e", fontsize=8)
     eksen.set_ylabel(y_etiketi, color="#7a828e", fontsize=8)
     eksen.tick_params(colors="#5a626e", labelsize=7)
-    for kenar in eksen.spines.values():
-        kenar.set_edgecolor("#1a1c20")
+    for kenar in eksen.spines.values(): kenar.set_edgecolor("#1a1c20")
 def _log_norm(dizi):
     from matplotlib.colors import LogNorm
     pozitif = dizi[dizi > 0]
     alt = float(pozitif.min()) if len(pozitif) else 1.0
     ust = float(dizi.max()) if len(pozitif) else 1.0
-    if ust <= alt:
-        ust = alt + 1.0
+    if ust <= alt: ust = alt + 1.0
     return LogNorm(vmin=max(alt, 1e-4), vmax=max(ust, 1.0))
 def _histogram(eksen, veri, baslik, x_etiketi, renk, bins=50, aralik=None):
     _eksen_stili(eksen, baslik, x_etiketi, "Frekans")
-    if len(veri):
-        eksen.hist(veri, bins=bins, range=aralik, color=renk, alpha=0.72)
+    if len(veri): eksen.hist(veri, bins=bins, range=aralik, color=renk, alpha=0.72)
 def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Saglik_Raporu", secili_paketler=None):
     """Analiz sonuclarini 5 tematik slayt paketi olarak PNG'ye ve tek bir PDF'e kaydeder:
     1. Konum & Merkez Isı Haritası
@@ -74,12 +71,10 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
     uretilen_yollar = []
     def kaydet_ve_kapat(figur, dosya_adi):
         hedef_yol = output / dosya_adi
-        try:
-            figur.savefig(hedef_yol, dpi=140, bbox_inches="tight", facecolor="#000000")
+        try: figur.savefig(hedef_yol, dpi=140, bbox_inches="tight", facecolor="#000000")
         except Exception:
             hedef_yol = Path.home() / "Desktop" / dosya_adi
-            try:
-                figur.savefig(hedef_yol, dpi=140, bbox_inches="tight", facecolor="#000000")
+            try: figur.savefig(hedef_yol, dpi=140, bbox_inches="tight", facecolor="#000000")
             except Exception:
                 hedef_yol = Path(dosya_adi)
                 figur.savefig(hedef_yol, dpi=140, bbox_inches="tight", facecolor="#000000")
@@ -173,8 +168,7 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
                         bbox=dict(facecolor="#050505", alpha=.85, edgecolor="#1a1c20", pad=4),
                         fontsize=7,
                     )
-            else:
-                _eksen_stili(eksen, f"Split {sutun + 1} (Yok)")
+            else: _eksen_stili(eksen, f"Split {sutun + 1} (Yok)")
             eksen.set_xlim(0, 1)
             eksen.set_ylim(1, 0)
         cx_ax = fig1.add_subplot(gs1[2, :2])
@@ -278,8 +272,7 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
                 pct = val / max(len(siniflar), 1) * 100
                 cls_ax.text(bar.get_x() + bar.get_width()/2, bar.get_height(), f"{val:,} (%{pct:.1f})", ha='center', va='bottom', color='#e0e0e0', fontsize=8, fontweight='bold')
             cls_ax.tick_params(axis='x', labelrotation=20)
-        else:
-            cls_ax.text(0.5, 0.5, "Sınıf bilgisi bulunamadı", color="#888", ha="center", va="center")
+        else: cls_ax.text(0.5, 0.5, "Sınıf bilgisi bulunamadı", color="#888", ha="center", va="center")
         imb_ax = fig3.add_subplot(gs3[0, 2])
         _eksen_stili(imb_ax, "Sinif Denge & Kapsam Ozeti", "", "")
         imb_ax.axis("off")
@@ -297,12 +290,9 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
                 f"  Sınıf {en_az[0]}: {en_az[1]:,} adet (%{en_az[1]/len(siniflar)*100:.1f})\n\n"
                 f"Dengesizlik Oranı (Max/Min): {oran:.1f}x\n"
             )
-            if oran > 10:
-                imb_txt += "\n⚠️ KRİTİK: Aşırı sınıf dengesizliği var!"
-            elif oran > 3:
-                imb_txt += "\nℹ️ BİLGİ: Orta seviye sınıf dengesizliği."
-            else:
-                imb_txt += "\n✔ MÜKEMMEL: Sınıf dağılımı oldukça dengeli."
+            if oran > 10: imb_txt += "\n⚠️ KRİTİK: Aşırı sınıf dengesizliği var!"
+            elif oran > 3: imb_txt += "\nℹ️ BİLGİ: Orta seviye sınıf dengesizliği."
+            else: imb_txt += "\n✔ MÜKEMMEL: Sınıf dağılımı oldukça dengeli."
             imb_ax.text(0.05, 0.5, imb_txt, color="#ffffff", fontsize=10, va="center",
                         bbox=dict(facecolor="#071b26", edgecolor="#16382b", pad=10))
         nesne_ax = fig3.add_subplot(gs3[1, :2])
@@ -404,14 +394,10 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
             f"  • Geçersiz/Bozuk Kutular   : {gecersiz_sayisi:,}\n\n"
             f"YOLO Optimizasyon Önerisi:\n"
         )
-        if bos_orani < 2:
-            metin_kalite += "  ⚠️ Yanlış pozitifleri azaltmak için %5-10 arkaplan ekleyin.\n"
-        else:
-            metin_kalite += "  ✔ Arkaplan / negatif görsel dengesi ideal.\n"
-        if len(blur) and (blur < 30).sum() / len(blur) > 0.15:
-            metin_kalite += "  ⚠️ Bulanık kare oranı yüksek; 'Veriseti Temizleyici' çalıştırın.\n"
-        else:
-            metin_kalite += "  ✔ Görsel netlik derecesi model eğitimi için uygun."
+        if bos_orani < 2: metin_kalite += "  ⚠️ Yanlış pozitifleri azaltmak için %5-10 arkaplan ekleyin.\n"
+        else: metin_kalite += "  ✔ Arkaplan / negatif görsel dengesi ideal.\n"
+        if len(blur) and (blur < 30).sum() / len(blur) > 0.15: metin_kalite += "  ⚠️ Bulanık kare oranı yüksek; 'Veriseti Temizleyici' çalıştırın.\n"
+        else: metin_kalite += "  ✔ Görsel netlik derecesi model eğitimi için uygun."
         kalite_ozet.text(0.05, 0.5, metin_kalite, color="#ffffff", fontsize=9.5, va="center",
                          bbox=dict(facecolor="#071b26", edgecolor="#16382b", pad=12))
         yol_4 = kaydet_ve_kapat(fig4, f"{dosya_onek}_4_Kalite_Cozunurluk.png")
@@ -503,17 +489,14 @@ def heatmap_raporu_olustur(sonuc, output_dir, log_fn=None, rapor_adi="Dataset_Sa
             from matplotlib.backends.backend_pdf import PdfPages
             pdf_paketi = output / f"{dosya_onek}_Tam_Rapor_Paketi.pdf"
             with PdfPages(pdf_paketi) as pdf:
-                for fig in uretilen_figler:
-                    pdf.savefig(fig, dpi=130, facecolor="#000000")
+                for fig in uretilen_figler: pdf.savefig(fig, dpi=130, facecolor="#000000")
         except Exception as e:
             log_fn(f"[UYARI] PDF paketi oluşturulurken uyarı: {e}")
             pdf_paketi = None
         finally:
             for fig in uretilen_figler:
-                try:
-                    plt.close(fig)
-                except Exception:
-                    pass
+                try: plt.close(fig)
+                except Exception: pass
     if uretilen_yollar:
         log_fn(f"[OK] {len(uretilen_yollar)} analiz raporu üretildi ve PDF'e bağlandı: {output}")
         return {
@@ -538,16 +521,10 @@ def saglik_ozetini_yaz(sonuc, log_fn=None):
     if len(cx):
         if len(blur):
             n_bulanik = int((blur < 100).sum())
-            if n_bulanik / max(len(blur), 1) > .1:
-                log_fn("[UYARI] Bulanık görsel oranı %10'dan fazla.")
-        if len(img_w) and (img_w.max() > img_w.min() * 2 or img_h.max() > img_h.min() * 2):
-            log_fn("[UYARI] Çok farklı görsel çözünürlükleri birlikte bulunuyor.")
+            if n_bulanik / max(len(blur), 1) > .1: log_fn("[UYARI] Bulanık görsel oranı %10'dan fazla.")
+        if len(img_w) and (img_w.max() > img_w.min() * 2 or img_h.max() > img_h.min() * 2): log_fn("[UYARI] Çok farklı görsel çözünürlükleri birlikte bulunuyor.")
         bos_orani = sonuc.bos_etiket / max(sonuc.goruntu_sayisi, 1)
-        if bos_orani < .01:
-            log_fn("[UYARI] Arkaplan görseli çok az; önerilen oran %5 - %10.")
-        if cx.mean() < .4 or cx.mean() > .6:
-            log_fn("[UYARI] Yatay konum bias'ı olabilir (nesneler merkeze yığılmış veya kayık).")
-        if cy.mean() < .4 or cy.mean() > .6:
-            log_fn("[UYARI] Dikey konum bias'ı olabilir.")
-    if sonuc.eksik_etiket:
-        log_fn(f"[UYARI] {sonuc.eksik_etiket} görüntünün etiketi eksik.")
+        if bos_orani < .01: log_fn("[UYARI] Arkaplan görseli çok az; önerilen oran %5 - %10.")
+        if cx.mean() < .4 or cx.mean() > .6: log_fn("[UYARI] Yatay konum bias'ı olabilir (nesneler merkeze yığılmış veya kayık).")
+        if cy.mean() < .4 or cy.mean() > .6: log_fn("[UYARI] Dikey konum bias'ı olabilir.")
+    if sonuc.eksik_etiket: log_fn(f"[UYARI] {sonuc.eksik_etiket} görüntünün etiketi eksik.")

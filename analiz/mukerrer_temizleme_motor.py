@@ -40,8 +40,7 @@ def roboflow_ismi_temizle(dosya_adi):
     stem = str(dosya_adi)
     m_ext = re.search(r"(\.[a-zA-Z0-9]+)$", stem)
     ext = m_ext.group(1) if m_ext else ""
-    if ext:
-        stem = stem[:-len(ext)]
+    if ext: stem = stem[:-len(ext)]
     stem = re.sub(r"[\._]rf[\._][a-zA-Z0-9_-]+$", "", stem, flags=re.IGNORECASE)
     stem = re.sub(r"_(jpg|jpeg|png|bmp|webp)$", "", stem, flags=re.IGNORECASE)
     return stem + ext
@@ -70,34 +69,28 @@ def etiket_yolunu_bul(resim_yolu, kok=None):
         parts[idx] = "labels"
         parts[-1] = txt_adi
         olasi_labels = Path(*parts)
-        if olasi_labels.is_file():
-            return olasi_labels
+        if olasi_labels.is_file(): return olasi_labels
     ayni_klasor = resim.parent / txt_adi
-    if ayni_klasor.is_file():
-        return ayni_klasor
+    if ayni_klasor.is_file(): return ayni_klasor
     if resim.parent.name == "images":
         olasi_parent = resim.parent.parent / "labels" / txt_adi
-        if olasi_parent.is_file():
-            return olasi_parent
+        if olasi_parent.is_file(): return olasi_parent
     if kok:
         olasi_kok = Path(kok) / "labels" / txt_adi
-        if olasi_kok.is_file():
-            return olasi_kok
+        if olasi_kok.is_file(): return olasi_kok
     if "images" in parts:
         idx = len(parts) - 1 - parts[::-1].index("images")
         parts[idx] = "labels"
         parts[-1] = txt_adi
         return Path(*parts)
-    if resim.parent.name == "images":
-        return resim.parent.parent / "labels" / txt_adi
+    if resim.parent.name == "images": return resim.parent.parent / "labels" / txt_adi
     return ayni_klasor
 def veriseti_resimlerini_bul(input_dir):
     """Verilen klasordeki tum gorselleri splitli veya duz YOLO yapilarini destekleyerek bulur.
     Geriye (dosyalar, splitli_mi) dondurur.
     """
     kok = Path(input_dir)
-    if not kok.is_dir():
-        return [], False
+    if not kok.is_dir(): return [], False
     mevcut_splitler = [ad for ad in SPLIT_ADAYLARI if (kok / ad).is_dir()]
     if mevcut_splitler:
         resimler = []
@@ -105,8 +98,7 @@ def veriseti_resimlerini_bul(input_dir):
             split_dir = kok / ad
             img_dir = split_dir / "images" if (split_dir / "images").is_dir() else split_dir
             for yol in img_dir.iterdir():
-                if yol.is_file() and yol.suffix.lower() in RESIM_UZANTILARI:
-                    resimler.append(yol)
+                if yol.is_file() and yol.suffix.lower() in RESIM_UZANTILARI: resimler.append(yol)
         if resimler:
             resimler.sort(key=lambda yol: (str(yol.parent), natural_frame_key(yol.name)))
             return resimler, True
@@ -117,8 +109,7 @@ def veriseti_resimlerini_bul(input_dir):
             resimler = []
             for ad in alt_splitler:
                 for yol in (images_dir / ad).iterdir():
-                    if yol.is_file() and yol.suffix.lower() in RESIM_UZANTILARI:
-                        resimler.append(yol)
+                    if yol.is_file() and yol.suffix.lower() in RESIM_UZANTILARI: resimler.append(yol)
             if resimler:
                 resimler.sort(key=lambda yol: (str(yol.parent), natural_frame_key(yol.name)))
                 return resimler, True
@@ -126,14 +117,12 @@ def veriseti_resimlerini_bul(input_dir):
             (yol for yol in images_dir.iterdir() if yol.is_file() and yol.suffix.lower() in RESIM_UZANTILARI),
             key=lambda yol: natural_frame_key(yol.name),
         )
-        if resimler:
-            return resimler, True
+        if resimler: return resimler, True
     resimler = sorted(
         (yol for yol in kok.iterdir() if yol.is_file() and yol.suffix.lower() in RESIM_UZANTILARI),
         key=lambda yol: natural_frame_key(yol.name),
     )
-    if resimler:
-        return resimler, False
+    if resimler: return resimler, False
     resimler = sorted(
         (
             yol for yol in kok.rglob("*")
@@ -153,20 +142,16 @@ def benzerlik_kumelerini_bul_onbellekli(
     hash_ilerleme_fn=None,
 ):
     """yollar icin hash_onbellegi kullanarak veya hesaplayarak kumeleri bulur."""
-    if not 0.0 <= benzerlik_esigi <= 1.0:
-        raise ValueError("Benzerlik esigi 0 ile 1 arasinda olmalidir.")
+    if not 0.0 <= benzerlik_esigi <= 1.0: raise ValueError("Benzerlik esigi 0 ile 1 arasinda olmalidir.")
     log_fn = log_fn or (lambda _mesaj: None)
     hash_ilerleme_fn = hash_ilerleme_fn or (lambda _tamamlanan, _toplam: None)
     yollar = tuple(Path(yol) for yol in yollar)
-    if not yollar:
-        return BenzerlikSonucu((), (), (), 0)
+    if not yollar: return BenzerlikSonucu((), (), (), 0)
     hashler = [None] * len(yollar)
     hesaplanacaklar = []
     for idx, yol in enumerate(yollar):
-        if hash_onbellegi is not None and str(yol) in hash_onbellegi:
-            hashler[idx] = hash_onbellegi[str(yol)]
-        else:
-            hesaplanacaklar.append((idx, yol))
+        if hash_onbellegi is not None and str(yol) in hash_onbellegi: hashler[idx] = hash_onbellegi[str(yol)]
+        else: hesaplanacaklar.append((idx, yol))
     if hesaplanacaklar:
         workers = max(1, (os.cpu_count() or 4) * 2)
         def hesapla(indeks_yol):
@@ -174,18 +159,15 @@ def benzerlik_kumelerini_bul_onbellekli(
             try:
                 h = hash_fn(str(yol))
                 return indeks, yol, h
-            except Exception:
-                return indeks, yol, None
+            except Exception: return indeks, yol, None
         tamamlanan = len(yollar) - len(hesaplanacaklar)
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
             for indeks, yol, hash_degeri in executor.map(hesapla, hesaplanacaklar):
                 hashler[indeks] = hash_degeri
-                if hash_onbellegi is not None and hash_degeri is not None:
-                    hash_onbellegi[str(yol)] = hash_degeri
+                if hash_onbellegi is not None and hash_degeri is not None: hash_onbellegi[str(yol)] = hash_degeri
                 tamamlanan += 1
                 hash_ilerleme_fn(tamamlanan, len(yollar))
-    else:
-        hash_ilerleme_fn(len(yollar), len(yollar))
+    else: hash_ilerleme_fn(len(yollar), len(yollar))
     gecerli = []
     hatali = []
     beklenen_uzunluk = None
@@ -194,14 +176,12 @@ def benzerlik_kumelerini_bul_onbellekli(
             hatali.append(yollar[indeks])
             continue
         dizi = np.asarray(hash_degeri, dtype=bool).reshape(-1)
-        if beklenen_uzunluk is None:
-            beklenen_uzunluk = len(dizi)
+        if beklenen_uzunluk is None: beklenen_uzunluk = len(dizi)
         if not len(dizi) or len(dizi) != beklenen_uzunluk:
             hatali.append(yollar[indeks])
             continue
         gecerli.append((yollar[indeks], dizi))
-    if not gecerli:
-        return BenzerlikSonucu((), tuple(hatali), (), 0)
+    if not gecerli: return BenzerlikSonucu((), tuple(hatali), (), 0)
     hash_uzunlugu = beklenen_uzunluk
     hamming_esigi = int((1.0 - benzerlik_esigi) * hash_uzunlugu)
     matris = np.asarray([hash_degeri for _, hash_degeri in gecerli], dtype=bool)
@@ -219,8 +199,7 @@ def benzerlik_kumelerini_bul_onbellekli(
         hamming_chunk = chunk_sums[:, None] + row_sums[None, :] - 2.0 * intersection
         for i_rel in range(end_i - start_i):
             birinci = start_i + i_rel
-            if birinci + 1 >= N:
-                continue
+            if birinci + 1 >= N: continue
             dists = hamming_chunk[i_rel, birinci + 1:]
             yakinlar = np.where(dists <= hamming_esigi)[0]
             for goreli_ikinci in yakinlar:
@@ -236,8 +215,7 @@ def benzerlik_kumelerini_bul_onbellekli(
                     )
                 )
     kokler = {}
-    for indeks, (yol, _hash) in enumerate(gecerli):
-        kokler.setdefault(birlestirici.bul(indeks), []).append(yol)
+    for indeks, (yol, _hash) in enumerate(gecerli): kokler.setdefault(birlestirici.bul(indeks), []).append(yol)
     kumeler = tuple(tuple(kume) for kume in kokler.values())
     log_fn(
         f"{len(gecerli)} gecerli hash, {len(kumeler)} benzerlik kumesi "
@@ -253,12 +231,10 @@ def hesapla_netlik_skoru(resim_yolu):
     """Laplacian varyansi ile gorselin netligini (keskinligini) hesaplar."""
     try:
         img = guvenli_resim_oku(str(resim_yolu))
-        if img is None:
-            return 0.0
+        if img is None: return 0.0
         gri = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
         return float(cv2.Laplacian(gri, cv2.CV_32F).var())
-    except Exception:
-        return 0.0
+    except Exception: return 0.0
 def hesapla_gelismis_netlik_ve_pozlama(
     resim_yolu,
     etiket_yolu=None,
@@ -272,23 +248,18 @@ def hesapla_gelismis_netlik_ve_pozlama(
     """
     try:
         img = guvenli_resim_oku(str(resim_yolu))
-        if img is None:
-            return 0.0, False, "Resim dosyası açılamadı veya bozuk"
+        if img is None: return 0.0, False, "Resim dosyası açılamadı veya bozuk"
         gri = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
         H, W = gri.shape[:2]
         mean_val = float(np.mean(gri))
         std_val = float(np.std(gri))
-        if mean_val < 12.0:
-            return 0.0, False, f"Zifiri Karanlık (Ort. Parlaklık: {mean_val:.1f} < 12)"
-        if mean_val > 244.0 and std_val < 15.0:
-            return 0.0, False, f"Aşırı Parlama / Güneş Patlaması (Ort. Parlaklık: {mean_val:.1f} > 244)"
-        if std_val < 5.0:
-            return 0.0, False, f"Aşırı Düşük Kontrast (Std sapma: {std_val:.1f} < 5)"
+        if mean_val < 12.0: return 0.0, False, f"Zifiri Karanlık (Ort. Parlaklık: {mean_val:.1f} < 12)"
+        if mean_val > 244.0 and std_val < 15.0: return 0.0, False, f"Aşırı Parlama / Güneş Patlaması (Ort. Parlaklık: {mean_val:.1f} > 244)"
+        if std_val < 5.0: return 0.0, False, f"Aşırı Düşük Kontrast (Std sapma: {std_val:.1f} < 5)"
         genel_laplacian = float(cv2.Laplacian(gri, cv2.CV_32F).var())
         if roi_odakli:
             kutular = []
-            if analiz_bilgisi and "kutular" in analiz_bilgisi:
-                kutular = analiz_bilgisi["kutular"]
+            if analiz_bilgisi and "kutular" in analiz_bilgisi: kutular = analiz_bilgisi["kutular"]
             elif etiket_yolu and Path(etiket_yolu).is_file():
                 a = _etiket_ayrintili_analiz(Path(etiket_yolu))
                 kutular = a.get("kutular", [])
@@ -309,22 +280,19 @@ def hesapla_gelismis_netlik_ve_pozlama(
                 netlik_skoru = hedef_skor * 0.7 + genel_laplacian * 0.3
                 return float(netlik_skoru), True, None
         return float(genel_laplacian), True, None
-    except Exception as e:
-        return 0.0, False, f"Netlik/pozlama hatası: {e}"
+    except Exception as e: return 0.0, False, f"Netlik/pozlama hatası: {e}"
 def fast_ssim(img1_yolu, img2_yolu, target_size=(96, 96)):
     """Iki gorsel arasinda Yapisal Benzerlik Indeksi (SSIM) hesaplar (96x96 turbo boyutu)."""
     try:
         img1 = guvenli_resim_oku(str(img1_yolu))
         img2 = guvenli_resim_oku(str(img2_yolu))
-        if img1 is None or img2 is None:
-            return 0.0
+        if img1 is None or img2 is None: return 0.0
         gri1 = cv2.cvtColor(img1, cv2.COLOR_BGR2GRAY)
         gri2 = cv2.cvtColor(img2, cv2.COLOR_BGR2GRAY)
         if target_size:
             gri1 = cv2.resize(gri1, target_size, interpolation=cv2.INTER_AREA)
             gri2 = cv2.resize(gri2, target_size, interpolation=cv2.INTER_AREA)
-        elif gri1.shape != gri2.shape:
-            gri2 = cv2.resize(gri2, (gri1.shape[1], gri1.shape[0]), interpolation=cv2.INTER_AREA)
+        elif gri1.shape != gri2.shape: gri2 = cv2.resize(gri2, (gri1.shape[1], gri1.shape[0]), interpolation=cv2.INTER_AREA)
         img1_f = gri1.astype(np.float32)
         img2_f = gri2.astype(np.float32)
         c1 = (0.01 * 255) ** 2
@@ -341,8 +309,7 @@ def fast_ssim(img1_yolu, img2_yolu, target_size=(96, 96)):
             (mu1_sq + mu2_sq + c1) * (sigma1_sq + sigma2_sq + c2)
         )
         return float(ssim_map.mean())
-    except Exception:
-        return 0.0
+    except Exception: return 0.0
 def _etiket_ayrintili_analiz(etiket_yolu):
     """YOLO etiket dosyasini analiz eder."""
     if not etiket_yolu or not etiket_yolu.exists():
@@ -429,10 +396,8 @@ def _etiket_ayrintili_analiz(etiket_yolu):
                 }
             alan = w * h
             aspect = max(w / max(h, 1e-6), h / max(w, 1e-6))
-            if alan < 0.00003 or (w < 0.003 and h < 0.003):
-                aykiri_nedenler.append(f"Kutu {i+1} mikro tıklama hatası (alan={alan:.6f})")
-            elif aspect > 15.0:
-                aykiri_nedenler.append(f"Kutu {i+1} anormal en-boy oranı (aspect={aspect:.1f})")
+            if alan < 0.00003 or (w < 0.003 and h < 0.003): aykiri_nedenler.append(f"Kutu {i+1} mikro tıklama hatası (alan={alan:.6f})")
+            elif aspect > 15.0: aykiri_nedenler.append(f"Kutu {i+1} anormal en-boy oranı (aspect={aspect:.1f})")
             if alan > max_alan:
                 max_alan = alan
                 max_w = w
@@ -467,10 +432,8 @@ def _etiket_ayrintili_analiz(etiket_yolu):
 def hizli_resim_boyutu(resim_yolu):
     """Piksel boyutunu (w, h) Pillow baslik okumasiyla dosyanin tamamini acmadan cok hizli dondurur."""
     try:
-        with Image.open(str(resim_yolu)) as im:
-            return im.size
-    except Exception:
-        return (0, 0)
+        with Image.open(str(resim_yolu)) as im: return im.size
+    except Exception: return (0, 0)
 def dataset_istatistikleri(input_dir, progress_fn=None, roboflow_isim_duzelt=True):
     """Verisetini hizlica tarar:
     - Toplam resim sayisi
@@ -481,8 +444,7 @@ def dataset_istatistikleri(input_dir, progress_fn=None, roboflow_isim_duzelt=Tru
     """
     kok = Path(input_dir)
     dosyalar, splitli_mi = veriseti_resimlerini_bul(kok)
-    if not dosyalar:
-        raise FileNotFoundError(f"{kok} icinde resim bulunamadi.")
+    if not dosyalar: raise FileNotFoundError(f"{kok} icinde resim bulunamadi.")
     cozunurluk_sayilari = Counter()
     kutu_sayilari = Counter()
     video_frame_sayilari = Counter()
@@ -496,30 +458,24 @@ def dataset_istatistikleri(input_dir, progress_fn=None, roboflow_isim_duzelt=Tru
         et_yol = etiket_yolunu_bul(yol, kok)
         if et_yol and et_yol.is_file():
             analiz = _etiket_ayrintili_analiz(et_yol)
-            if analiz["durum"] == "bozuk":
-                bozuk = True
-            else:
-                kutu_adet = analiz["kutu_sayisi"]
+            if analiz["durum"] == "bozuk": bozuk = True
+            else: kutu_adet = analiz["kutu_sayisi"]
         pfx = group_prefix(yol.name) if roboflow_isim_duzelt else Path(yol.name).stem
         if splitli_mi:
             try:
                 rel = yol.relative_to(kok)
-                if len(rel.parts) > 1:
-                    pfx = f"{rel.parts[0]}_{pfx}"
-            except Exception:
-                pass
+                if len(rel.parts) > 1: pfx = f"{rel.parts[0]}_{pfx}"
+            except Exception: pass
         return res_str, kutu_adet, bozuk, pfx
     with concurrent.futures.ThreadPoolExecutor() as executor:
         for i, (res_str, kutu_adet, bozuk, pfx) in enumerate(executor.map(dosya_tara, dosyalar)):
             cozunurluk_sayilari[res_str] += 1
             video_frame_sayilari[pfx] += 1
-            if bozuk:
-                bozuk_etiket_sayisi += 1
+            if bozuk: bozuk_etiket_sayisi += 1
             else:
                 kutu_sayilari[kutu_adet] += 1
                 toplam_kutu += kutu_adet
-            if progress_fn and (i % 50 == 0 or i == len(dosyalar) - 1):
-                progress_fn(i + 1, len(dosyalar))
+            if progress_fn and (i % 50 == 0 or i == len(dosyalar) - 1): progress_fn(i + 1, len(dosyalar))
     labels_varmi = any(
         etiket_yolunu_bul(yol, kok).is_file() for yol in dosyalar[:100]
     )
@@ -554,12 +510,10 @@ def analiz_et(
     log_fn = log_fn or (lambda _mesaj: None)
     progress_fn = progress_fn or (lambda _tamamlanan, _toplam: None)
     elenen_cozunurlukler = set(elenen_cozunurlukler or [])
-    if hash_onbellegi is None:
-        hash_onbellegi = {}
+    if hash_onbellegi is None: hash_onbellegi = {}
     kok = Path(input_dir)
     dosyalar, splitli_mi = veriseti_resimlerini_bul(kok)
-    if not dosyalar:
-        raise FileNotFoundError(f"{kok} icinde resim dosyasi bulunamadi.")
+    if not dosyalar: raise FileNotFoundError(f"{kok} icinde resim dosyasi bulunamadi.")
     labels_varmi = any(
         etiket_yolunu_bul(yol, kok).is_file() for yol in dosyalar[:100]
     )
@@ -573,16 +527,13 @@ def analiz_et(
         if elenen_cozunurlukler:
             w, h = hizli_resim_boyutu(yol)
             res_str = f"{w}x{h}"
-            if res_str in elenen_cozunurlukler or f"{w}p" in elenen_cozunurlukler or f"{h}p" in elenen_cozunurlukler:
-                return (yol, False, f"Düşük Çözünürlük ({res_str} kullanıcı filtresiyle elendi)", "Düşük Çözünürlük", 0.0)
+            if res_str in elenen_cozunurlukler or f"{w}p" in elenen_cozunurlukler or f"{h}p" in elenen_cozunurlukler: return (yol, False, f"Düşük Çözünürlük ({res_str} kullanıcı filtresiyle elendi)", "Düşük Çözünürlük", 0.0)
         etiket_yolu = etiket_yolunu_bul(yol, kok) if labels_varmi else None
         analiz = _etiket_ayrintili_analiz(etiket_yolu) if (etiket_yolu and etiket_yolu.is_file()) else None
         if analiz:
-            if bozuk_etiket_filtresi and analiz["durum"] == "bozuk":
-                return (yol, False, f"Bozuk etiket dosyası ({analiz['hata_nedeni']})", "Bozuk Etiket", 0.0)
+            if bozuk_etiket_filtresi and analiz["durum"] == "bozuk": return (yol, False, f"Bozuk etiket dosyası ({analiz['hata_nedeni']})", "Bozuk Etiket", 0.0)
             if aykiri_kutu_filtresi and analiz["durum"] == "gecerli" and analiz.get("aykiri_kutu_sayisi", 0) > 0:
-                if analiz["aykiri_kutu_sayisi"] == analiz["kutu_sayisi"]:
-                    return (yol, False, f"Tüm etiketler aykırı/hatalı ({analiz['aykiri_nedeni']})", "Aykırı Kutu", 0.0)
+                if analiz["aykiri_kutu_sayisi"] == analiz["kutu_sayisi"]: return (yol, False, f"Tüm etiketler aykırı/hatalı ({analiz['aykiri_nedeni']})", "Aykırı Kutu", 0.0)
         if mutlak_netlik_filtresi or pozlama_filtresi or netlik_filtresi:
             netlik_skoru, pozlama_ok, pozlama_neden = hesapla_gelismis_netlik_ve_pozlama(
                 yol,
@@ -590,25 +541,19 @@ def analiz_et(
                 roi_odakli=roi_netlik,
                 analiz_bilgisi=analiz,
             )
-            if pozlama_filtresi and not pozlama_ok:
-                return (yol, False, f"Pozlama hatası ({pozlama_neden})", "Pozlama Hatası", netlik_skoru)
-            if mutlak_netlik_filtresi and netlik_skoru < min_netlik_esigi:
-                return (yol, False, f"Aşırı Bulanık Görsel (Netlik: {netlik_skoru:.1f} < {min_netlik_esigi:.1f})", "Aşırı Bulanık", netlik_skoru)
+            if pozlama_filtresi and not pozlama_ok: return (yol, False, f"Pozlama hatası ({pozlama_neden})", "Pozlama Hatası", netlik_skoru)
+            if mutlak_netlik_filtresi and netlik_skoru < min_netlik_esigi: return (yol, False, f"Aşırı Bulanık Görsel (Netlik: {netlik_skoru:.1f} < {min_netlik_esigi:.1f})", "Aşırı Bulanık", netlik_skoru)
             if str(yol) not in hash_onbellegi:
                 try:
                     h = phash_hesapla(str(yol))
-                    if h is not None:
-                        hash_onbellegi[str(yol)] = h
-                except Exception:
-                    pass
+                    if h is not None: hash_onbellegi[str(yol)] = h
+                except Exception: pass
             return (yol, True, None, None, netlik_skoru)
         if str(yol) not in hash_onbellegi:
             try:
                 h = phash_hesapla(str(yol))
-                if h is not None:
-                    hash_onbellegi[str(yol)] = h
-            except Exception:
-                pass
+                if h is not None: hash_onbellegi[str(yol)] = h
+            except Exception: pass
         return (yol, True, None, None, 0.0)
     gecerli_dosyalar = []
     onceden_hesaplanan_netlik = {}
@@ -617,8 +562,7 @@ def analiz_et(
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
         for yol, gecerli, neden, tur, n_skor in executor.map(on_denetim, dosyalar):
             sayac += 1
-            if sayac % 50 == 0 or sayac == toplam_dosya_sayisi:
-                progress_fn(int(sayac * 0.35), toplam_dosya_sayisi)
+            if sayac % 50 == 0 or sayac == toplam_dosya_sayisi: progress_fn(int(sayac * 0.35), toplam_dosya_sayisi)
             if not gecerli:
                 elenenler.append(yol)
                 rapor.append(f"  {yol.name:50s} [ELENDI] {neden}")
@@ -638,10 +582,8 @@ def analiz_et(
         if splitli_mi:
             try:
                 rel = yol.relative_to(kok)
-                if len(rel.parts) > 1:
-                    pfx = f"{rel.parts[0]}_{pfx}"
-            except Exception:
-                pass
+                if len(rel.parts) > 1: pfx = f"{rel.parts[0]}_{pfx}"
+            except Exception: pass
         gruplar[pfx].append(yol)
     for prefix, grup in gruplar.items():
         grup.sort(key=lambda yol: natural_frame_key(yol.name))
@@ -662,18 +604,15 @@ def analiz_et(
         en_iyi_harita = {}
         for eslesme in sonuc.eslesmeler:
             m1 = en_iyi_harita.get(eslesme.birinci)
-            if m1 is None or eslesme.benzerlik > m1[1]:
-                en_iyi_harita[eslesme.birinci] = (eslesme.ikinci, eslesme.benzerlik, eslesme.hamming)
+            if m1 is None or eslesme.benzerlik > m1[1]: en_iyi_harita[eslesme.birinci] = (eslesme.ikinci, eslesme.benzerlik, eslesme.hamming)
             m2 = en_iyi_harita.get(eslesme.ikinci)
-            if m2 is None or eslesme.benzerlik > m2[1]:
-                en_iyi_harita[eslesme.ikinci] = (eslesme.birinci, eslesme.benzerlik, eslesme.hamming)
+            if m2 is None or eslesme.benzerlik > m2[1]: en_iyi_harita[eslesme.ikinci] = (eslesme.birinci, eslesme.benzerlik, eslesme.hamming)
         coklu_kumeler = [kume for kume in sonuc.kumeler if len(kume) > 1]
         kume_dosyalari = list({y for kume in coklu_kumeler for y in kume})
         netlik_haritasi = {}
         if netlik_filtresi and kume_dosyalari:
             for y in kume_dosyalari:
-                if y in onceden_hesaplanan_netlik:
-                    netlik_haritasi[y] = onceden_hesaplanan_netlik[y]
+                if y in onceden_hesaplanan_netlik: netlik_haritasi[y] = onceden_hesaplanan_netlik[y]
             eksikler = [y for y in kume_dosyalari if y not in netlik_haritasi]
             if eksikler:
                 with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
@@ -682,27 +621,21 @@ def analiz_et(
         ssim_esigi = min(0.45, max(0.30, benzerlik_esigi - 0.35))
         aday_ciftler = []
         for kume in coklu_kumeler:
-            if netlik_filtresi:
-                temsilci = max(kume, key=lambda y: netlik_haritasi.get(y, 0.0))
-            else:
-                temsilci = kume[0]
+            if netlik_filtresi: temsilci = max(kume, key=lambda y: netlik_haritasi.get(y, 0.0))
+            else: temsilci = kume[0]
             for yol in kume:
                 if yol != temsilci:
                     komsu_bilgi = en_iyi_harita.get(yol)
-                    if komsu_bilgi and komsu_bilgi[2] <= 1:
-                        continue
+                    if komsu_bilgi and komsu_bilgi[2] <= 1: continue
                     hedef = komsu_bilgi[0] if komsu_bilgi else temsilci
                     frame_farki = abs(natural_frame_key(yol.name) - natural_frame_key(hedef.name))
-                    if frame_farki <= 10:
-                        continue
+                    if frame_farki <= 10: continue
                     aday_ciftler.append((yol, hedef))
         ssim_haritasi = {}
         if ssim_dogrulama and aday_ciftler:
-            def _ssim_hesapla(cift):
-                return cift, fast_ssim(cift[0], cift[1])
+            def _ssim_hesapla(cift): return cift, fast_ssim(cift[0], cift[1])
             with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
-                for cift, skor in executor.map(_ssim_hesapla, aday_ciftler):
-                    ssim_haritasi[cift] = skor
+                for cift, skor in executor.map(_ssim_hesapla, aday_ciftler): ssim_haritasi[cift] = skor
         for hatali in sonuc.hatali_yollar:
             tutulanlar.append(hatali)
             rapor.append(f"  {hatali.name:50s} [TUTULDU] hash hesaplanamadi")
@@ -712,18 +645,15 @@ def analiz_et(
                 tutulanlar.append(temsilci)
                 rapor.append(f"  {temsilci.name:50s} [TUTULDU] tek kare")
                 continue
-            if netlik_filtresi:
-                temsilci = max(kume, key=lambda y: netlik_haritasi.get(y, 0.0))
-            else:
-                temsilci = kume[0]
+            if netlik_filtresi: temsilci = max(kume, key=lambda y: netlik_haritasi.get(y, 0.0))
+            else: temsilci = kume[0]
             tutulanlar.append(temsilci)
             skor_str = f" (netlik={netlik_haritasi.get(temsilci, 0.0):.1f})" if netlik_filtresi else ""
             rapor.append(
                 f"  {temsilci.name:50s} [TUTULDU] temsilci{skor_str} (kume boyutu={len(kume)})"
             )
             for yol in kume:
-                if yol == temsilci:
-                    continue
+                if yol == temsilci: continue
                 komsu_bilgi = en_iyi_harita.get(yol)
                 if komsu_bilgi:
                     komsu, benzerlik, hamming = komsu_bilgi
@@ -735,10 +665,8 @@ def analiz_et(
                     hedef_karsilastirma = temsilci
                 if ssim_dogrulama:
                     frame_farki = abs(natural_frame_key(yol.name) - natural_frame_key(hedef_karsilastirma.name))
-                    if frame_farki <= 10 or (komsu_bilgi and komsu_bilgi[2] <= 1):
-                        ssim_skor = 1.0
-                    else:
-                        ssim_skor = ssim_haritasi.get((yol, hedef_karsilastirma), 1.0)
+                    if frame_farki <= 10 or (komsu_bilgi and komsu_bilgi[2] <= 1): ssim_skor = 1.0
+                    else: ssim_skor = ssim_haritasi.get((yol, hedef_karsilastirma), 1.0)
                     if ssim_skor < ssim_esigi:
                         tutulanlar.append(yol)
                         rapor.append(
@@ -811,8 +739,7 @@ def run_dedupe(
     """Gorsel benzerlik ve akilli koruma filtreleriyle kopyalari eler ve cikisa yazar."""
     log_fn = log_fn or (lambda _mesaj: None)
     progress_fn = progress_fn or (lambda _tamamlanan, _toplam: None)
-    if onceden_hesaplanan_analiz:
-        analiz_sonucu = onceden_hesaplanan_analiz
+    if onceden_hesaplanan_analiz: analiz_sonucu = onceden_hesaplanan_analiz
     else:
         analiz_sonucu = analiz_et(
             input_dir,
@@ -841,35 +768,28 @@ def run_dedupe(
             if hedef_kok.resolve() != kok.resolve():
                 shutil.rmtree(hedef_kok)
                 log_fn(f"[INFO] Önceki temizlik çıktısı sıfırlandı: {hedef_kok}")
-        except Exception as exc:
-            log_fn(f"[WARN] Önceki çıktı klasörü temizlenemedi ({hedef_kok}): {exc}")
+        except Exception as exc: log_fn(f"[WARN] Önceki çıktı klasörü temizlenemedi ({hedef_kok}): {exc}")
     hedef_kok.mkdir(parents=True, exist_ok=True)
     def kopyala(resim):
-        try:
-            rel_yol = resim.relative_to(kok)
-        except ValueError:
-            rel_yol = Path(resim.name)
+        try: rel_yol = resim.relative_to(kok)
+        except ValueError: rel_yol = Path(resim.name)
         if roboflow_isim_duzelt:
             temiz_ad = roboflow_ismi_temizle(resim.name)
             rel_yol = rel_yol.parent / temiz_ad
         hedef_resim = hedef_kok / rel_yol
         hedef_resim.parent.mkdir(parents=True, exist_ok=True)
-        if resim.resolve() != hedef_resim.resolve():
-            shutil.copy2(resim, hedef_resim)
+        if resim.resolve() != hedef_resim.resolve(): shutil.copy2(resim, hedef_resim)
         etiket_sayisi = 0
         etiket = etiket_yolunu_bul(resim, kok)
         if etiket and etiket.is_file():
-            try:
-                rel_etiket = etiket.relative_to(kok)
-            except ValueError:
-                rel_etiket = Path(etiket.name)
+            try: rel_etiket = etiket.relative_to(kok)
+            except ValueError: rel_etiket = Path(etiket.name)
             if roboflow_isim_duzelt:
                 temiz_etiket_ad = roboflow_ismi_temizle(etiket.name)
                 rel_etiket = rel_etiket.parent / temiz_etiket_ad
             hedef_etiket = hedef_kok / rel_etiket
             hedef_etiket.parent.mkdir(parents=True, exist_ok=True)
-            if etiket.resolve() != hedef_etiket.resolve():
-                shutil.copy2(etiket, hedef_etiket)
+            if etiket.resolve() != hedef_etiket.resolve(): shutil.copy2(etiket, hedef_etiket)
             etiket_sayisi = 1
         return 1, etiket_sayisi
     copy_workers = max(4, (os.cpu_count() or 4) * 2)
@@ -877,14 +797,11 @@ def run_dedupe(
     with concurrent.futures.ThreadPoolExecutor(max_workers=copy_workers) as executor:
         for i, res in enumerate(executor.map(kopyala, tutulanlar)):
             kopyalama.append(res)
-            if progress_fn and (i % 50 == 0 or i == len(tutulanlar) - 1):
-                progress_fn(i + 1, len(tutulanlar))
+            if progress_fn and (i % 50 == 0 or i == len(tutulanlar) - 1): progress_fn(i + 1, len(tutulanlar))
     data_yaml = kok / "data.yaml"
     if data_yaml.is_file():
-        try:
-            shutil.copy2(data_yaml, hedef_kok / "data.yaml")
-        except Exception:
-            pass
+        try: shutil.copy2(data_yaml, hedef_kok / "data.yaml")
+        except Exception: pass
     kopyalanan_resim = sum(sonuc[0] for sonuc in kopyalama)
     kopyalanan_etiket = sum(sonuc[1] for sonuc in kopyalama)
     ozet = (

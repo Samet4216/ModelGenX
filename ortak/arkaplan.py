@@ -20,20 +20,15 @@ def arkaplanda_baslat(
     parent penceresi üzerinde kullanıcıya hata diyalogu (messagebox) fırlatır.
     """
     def isci():
-        if baslangic_mesaji and parent:
-            gunluk_yaz(parent, baslangic_mesaji)
+        if baslangic_mesaji and parent: gunluk_yaz(parent, baslangic_mesaji)
         try:
             gorev_fn()
-            if bitis_mesaji and parent:
-                gunluk_yaz(parent, bitis_mesaji)
+            if bitis_mesaji and parent: gunluk_yaz(parent, bitis_mesaji)
             if on_complete:
                 try:
-                    if parent and hasattr(parent, "after"):
-                        parent.after(0, on_complete)
-                    else:
-                        on_complete()
-                except Exception:
-                    pass
+                    if parent and hasattr(parent, "after"): parent.after(0, on_complete)
+                    else: on_complete()
+                except Exception: pass
         except Exception as hata:
             err_obj = hata
             err_str = str(hata)
@@ -50,20 +45,41 @@ def arkaplanda_baslat(
                                 f"Arka plan işlemi beklenmeyen bir hatayla karşılaştı:\n\n{h_text}",
                                 parent=pencere_hedef,
                             )
-                        except Exception:
-                            pass
-                    try:
-                        parent.after(0, _hata_ac)
-                    except Exception:
-                        pass
+                        except Exception: pass
+                    try: parent.after(0, _hata_ac)
+                    except Exception: pass
             if on_error:
                 try:
-                    if parent and hasattr(parent, "after"):
-                        parent.after(0, lambda h=err_obj: on_error(h))
-                    else:
-                        on_error(err_obj)
-                except Exception:
-                    pass
+                    if parent and hasattr(parent, "after"): parent.after(0, lambda h=err_obj: on_error(h))
+                    else: on_error(err_obj)
+                except Exception: pass
     thread = threading.Thread(target=isci, daemon=True)
     thread.start()
     return thread
+
+
+def arkaplanda_calistir(widget, fn, on_ok=None, on_err=None):
+    """Bir işlevi arka plan thread'inde çalıştırır; sonucu güvenle Tk ana thread'ine aktarır."""
+    def _worker():
+        try:
+            res = fn()
+            if on_ok is not None:
+                def _deliver_ok():
+                    try:
+                        if widget is None or not hasattr(widget, "winfo_exists") or widget.winfo_exists(): on_ok(res)
+                    except Exception: pass
+                if widget is not None and hasattr(widget, "after"): widget.after(0, _deliver_ok)
+                else: _deliver_ok()
+        except Exception as exc:
+            if on_err is not None:
+                err_obj = exc
+                def _deliver_err():
+                    try:
+                        if widget is None or not hasattr(widget, "winfo_exists") or widget.winfo_exists(): on_err(err_obj)
+                    except Exception: pass
+                if widget is not None and hasattr(widget, "after"): widget.after(0, _deliver_err)
+                else: _deliver_err()
+
+    t = threading.Thread(target=_worker, daemon=True)
+    t.start()
+    return t

@@ -1,7 +1,10 @@
 """EVREN Eğitim İşleri (Jobs) & Canlı Takip Mixin'i."""
 from __future__ import annotations
+
+from ortak.arayuz import etiket
+
+from ortak.arayuz import duz_buton, kart_olustur
 from uygulamalar.evren.sabitler import (
-    threading,
     tk,
     messagebox,
     ttk,
@@ -32,10 +35,8 @@ class EvrenIslerMixin:
         try:
             _st = ttk.Style()
             if "clam" in _st.theme_names():
-                try:
-                    _st.theme_use("clam")
-                except Exception:
-                    pass
+                try: _st.theme_use("clam")
+                except Exception: pass
             _evren_sb_stil = "EvrenDark.Vertical.TScrollbar"
             _st.configure(
                 _evren_sb_stil,
@@ -54,8 +55,7 @@ class EvrenIslerMixin:
                 background=[("pressed", "#0284c7"), ("active", "#38bdf8")],
                 arrowcolor=[("pressed", "#ffffff"), ("active", "#ffffff")],
             )
-        except Exception:
-            _evren_sb_stil = "Vertical.TScrollbar"
+        except Exception: _evren_sb_stil = "Vertical.TScrollbar"
         self._evren_sb_stil = _evren_sb_stil
         flt_k = tk.Frame(parent, bg="#071728", padx=12, pady=7, bd=1, relief="flat", highlightthickness=1, highlightbackground=BORDER)
         flt_k.grid(row=0, column=0, sticky="ew", pady=(0, 8))
@@ -81,18 +81,8 @@ class EvrenIslerMixin:
                 bx = self.btn_s3_proje_menu.winfo_rootx()
                 by = self.btn_s3_proje_menu.winfo_rooty() + self.btn_s3_proje_menu.winfo_height() + 2
                 menu.tk_popup(bx, by)
-            finally:
-                menu.grab_release()
-        self.btn_s3_proje_menu = tk.Button(
-            self.s3_proj_pills_frame,
-            text="☰  Proje: Tümü (0)  ▾",
-            bg="#0e2942", activebackground="#1b3f63",
-            fg="#f8fafc", activeforeground="#ffffff",
-            font=("Segoe UI", 9, "bold"), relief="flat", bd=1,
-            highlightthickness=1, highlightbackground="#1e4063",
-            cursor="hand2", padx=12, pady=4,
-            command=_s3_proje_menusu_ac,
-        )
+            finally: menu.grab_release()
+        self.btn_s3_proje_menu = duz_buton(self.s3_proj_pills_frame, "☰  Proje: Tümü (0)  ▾", bg="#0e2942", activebackground="#1b3f63", fg="#f8fafc", activeforeground="#ffffff", font=("Segoe UI", 9, "bold"), bd=1, highlightthickness=1, highlightbackground="#1e4063", padx=12, pady=4, command=_s3_proje_menusu_ac)
         self.btn_s3_proje_menu.pack(side="left")
         sag_bar = tk.Frame(flt_k, bg="#071728")
         sag_bar.pack(side="right")
@@ -103,12 +93,7 @@ class EvrenIslerMixin:
         )
         cb_st.pack(side="left", padx=(0, 6))
         cb_st.bind("<<ComboboxSelected>>", lambda _e: self._egitim_islerini_yukle())
-        tk.Button(
-            sag_bar, text="🔄", bg="#0e2942", activebackground="#1e4063",
-            fg="#38bdf8", font=("Segoe UI", 8, "bold"), relief="flat", bd=1,
-            highlightthickness=1, highlightbackground="#1e3a5f", cursor="hand2", padx=8, pady=3,
-            command=self._egitim_islerini_yukle,
-        ).pack(side="left", padx=(0, 6))
+        duz_buton(sag_bar, "🔄", bg="#0e2942", activebackground="#1e4063", fg="#38bdf8", font=("Segoe UI", 8, "bold"), bd=1, highlightthickness=1, highlightbackground="#1e3a5f", padx=8, pady=3, command=self._egitim_islerini_yukle).pack(side="left", padx=(0, 6))
         def _s3_ayarlar_menusu_ac():
             menu = tk.Menu(
                 self.dialog, tearoff=0, bg="#0b1728", fg="#e2e8f0",
@@ -133,14 +118,8 @@ class EvrenIslerMixin:
                 bx = self.btn_s3_ayarlar.winfo_rootx()
                 by = self.btn_s3_ayarlar.winfo_rooty() + self.btn_s3_ayarlar.winfo_height() + 2
                 menu.tk_popup(bx, by)
-            finally:
-                menu.grab_release()
-        self.btn_s3_ayarlar = tk.Button(
-            sag_bar, text="⚙️ Ayarlar ▾", bg="#082035", activebackground="#133657",
-            fg="#cbd5e1", activeforeground="#ffffff", font=("Segoe UI", 8, "bold"), relief="flat", bd=1,
-            highlightthickness=1, highlightbackground="#1b496d", cursor="hand2", padx=10, pady=3,
-            command=_s3_ayarlar_menusu_ac,
-        )
+            finally: menu.grab_release()
+        self.btn_s3_ayarlar = duz_buton(sag_bar, "⚙️ Ayarlar ▾", bg="#082035", activebackground="#133657", fg="#cbd5e1", activeforeground="#ffffff", font=("Segoe UI", 8, "bold"), bd=1, highlightthickness=1, highlightbackground="#1b496d", padx=10, pady=3, command=_s3_ayarlar_menusu_ac)
         self.btn_s3_ayarlar.pack(side="left")
         self.btn_bildirim_toggle = tk.Button(flt_k)
         self.kpi_labels: Dict[str, tk.Label] = {}
@@ -190,10 +169,7 @@ class EvrenIslerMixin:
         tuval_tekerlek_bagla(self.jobs_list_canvas, adim_piksel=48)
         self._job_row_cards: Dict[str, dict] = {}
         self.tree_jobs = None
-        self.job_detail_panel = tk.Frame(
-            self.s3_split, bg="#071728", bd=1, relief="flat",
-            highlightthickness=1, highlightbackground="#0284c7", padx=14, pady=10,
-        )
+        self.job_detail_panel = kart_olustur(self.s3_split, bg="#071728", bd=1, border="#0284c7", padx=14, pady=10)
         self.job_detail_panel.grid(row=0, column=1, sticky="nsew")
         self.job_detail_panel.columnconfigure(0, weight=1)
         self.job_detail_panel.rowconfigure(4, weight=1)
@@ -202,22 +178,14 @@ class EvrenIslerMixin:
         jd_hdr.columnconfigure(0, weight=1)
         jd_baslik_satir = tk.Frame(jd_hdr, bg="#071728")
         jd_baslik_satir.grid(row=0, column=0, sticky="ew")
-        self.lbl_jd_baslik = tk.Label(
-            jd_baslik_satir, text="Model Detayı", bg="#071728", fg="#7dd3fc",
-            font=("Segoe UI", 11, "bold"), anchor="w",
-        )
+        self.lbl_jd_baslik = etiket(jd_baslik_satir, "Model Detayı", bg="#071728", fg="#7dd3fc", font=("Segoe UI", 11, "bold"), anchor="w")
         self.lbl_jd_baslik.pack(side="left", fill="x", expand=True)
-        self.lbl_jd_durum_badge = tk.Label(
-            jd_baslik_satir, text="", bg="#06281e", fg="#34d399",
-            font=("Segoe UI", 8, "bold"), padx=10, pady=2,
-            highlightthickness=1, highlightbackground="#0e4f3a",
-        )
+        self.lbl_jd_durum_badge = etiket(jd_baslik_satir, "", bg="#06281e", fg="#34d399", font=("Segoe UI", 8, "bold"), padx=10, pady=2, highlightthickness=1, highlightbackground="#0e4f3a")
         self.lbl_jd_durum_badge.pack(side="right", padx=(8, 0))
         self.lbl_jd_alt = None
         jd_kpi = tk.Frame(self.job_detail_panel, bg="#071728")
         jd_kpi.grid(row=1, column=0, sticky="ew", pady=(0, 6))
-        for ci in range(3):
-            jd_kpi.columnconfigure(ci, weight=1, uniform="jd_kpi")
+        for ci in range(3): jd_kpi.columnconfigure(ci, weight=1, uniform="jd_kpi")
         self.jd_metric_labels: Dict[str, tk.Label] = {}
         self.jd_metric_cards: Dict[str, tuple] = {}
         self._metric_default_colors: Dict[str, str] = {}
@@ -243,29 +211,13 @@ class EvrenIslerMixin:
         tab_nav = tk.Frame(self.job_detail_panel, bg="#071728")
         tab_nav.grid(row=3, column=0, sticky="ew", pady=(0, 4))
         self._jd_active_tab = "ozet"
-        self.btn_jd_tab_ozet = tk.Button(
-            tab_nav, text="📋 Model Karnesi", font=("Segoe UI", 8, "bold"),
-            bg="#0e2942", fg=FG_CYAN, relief="flat", bd=0, cursor="hand2", padx=10, pady=4,
-            command=lambda: self._jd_tab_degistir("ozet"),
-        )
+        self.btn_jd_tab_ozet = duz_buton(tab_nav, "📋 Model Karnesi", font=("Segoe UI", 8, "bold"), bg="#0e2942", fg=FG_CYAN, padx=10, pady=4, command=lambda: self._jd_tab_degistir("ozet"))
         self.btn_jd_tab_ozet.pack(side="left", padx=(0, 4))
-        self.btn_jd_tab_hp = tk.Button(
-            tab_nav, text="⚙️ Hiperparametreler", font=("Segoe UI", 8, "bold"),
-            bg="#05101d", fg="#64748b", relief="flat", bd=0, cursor="hand2", padx=10, pady=4,
-            command=lambda: self._jd_tab_degistir("hp"),
-        )
+        self.btn_jd_tab_hp = duz_buton(tab_nav, "⚙️ Hiperparametreler", font=("Segoe UI", 8, "bold"), bg="#05101d", fg="#64748b", padx=10, pady=4, command=lambda: self._jd_tab_degistir("hp"))
         self.btn_jd_tab_hp.pack(side="left")
-        self.btn_jd_hp_csv = tk.Button(
-            tab_nav, text="📊 Parametreleri İndir (Excel / .xlsx)", font=("Segoe UI", 8, "bold"),
-            bg="#064e3b", activebackground="#047857", fg="#34d399", relief="flat", bd=0, cursor="hand2", padx=10, pady=4,
-            command=self._secili_model_hp_csv_indir,
-        )
+        self.btn_jd_hp_csv = duz_buton(tab_nav, "📊 Parametreleri İndir (Excel / .xlsx)", font=("Segoe UI", 8, "bold"), bg="#064e3b", activebackground="#047857", fg="#34d399", padx=10, pady=4, command=self._secili_model_hp_csv_indir)
         self.btn_jd_hp_csv.pack(side="right")
-        self.btn_jd_not_ekle = tk.Button(
-            tab_nav, text="📝 Not Ekle / Düzenle", font=("Segoe UI", 8, "bold"),
-            bg="#0e2942", activebackground="#1e4063", fg="#38bdf8", relief="flat", bd=0, cursor="hand2", padx=8, pady=4,
-            command=self._secili_is_not_duzenle,
-        )
+        self.btn_jd_not_ekle = duz_buton(tab_nav, "📝 Not Ekle / Düzenle", font=("Segoe UI", 8, "bold"), bg="#0e2942", activebackground="#1e4063", fg="#38bdf8", padx=8, pady=4, command=self._secili_is_not_duzenle)
         self.btn_jd_not_ekle.pack(side="right", padx=(0, 6))
         jd_txt_wrap = tk.Frame(self.job_detail_panel, bg="#030b14", bd=1, relief="flat", highlightthickness=1, highlightbackground="#1e3a5f")
         jd_txt_wrap.grid(row=4, column=0, sticky="nsew", pady=(0, 8))
@@ -275,10 +227,8 @@ class EvrenIslerMixin:
             jd_txt_wrap, bg="#030b14", fg="#e2e8f0", font=("Segoe UI", 9),
             wrap="word", relief="flat", bd=0, padx=12, pady=8, state="disabled", height=6,
         )
-        try:
-            tuval_tekerlek_bagla(self.txt_jd_sonuc, adim_piksel=40)
-        except Exception:
-            pass
+        try: tuval_tekerlek_bagla(self.txt_jd_sonuc, adim_piksel=40)
+        except Exception: pass
         self.txt_jd_sonuc.grid(row=0, column=0, sticky="nsew")
         jd_txt_sc = ttk.Scrollbar(jd_txt_wrap, orient="vertical", command=self.txt_jd_sonuc.yview, style=self._evren_sb_stil)
         jd_txt_sc.grid(row=0, column=1, sticky="ns")
@@ -286,42 +236,19 @@ class EvrenIslerMixin:
         jd_act = tk.Frame(self.job_detail_panel, bg="#071728")
         jd_act.grid(row=5, column=0, sticky="ew")
         jd_act.columnconfigure(0, weight=1)
-        self.btn_jd_indir = tk.Button(
-            jd_act, text="📥 Modeli İndir (.pt)", bg="#059669", activebackground="#10b981",
-            fg="white", font=("Segoe UI", 9, "bold"), relief="flat", bd=0, cursor="hand2",
-            padx=12, pady=7, command=self._secili_modeli_indir,
-        )
+        self.btn_jd_indir = duz_buton(jd_act, "📥 Modeli İndir (.pt)", bg="#059669", activebackground="#10b981", fg="white", font=("Segoe UI", 9, "bold"), padx=12, pady=7, command=self._secili_modeli_indir)
         self.btn_jd_indir.grid(row=0, column=0, sticky="ew", padx=(0, 6))
-        self.btn_jd_tekrar_egit = tk.Button(
-            jd_act, text="🔁 Tekrar Eğit", bg="#d97706", activebackground="#f59e0b",
-            fg="#05101d", font=("Segoe UI", 8, "bold"), relief="flat", bd=0, cursor="hand2",
-            padx=10, pady=7, command=self._secili_isi_tekrar_egit,
-        )
+        self.btn_jd_tekrar_egit = duz_buton(jd_act, "🔁 Tekrar Eğit", bg="#d97706", activebackground="#f59e0b", fg="#05101d", font=("Segoe UI", 8, "bold"), padx=10, pady=7, command=self._secili_isi_tekrar_egit)
         self.btn_jd_tekrar_egit.grid(row=0, column=1, padx=(0, 6))
-        tk.Button(
-            jd_act, text="🌐 Web", bg="#0e2942", activebackground="#1e4063",
-            fg="#38bdf8", font=("Segoe UI", 8, "bold"), relief="flat", bd=1,
-            highlightthickness=1, highlightbackground="#1e3a5f", cursor="hand2",
-            padx=10, pady=7, command=self._secili_isi_webde_ac,
-        ).grid(row=0, column=2, padx=(0, 6))
-        self.btn_jd_durdur = tk.Button(
-            jd_act, text="⏹️ Durdur", bg="#b45309", activebackground="#d97706",
-            fg="white", font=("Segoe UI", 8, "bold"), relief="flat", bd=0, cursor="hand2",
-            padx=10, pady=7, command=self._secili_isi_durdur,
-        )
+        duz_buton(jd_act, "🌐 Web", bg="#0e2942", activebackground="#1e4063", fg="#38bdf8", font=("Segoe UI", 8, "bold"), bd=1, highlightthickness=1, highlightbackground="#1e3a5f", padx=10, pady=7, command=self._secili_isi_webde_ac).grid(row=0, column=2, padx=(0, 6))
+        self.btn_jd_durdur = duz_buton(jd_act, "⏹️ Durdur", bg="#b45309", activebackground="#d97706", fg="white", font=("Segoe UI", 8, "bold"), padx=10, pady=7, command=self._secili_isi_durdur)
         self.btn_jd_durdur.grid(row=0, column=3, padx=(0, 6))
         self.btn_jd_durdur.grid_remove()
-        tk.Button(
-            jd_act, text="🗑️ Sil", bg="#7f1d1d", activebackground="#991b1b",
-            fg="white", font=("Segoe UI", 8, "bold"), relief="flat", bd=0, cursor="hand2",
-            padx=10, pady=7, command=self._secili_isi_sil,
-        ).grid(row=0, column=4)
+        duz_buton(jd_act, "🗑️ Sil", bg="#7f1d1d", activebackground="#991b1b", fg="white", font=("Segoe UI", 8, "bold"), padx=10, pady=7, command=self._secili_isi_sil).grid(row=0, column=4)
         self.job_detail_panel.grid_remove()
     def _log_ekle(self, mesaj: str):
-        try:
-            self.dialog.after(0, lambda m=mesaj: gunluk_yaz(self.parent, f"[EVREN] {m}"))
-        except Exception:
-            pass
+        try: self.dialog.after(0, lambda m=mesaj: gunluk_yaz(self.parent, f"[EVREN] {m}"))
+        except Exception: pass
     def _kpi_ve_isleri_ciz(self):
         q = self._queue_info
         total_cnt = q.get("total_jobs", len(self._jobs))
@@ -333,8 +260,7 @@ class EvrenIslerMixin:
         self.kpi_labels["failed"].config(text=str(q.get("failed", 0)))
         self.kpi_labels["cancelled"].config(text=f"İptal: {q.get('cancelled', 0)}")
         if hasattr(self, "jobs_list_inner") and self.jobs_list_inner.winfo_exists():
-            for w in self.jobs_list_inner.winfo_children():
-                w.destroy()
+            for w in self.jobs_list_inner.winfo_children(): w.destroy()
             self._job_row_cards = {}
         proje_ad_map = {p["id"]: p.get("name", "-") for p in self._projects if p.get("id")}
         gruplar: Dict[str, List[Dict[str, Any]]] = {}
@@ -345,8 +271,7 @@ class EvrenIslerMixin:
             tum_projeler = list(gruplar.keys())
             for p in self._projects:
                 p_ad = p.get("name", "")
-                if p_ad and p_ad not in tum_projeler:
-                    tum_projeler.append(p_ad)
+                if p_ad and p_ad not in tum_projeler: tum_projeler.append(p_ad)
             current_sel_proj = getattr(self, "_secili_proje_adi", "__TUMU__")
             if current_sel_proj != "__TUMU__" and current_sel_proj not in tum_projeler:
                 current_sel_proj = "__TUMU__"
@@ -371,25 +296,20 @@ class EvrenIslerMixin:
                 refs["lbl_icon"].config(bg=bg_c)
                 refs["lbl_name"].config(bg=bg_c)
                 refs["lbl_arch"].config(bg=bg_c)
-            except Exception:
-                pass
+            except Exception: pass
     def _on_job_kart_tiklandi(self, jid: str):
         job = next((j for j in self._jobs if j["id"] == jid), None)
-        if not job:
-            return
+        if not job: return
         self._selected_job_id = jid
         self._job_satir_secim_vurgula(jid)
         self._is_detay_paneli_ac(job)
     def _on_job_kart_cift_tiklandi(self, jid: str):
         job = next((j for j in self._jobs if j["id"] == jid), None)
-        if not job:
-            return
+        if not job: return
         self._selected_job_id = jid
         self._job_satir_secim_vurgula(jid)
-        if job.get("status") == "COMPLETED":
-            self._secili_modeli_indir()
-        else:
-            self._is_detay_paneli_ac(job)
+        if job.get("status") == "COMPLETED": self._secili_modeli_indir()
+        else: self._is_detay_paneli_ac(job)
     def _secili_is_bul(self) -> Optional[Dict[str, Any]]:
         jid = getattr(self, "_selected_job_id", None)
         if not jid:
@@ -405,20 +325,16 @@ class EvrenIslerMixin:
         self._selected_job_id = jid
         self.s3_split.columnconfigure(1, weight=1, minsize=460)
         self.job_detail_panel.grid()
-        if not sessiz:
-            self._is_detay_icerigi_doldur(job, epoch_metrics=None, yukleniyor=True)
-        if not self.bagli_mi:
-            return
+        if not sessiz: self._is_detay_icerigi_doldur(job, epoch_metrics=None, yukleniyor=True)
+        if not self.bagli_mi: return
         def _w():
             try:
                 detay = self.client.get_training_job(jid)
                 metrics = self.client.get_training_metrics(jid)
                 def _u():
-                    if not self.dialog.winfo_exists() or self._selected_job_id != jid:
-                        return
+                    if not self.dialog.winfo_exists() or self._selected_job_id != jid: return
                     merged = dict(job)
-                    if isinstance(detay, dict):
-                        merged.update(detay)
+                    if isinstance(detay, dict): merged.update(detay)
                     self._is_detay_icerigi_doldur(merged, epoch_metrics=metrics, yukleniyor=False)
                 self.dialog.after(0, _u)
             except Exception as exc:
@@ -427,7 +343,7 @@ class EvrenIslerMixin:
                     self._is_detay_icerigi_doldur(job, epoch_metrics=[], yukleniyor=False)
                     if self.dialog.winfo_exists() and self._selected_job_id == jid else None
                 ))
-        threading.Thread(target=_w, daemon=True).start()
+        self._arkaplanda(_w)
     def _is_detay_icerigi_doldur(
         self,
         job: Dict[str, Any],
@@ -445,20 +361,16 @@ class EvrenIslerMixin:
             if isinstance(sub_m, dict):
                 norm_sub = self._normalize_metric_dict(sub_m)
                 for mk in ("mAP50", "mAP50_95", "precision", "recall", "f1"):
-                    if (mk not in fm or fm[mk] is None) and norm_sub.get(mk) is not None:
-                        fm[mk] = norm_sub[mk]
+                    if (mk not in fm or fm[mk] is None) and norm_sub.get(mk) is not None: fm[mk] = norm_sub[mk]
         son_epoch_no = None
         if epoch_metrics and isinstance(epoch_metrics, list) and len(epoch_metrics) > 0:
             for em in reversed(epoch_metrics):
                 if isinstance(em, dict):
-                    if son_epoch_no is None and em.get("epoch") is not None:
-                        son_epoch_no = em.get("epoch")
+                    if son_epoch_no is None and em.get("epoch") is not None: son_epoch_no = em.get("epoch")
                     norm_em = self._normalize_metric_dict(em)
                     for mk in ("mAP50", "mAP50_95", "precision", "recall", "f1"):
-                        if (mk not in fm or fm[mk] is None) and norm_em.get(mk) is not None:
-                            fm[mk] = norm_em[mk]
-        if son_epoch_no is None and epoch_metrics and isinstance(epoch_metrics, list) and len(epoch_metrics) > 0:
-            son_epoch_no = len(epoch_metrics)
+                        if (mk not in fm or fm[mk] is None) and norm_em.get(mk) is not None: fm[mk] = norm_em[mk]
+        if son_epoch_no is None and epoch_metrics and isinstance(epoch_metrics, list) and len(epoch_metrics) > 0: son_epoch_no = len(epoch_metrics)
         run_name = hp.get("run_name") or job.get("experiment_name") or job.get("architecture", "-")
         proj = job.get("project_name") or "-"
         arch = job.get("architecture") or "-"
@@ -473,20 +385,14 @@ class EvrenIslerMixin:
         }
         st_tr = durum_map.get(st_raw, STATUS_TR.get(st_raw, st_raw))
         for emoji in ("✅", "⏳", "🔥", "📦", "❌", "🚫"):
-            if st_tr.startswith(f"{emoji} {emoji}"):
-                st_tr = st_tr.replace(f"{emoji} {emoji}", emoji)
+            if st_tr.startswith(f"{emoji} {emoji}"): st_tr = st_tr.replace(f"{emoji} {emoji}", emoji)
         self.lbl_jd_baslik.config(text=f"🧠  {run_name}")
-        if self.lbl_jd_alt is not None:
-            self.lbl_jd_alt.config(text=f"Proje: {proj}  ·  Mimari: {arch}\nVeri Seti: {ds_ver}")
+        if self.lbl_jd_alt is not None: self.lbl_jd_alt.config(text=f"Proje: {proj}  ·  Mimari: {arch}\nVeri Seti: {ds_ver}")
         if hasattr(self, "lbl_jd_durum_badge"):
-            if st_raw == "COMPLETED":
-                b_bg, b_fg, b_bd = "#06281e", "#34d399", "#0e4f3a"
-            elif st_raw in ("TRAINING", "QUEUED", "EXPORTING"):
-                b_bg, b_fg, b_bd = "#2a1e08", "#fbbf24", "#5c3f0e"
-            elif st_raw in ("FAILED", "CANCELLED"):
-                b_bg, b_fg, b_bd = "#2a0e14", "#f87171", "#5c1b28"
-            else:
-                b_bg, b_fg, b_bd = "#112236", "#cbd5e1", "#1e3a5f"
+            if st_raw == "COMPLETED": b_bg, b_fg, b_bd = "#06281e", "#34d399", "#0e4f3a"
+            elif st_raw in ("TRAINING", "QUEUED", "EXPORTING"): b_bg, b_fg, b_bd = "#2a1e08", "#fbbf24", "#5c3f0e"
+            elif st_raw in ("FAILED", "CANCELLED"): b_bg, b_fg, b_bd = "#2a0e14", "#f87171", "#5c1b28"
+            else: b_bg, b_fg, b_bd = "#112236", "#cbd5e1", "#1e3a5f"
             self.lbl_jd_durum_badge.config(
                 text=st_tr, bg=b_bg, fg=b_fg, highlightbackground=b_bd
             )
@@ -509,13 +415,11 @@ class EvrenIslerMixin:
                 "best_ep": ep_txt,
             }
             def _to_pct_num(v):
-                if v is None:
-                    return None
+                if v is None: return None
                 try:
                     fv = float(v)
                     return fv * 100.0 if fv <= 1.0 else fv
-                except Exception:
-                    return None
+                except Exception: return None
             best_mk = None
             if not yukleniyor and not aktif_egitiliyor:
                 num_map = {
@@ -526,8 +430,7 @@ class EvrenIslerMixin:
                     "recall": _to_pct_num(fm.get("recall")),
                 }
                 valid_nums = {k: v for k, v in num_map.items() if v is not None}
-                if valid_nums:
-                    best_mk = max(valid_nums, key=lambda k: valid_nums[k])
+                if valid_nums: best_mk = max(valid_nums, key=lambda k: valid_nums[k])
             for mk, val_str in val_map.items():
                 lbl = self.jd_metric_labels.get(mk)
                 card_refs = getattr(self, "jd_metric_cards", {}).get(mk)
@@ -547,8 +450,7 @@ class EvrenIslerMixin:
                             mkart.config(bg="#07251d", highlightbackground="#10b981", highlightthickness=2)
                             lv.config(bg="#07251d", fg="#34d399")
                             lt.config(bg="#07251d", fg="#6ee7b7")
-                        else:
-                            lbl.config(fg="#34d399")
+                        else: lbl.config(fg="#34d399")
                     else:
                         orig_fg = getattr(self, "_metric_default_colors", {}).get(mk, "#e2e8f0")
                         if card_refs:
@@ -556,8 +458,7 @@ class EvrenIslerMixin:
                             mkart.config(bg="#081726", highlightbackground="#172e47", highlightthickness=1)
                             lv.config(bg="#081726", fg=orig_fg)
                             lt.config(bg="#081726", fg="#94a3b8")
-                        else:
-                            lbl.config(fg=orig_fg)
+                        else: lbl.config(fg=orig_fg)
         cr = job.get("actual_cr") if job.get("actual_cr") is not None else job.get("estimated_cr")
         cr_str = f"{float(cr):.2f} CR" if cr is not None else "-"
         gpu_h = job.get("actual_gpu_hours")
@@ -584,25 +485,20 @@ class EvrenIslerMixin:
             if aktif_mi:
                 self.btn_jd_durdur.config(state="normal", bg="#b45309", fg="white")
                 self.btn_jd_durdur.grid(row=0, column=3, padx=(0, 6))
-            else:
-                self.btn_jd_durdur.grid_remove()
+            else: self.btn_jd_durdur.grid_remove()
         self._is_detay_metni_guncelle(job, epoch_metrics, yukleniyor=yukleniyor)
     def _get_job_description(self, job: Dict[str, Any]) -> str:
         """İşe ait kullanıcı notunu veya açıklamasını bulur."""
-        if not isinstance(job, dict):
-            return ""
+        if not isinstance(job, dict): return ""
         hp = job.get("hyperparams") or {}
         j_id = str(job.get("id") or "").strip()
         r_name = str(hp.get("run_name") or job.get("name") or "").strip()
         user_notes = getattr(self, "_job_user_notes", {})
-        if j_id and j_id in user_notes and user_notes[j_id]:
-            return user_notes[j_id]
-        if r_name and r_name in user_notes and user_notes[r_name]:
-            return user_notes[r_name]
+        if j_id and j_id in user_notes and user_notes[j_id]: return user_notes[j_id]
+        if r_name and r_name in user_notes and user_notes[r_name]: return user_notes[r_name]
         for k in ("description", "notes", "aciklama", "not"):
             val = job.get(k) or hp.get(k)
-            if val and str(val).strip() and str(val).strip() not in ("-", "None", "null"):
-                return str(val).strip()
+            if val and str(val).strip() and str(val).strip() not in ("-", "None", "null"): return str(val).strip()
         return ""
     def _secili_is_not_duzenle(self):
         job = getattr(self, "_jd_son_job", None) or self._secili_is_bul()
@@ -624,22 +520,18 @@ class EvrenIslerMixin:
             x = self.dialog.winfo_rootx() + (self.dialog.winfo_width() // 2) - 230
             y = self.dialog.winfo_rooty() + (self.dialog.winfo_height() // 2) - 140
             dlg.geometry(f"+{max(0, x)}+{max(0, y)}")
-        except Exception:
-            pass
+        except Exception: pass
         tk.Label(dlg, text="📝 Model Eğitim Notu / Açıklaması", font=("Segoe UI", 11, "bold"), fg="#f8fafc", bg="#0b1726").pack(anchor="w", padx=16, pady=(14, 4))
         tk.Label(dlg, text="Bu model karnesinde görüntülenecek açıklama veya notu girin:", font=("Segoe UI", 8), fg="#94a3b8", bg="#0b1726").pack(anchor="w", padx=16, pady=(0, 8))
         txt_e = tk.Text(dlg, height=5, bg="#081b2e", fg="#f8fafc", insertbackground="white", relief="solid", bd=1, highlightthickness=1, highlightcolor="#38bdf8", highlightbackground="#1e3a5f", font=("Segoe UI", 9), wrap="word")
         txt_e.pack(fill="x", padx=16, pady=4)
-        if mevcut_not:
-            txt_e.insert("1.0", mevcut_not)
+        if mevcut_not: txt_e.insert("1.0", mevcut_not)
         bf = tk.Frame(dlg, bg="#0b1726")
         bf.pack(fill="x", padx=16, pady=(10, 14), side="bottom")
         def _kaydet(event=None):
             yeni_not = txt_e.get("1.0", "end").strip()
-            if j_id:
-                self._job_user_notes[j_id] = yeni_not
-            if r_name:
-                self._job_user_notes[r_name] = yeni_not
+            if j_id: self._job_user_notes[j_id] = yeni_not
+            if r_name: self._job_user_notes[r_name] = yeni_not
             self._ayarlari_kaydet(sessiz=True)
             dlg.destroy()
             self._is_detay_metni_guncelle(job, getattr(self, "_jd_son_epoch_metrics", None))
@@ -661,22 +553,19 @@ class EvrenIslerMixin:
             if isinstance(sub_m, dict):
                 norm_sub = self._normalize_metric_dict(sub_m)
                 for mk in ("mAP50", "mAP50_95", "precision", "recall", "f1", "fitness"):
-                    if (mk not in fm or fm[mk] is None) and norm_sub.get(mk) is not None:
-                        fm[mk] = norm_sub[mk]
+                    if (mk not in fm or fm[mk] is None) and norm_sub.get(mk) is not None: fm[mk] = norm_sub[mk]
         if epoch_metrics and isinstance(epoch_metrics, list) and len(epoch_metrics) > 0:
             for em in reversed(epoch_metrics):
                 if isinstance(em, dict):
                     norm_em = self._normalize_metric_dict(em)
                     for mk in ("mAP50", "mAP50_95", "precision", "recall", "f1", "fitness"):
-                        if (mk not in fm or fm[mk] is None) and norm_em.get(mk) is not None:
-                            fm[mk] = norm_em[mk]
+                        if (mk not in fm or fm[mk] is None) and norm_em.get(mk) is not None: fm[mk] = norm_em[mk]
                     for lk in (
                         "val/box_loss", "val_box_loss", "train/box_loss", "box_loss",
                         "val/cls_loss", "val_cls_loss", "train/cls_loss", "cls_loss",
                         "val/dfl_loss", "val_dfl_loss", "train/dfl_loss", "dfl_loss"
                     ):
-                        if lk in em and (lk not in fm or fm[lk] is None):
-                            fm[lk] = em[lk]
+                        if lk in em and (lk not in fm or fm[lk] is None): fm[lk] = em[lk]
         tab = getattr(self, "_jd_active_tab", "ozet")
         if tab == "hp":
             txt = self.txt_jd_sonuc
@@ -690,10 +579,8 @@ class EvrenIslerMixin:
             gosterilen_keys = set()
             for g_idx, (grp_key, grp_title) in enumerate(EVREN_PARAM_GROUPS):
                 grp_specs = [s for s in EVREN_PARAM_SPECS if s["group"] == grp_key]
-                if not grp_specs:
-                    continue
-                if g_idx > 0:
-                    txt.insert("end", "\n")
+                if not grp_specs: continue
+                if g_idx > 0: txt.insert("end", "\n")
                 txt.insert("end", f"{grp_title}\n", "hp_grp")
                 txt.insert("end", "──────────────────────────────────────────\n", "hp_sep")
                 for spec in grp_specs:
@@ -709,17 +596,12 @@ class EvrenIslerMixin:
                     else:
                         val = spec.get("default", "-")
                         var_mi = False
-                    if isinstance(val, list):
-                        val_str = ", ".join(str(x) for x in val) if val else "-"
-                    elif isinstance(val, bool):
-                        val_str = "Açık (True)" if val else "Kapalı (False)"
-                    else:
-                        val_str = str(val)
+                    if isinstance(val, list): val_str = ", ".join(str(x) for x in val) if val else "-"
+                    elif isinstance(val, bool): val_str = "Açık (True)" if val else "Kapalı (False)"
+                    else: val_str = str(val)
                     txt.insert("end", f"{etiket:<34}: ", "hp_key")
-                    if var_mi:
-                        txt.insert("end", f"{val_str}\n", "hp_val")
-                    else:
-                        txt.insert("end", f"{val_str} (varsayılan)\n", "hp_def")
+                    if var_mi: txt.insert("end", f"{val_str}\n", "hp_val")
+                    else: txt.insert("end", f"{val_str} (varsayılan)\n", "hp_def")
             haric = {"run_name", "task", "project_name", "experiment_id", "project_id"}
             ekstra_keys = [k for k in sorted(hp.keys()) if k not in gosterilen_keys and k not in haric]
             if ekstra_keys:
@@ -751,10 +633,8 @@ class EvrenIslerMixin:
                 txt.insert("end", f"{v}\n", val_tag)
             _hdr("📝 Model Eğitimi Açıklaması / Notu")
             aciklama = self._get_job_description(job)
-            if aciklama:
-                txt.insert("end", f"  {aciklama}\n\n", "k_note")
-            else:
-                txt.insert("end", "  (Bu model için özel bir açıklama eklenmedi)\n\n", "k_note_empty")
+            if aciklama: txt.insert("end", f"  {aciklama}\n\n", "k_note")
+            else: txt.insert("end", "  (Bu model için özel bir açıklama eklenmedi)\n\n", "k_note_empty")
             _hdr("📅 Oluşturma & Temel Bilgiler")
             tarih_ham = job.get("created_at") or job.get("started_at") or job.get("updated_at")
             tarih_str = self._format_tarih_str(tarih_ham)
@@ -769,8 +649,7 @@ class EvrenIslerMixin:
             ver_tag = job.get("version_tag") or job.get("dataset_version_tag") or "-"
             ds_ver = f"{ds_name} (v{ver_tag})" if ver_tag and ver_tag != "-" else ds_name
             _row("Veri Seti", str(ds_ver))
-            if job.get("item_count") is not None:
-                _row("Toplam Görsel", f"{job.get('item_count'):,} Görsel")
+            if job.get("item_count") is not None: _row("Toplam Görsel", f"{job.get('item_count'):,} Görsel")
             st_raw = job.get("status") or "-"
             durum_map = {
                 "COMPLETED": "✅ Tamamlandı",
@@ -792,37 +671,27 @@ class EvrenIslerMixin:
                     dur_h = dur_m // 60
                     dur_m = dur_m % 60
                     dur_txt = f"{dur_h} saat {dur_m} dk"
-                else:
-                    dur_txt = f"{dur_m} dk {dur_s} sn"
-            elif job.get("actual_gpu_hours"):
-                dur_txt = f"{float(job['actual_gpu_hours']):.2f} GPU saati"
+                else: dur_txt = f"{dur_m} dk {dur_s} sn"
+            elif job.get("actual_gpu_hours"): dur_txt = f"{float(job['actual_gpu_hours']):.2f} GPU saati"
             _row("Eğitim Süresi", dur_txt)
             gpu_c = job.get("gpu_count", 1)
             _row("GPU Donanımı", f"{gpu_c}x GPU Kümesi")
             cr = job.get("actual_cr") if job.get("actual_cr") is not None else job.get("estimated_cr")
-            if cr is not None:
-                _row("Harcanan Kredi", f"{float(cr):.2f} CR")
+            if cr is not None: _row("Harcanan Kredi", f"{float(cr):.2f} CR")
             txt.insert("end", "\n")
             _hdr("🏆 Başarı & Performans Derecesi")
             m50_v = fm.get("mAP50")
             if m50_v is not None:
                 v_val = float(m50_v) * 100 if float(m50_v) <= 1.0 else float(m50_v)
-                if v_val >= 90:
-                    kalite_notu = f"⭐ Mükemmel Başarı (%{v_val:.1f})"
-                elif v_val >= 75:
-                    kalite_notu = f"🟢 Çok İyi Başarı (%{v_val:.1f})"
-                elif v_val >= 50:
-                    kalite_notu = f"🟡 Orta Düzey (%{v_val:.1f})"
-                else:
-                    kalite_notu = f"🟠 Geliştirilmeli (%{v_val:.1f})"
-            else:
-                kalite_notu = "⏳ Eğitiliyor / Henüz Değerlendirilmedi"
+                if v_val >= 90: kalite_notu = f"⭐ Mükemmel Başarı (%{v_val:.1f})"
+                elif v_val >= 75: kalite_notu = f"🟢 Çok İyi Başarı (%{v_val:.1f})"
+                elif v_val >= 50: kalite_notu = f"🟡 Orta Düzey (%{v_val:.1f})"
+                else: kalite_notu = f"🟠 Geliştirilmeli (%{v_val:.1f})"
+            else: kalite_notu = "⏳ Eğitiliyor / Henüz Değerlendirilmedi"
             _row("Genel Başarı", kalite_notu, "k_val_accent")
             if fm.get("fitness") is not None:
-                try:
-                    _row("Fitness Skoru", f"{float(fm['fitness']):.4f}")
-                except Exception:
-                    pass
+                try: _row("Fitness Skoru", f"{float(fm['fitness']):.4f}")
+                except Exception: pass
             losses = []
             for lk, ltitle in [
                 ("val/box_loss", "Val Box"), ("val_box_loss", "Val Box"), ("train/box_loss", "Train Box"), ("box_loss", "Box"),
@@ -830,31 +699,23 @@ class EvrenIslerMixin:
                 ("val/dfl_loss", "Val DFL"), ("val_dfl_loss", "Val DFL"), ("train/dfl_loss", "Train DFL"), ("dfl_loss", "DFL"),
             ]:
                 if lk in fm and fm[lk] is not None:
-                    try:
-                        losses.append(f"{ltitle}: {float(fm[lk]):.4f}")
-                    except Exception:
-                        pass
+                    try: losses.append(f"{ltitle}: {float(fm[lk]):.4f}")
+                    except Exception: pass
             if losses:
                 txt.insert("end", "\n  📉 Model Kayıp Değerleri (Losses):\n", "k_sec_hdr")
                 txt.insert("end", "  • " + "  ·  ".join(losses[:3]) + "\n", "k_loss")
-                if len(losses) > 3:
-                    txt.insert("end", "  • " + "  ·  ".join(losses[3:6]) + "\n", "k_loss")
+                if len(losses) > 3: txt.insert("end", "  • " + "  ·  ".join(losses[3:6]) + "\n", "k_loss")
             per_cls = fm.get("per_class") or {}
             if isinstance(per_cls, dict) and per_cls:
                 txt.insert("end", "\n  🏷️ Sınıf Bazlı Detaylı Başarı:\n", "k_sec_hdr")
                 for cname, cvals in per_cls.items():
                     if isinstance(cvals, dict):
                         parts = []
-                        if "ap50" in cvals or "mAP50" in cvals:
-                            parts.append(f"mAP@50: {self._pct_str(cvals.get('ap50') or cvals.get('mAP50'))}")
-                        if "ap" in cvals or "mAP50_95" in cvals:
-                            parts.append(f"mAP@50-95: {self._pct_str(cvals.get('ap') or cvals.get('mAP50_95'))}")
-                        if "precision" in cvals or "p" in cvals:
-                            parts.append(f"Precision: {self._pct_str(cvals.get('precision') or cvals.get('p'))}")
-                        if "recall" in cvals or "r" in cvals:
-                            parts.append(f"Recall: {self._pct_str(cvals.get('recall') or cvals.get('r'))}")
-                        if "f1" in cvals:
-                            parts.append(f"F1: {self._pct_str(cvals.get('f1'))}")
+                        if "ap50" in cvals or "mAP50" in cvals: parts.append(f"mAP@50: {self._pct_str(cvals.get('ap50') or cvals.get('mAP50'))}")
+                        if "ap" in cvals or "mAP50_95" in cvals: parts.append(f"mAP@50-95: {self._pct_str(cvals.get('ap') or cvals.get('mAP50_95'))}")
+                        if "precision" in cvals or "p" in cvals: parts.append(f"Precision: {self._pct_str(cvals.get('precision') or cvals.get('p'))}")
+                        if "recall" in cvals or "r" in cvals: parts.append(f"Recall: {self._pct_str(cvals.get('recall') or cvals.get('r'))}")
+                        if "f1" in cvals: parts.append(f"F1: {self._pct_str(cvals.get('f1'))}")
                         sub_str = "  ·  ".join(parts) if parts else self._pct_str(cvals.get("ap50"))
                         txt.insert("end", f"  • {cname:<14}: ", "k_key")
                         txt.insert("end", f"{sub_str}\n", "k_val")
@@ -866,8 +727,7 @@ class EvrenIslerMixin:
                 eplast_map = self._pct_str(last_ep.get("mAP50"))
                 son_no = last_ep.get('epoch', len(epoch_metrics))
                 txt.insert("end", f"  • İlk Ep: mAP@50={ep1_map}  ➔  Son Ep ({son_no}): mAP@50={eplast_map}\n", "k_val")
-            if job.get("error_message"):
-                txt.insert("end", f"\n⚠️ Hata Detayı: {job['error_message']}\n", "k_err")
+            if job.get("error_message"): txt.insert("end", f"\n⚠️ Hata Detayı: {job['error_message']}\n", "k_err")
             txt.config(state="disabled")
             return
     def _yeni_deney_diyalogu(self):
@@ -885,8 +745,7 @@ class EvrenIslerMixin:
         frm.pack(fill="both", expand=True)
         frm.columnconfigure(1, weight=1)
         p_var = tk.StringVar(value=self._projects[0]["name"])
-        if self.exp_project_var.get() != "Tüm Projeler":
-            p_var.set(self.exp_project_var.get())
+        if self.exp_project_var.get() != "Tüm Projeler": p_var.set(self.exp_project_var.get())
         ad_var = tk.StringVar()
         hip_var = tk.StringVar()
         acik_var = tk.StringVar()
@@ -904,8 +763,7 @@ class EvrenIslerMixin:
                 messagebox.showwarning("Eksik Bilgi", "Lütfen deney adını girin.", parent=win)
                 return
             proj = next((p for p in self._projects if p["name"] == p_var.get()), None)
-            if not proj:
-                return
+            if not proj: return
             acik_deger = acik_var.get()
             hip_deger = hip_var.get()
             def _w():
@@ -914,15 +772,13 @@ class EvrenIslerMixin:
                         proj["id"], ad, description=acik_deger, hypothesis=hip_deger,
                     )
                     def _u():
-                        if created.get("id"):
-                            self._selected_experiment_id = created["id"]
+                        if created.get("id"): self._selected_experiment_id = created["id"]
                         win.destroy()
                         self._deneyleri_yukle()
                         self._log_ekle(f"Yeni EVREN deneyi oluşturuldu: {ad}")
                     self.dialog.after(0, _u)
-                except Exception as exc:
-                    self.dialog.after(0, lambda err=exc: messagebox.showerror("Deney Oluşturulamadı", str(err), parent=win))
-            threading.Thread(target=_w, daemon=True).start()
+                except Exception as exc: self.dialog.after(0, lambda err=exc: messagebox.showerror("Deney Oluşturulamadı", str(err), parent=win))
+            self._arkaplanda(_w)
         btn_b = tk.Frame(frm, bg=BG_KART)
         btn_b.grid(row=4, column=0, columnspan=2, sticky="ew", pady=(16, 0))
         tk.Button(btn_b, text="İptal", bg="#334155", fg="white", relief="flat", padx=14, pady=6, command=win.destroy).pack(side="left")

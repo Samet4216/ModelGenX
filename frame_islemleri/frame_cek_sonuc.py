@@ -12,17 +12,12 @@ def benzersiz_cikti_yolu(ana_klasor, drive_hedef=None):
     sayac = 1
     while True:
         yerel_var = False
-        try:
-            yerel_var = (ana_klasor / f"POYRAZ_{sayac}").exists()
-        except OSError:
-            pass
+        try: yerel_var = (ana_klasor / f"POYRAZ_{sayac}").exists()
+        except OSError: pass
         drive_var = False
-        try:
-            drive_var = drive_hedef.is_dir() and (drive_hedef / f"POYRAZ_{sayac}").exists()
-        except OSError:
-            drive_var = False
-        if not yerel_var and not drive_var:
-            break
+        try: drive_var = drive_hedef.is_dir() and (drive_hedef / f"POYRAZ_{sayac}").exists()
+        except OSError: drive_var = False
+        if not yerel_var and not drive_var: break
         sayac += 1
     return ana_klasor / f"POYRAZ_{sayac}"
 def klasorleri_ziple(cikti_yolu, kisi_hedefleri, log=None):
@@ -44,8 +39,7 @@ def drive_aktarimi(cikti_yolu, drive_hedef=None, log=None):
     try:
         cikti_yolu = Path(cikti_yolu)
         raw_hedef = drive_hedef or config.get_drive_hedef()
-        if not raw_hedef:
-            return None
+        if not raw_hedef: return None
         drive_hedef = Path(raw_hedef)
         if not drive_hedef.parent.exists() or not drive_hedef.parent.is_dir():
             if log: log(f"[UYARI] Google Drive yolu bulunamadı: {drive_hedef}")

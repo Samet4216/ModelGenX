@@ -199,12 +199,10 @@ class TerminalPanel(ctk.CTkFrame):
         self.textbox.tag_config("grp_header", foreground="#F1F5F9", spacing1=1, spacing3=2)
     def _classify_entry(self, entry):
         """Log girdisinin benzerlik anahtarını ve akordeon başlık özetini üretir."""
-        if entry.get("type") == "separator":
-            return "SEP_GIRIS_YAPILDI", "GİRİŞ YAPILDI - Oturum Başlangıçları"
+        if entry.get("type") == "separator": return "SEP_GIRIS_YAPILDI", "GİRİŞ YAPILDI - Oturum Başlangıçları"
         level = entry.get("level", "BİL")
         text = entry.get("text", "").strip()
-        if "modülü henüz eklenmedi" in text:
-            return f"{level}::MODUL_NOT_ADDED", "'Eklenecek' modülü henüz eklenmedi"
+        if "modülü henüz eklenmedi" in text: return f"{level}::MODUL_NOT_ADDED", "'Eklenecek' modülü henüz eklenmedi"
         m_dl = re.search(
             r"^(.*?)(?:\s*-\s*(?:P\.\d+|Part\s*\d+|Bölüm\s*\d+).*?)?\s+indiriliyor(?:\.\.\.)?$",
             text,
@@ -221,10 +219,8 @@ class TerminalPanel(ctk.CTkFrame):
         if m_dld:
             prefix = m_dld.group(1).strip()
             return f"{level}::DLD::{prefix}", f"{prefix}... indirildi"
-        if "HTTP 403" in text or "alternatif akis" in text or "alternatif akış" in text:
-            return f"{level}::STREAM_RETRY", "HTTP 403 / Alternatif akış deneniyor"
-        if "bulut senkronizasyonu" in text or "Roboflow" in text:
-            return f"{level}::CLOUD_SYNC", "Bulut senkronizasyon bildirimleri"
+        if "HTTP 403" in text or "alternatif akis" in text or "alternatif akış" in text: return f"{level}::STREAM_RETRY", "HTTP 403 / Alternatif akış deneniyor"
+        if "bulut senkronizasyonu" in text or "Roboflow" in text: return f"{level}::CLOUD_SYNC", "Bulut senkronizasyon bildirimleri"
         norm = re.sub(r"['\"`][^'\"`]+['\"`]", "<DEĞER>", text)
         norm = re.sub(
             r"\b\d+(?:[\.,]\d+)?(?:\s*(?:MB|GB|KB|B|px|%|sn|fps|ms))?\b",
@@ -234,8 +230,7 @@ class TerminalPanel(ctk.CTkFrame):
         )
         norm = re.sub(r"\s+", " ", norm).strip()
         summary = norm.replace("<DEĞER>", "").replace("#", "").strip(" :·-|")
-        if len(summary) < 5:
-            summary = text[:45] + ("..." if len(text) > 45 else "")
+        if len(summary) < 5: summary = text[:45] + ("..." if len(text) > 45 else "")
         return f"{level}::{norm}", summary
     def _add_entry_to_groups(self, entry):
         """Girdiyi mevcut son gruba veya yeni bir benzerlik grubuna ekler."""
@@ -258,8 +253,7 @@ class TerminalPanel(ctk.CTkFrame):
             "type": entry.get("type", "log"),
         }
         self._groups.append(new_group)
-        if len(self._groups) > self.MAX_LINES:
-            self._groups.pop(0)
+        if len(self._groups) > self.MAX_LINES: self._groups.pop(0)
         return new_group
     def _toggle_group(self, group_id):
         """Akordeon grubunun açık/kapalı durumunu değiştirir ve görünümü günceller."""
@@ -274,8 +268,7 @@ class TerminalPanel(ctk.CTkFrame):
         try:
             scroll_pos = self.textbox._textbox.yview()
             was_at_bottom = scroll_pos[1] >= 0.98 if scroll_pos else True
-        except Exception:
-            was_at_bottom = True
+        except Exception: was_at_bottom = True
         self.textbox.configure(state="normal")
         self.textbox.delete("1.0", "end")
         for group in self._groups:
@@ -289,8 +282,7 @@ class TerminalPanel(ctk.CTkFrame):
                     or query in it.get("text", "").lower()
                     or query in group["summary"].lower()
                 ]
-                if not matched_items:
-                    continue
+                if not matched_items: continue
                 is_expanded = True
                 display_items = matched_items
             else:
@@ -373,18 +365,14 @@ class TerminalPanel(ctk.CTkFrame):
                     self.textbox.insert("end", f"[{it_time}] ", "time")
                     self.textbox.insert("end", f"{cfg['badge']} ", f"{cfg['tag']}_badge")
                     self.textbox.insert("end", f"{it_text}{repeat_str}\n", f"{cfg['tag']}_text")
-        if was_at_bottom:
-            self.textbox.see("end")
+        if was_at_bottom: self.textbox.see("end")
         else:
-            try:
-                self.textbox._textbox.yview_moveto(scroll_pos[0])
-            except Exception:
-                pass
+            try: self.textbox._textbox.yview_moveto(scroll_pos[0])
+            except Exception: pass
         self.textbox.configure(state="disabled")
     def add_session_separator(self, dt_str=None):
         """Uygulama açıldığında veya yeniden başlatıldığında belirgin oturum ayracı ekler."""
-        if not dt_str:
-            dt_str = datetime.now().strftime("%d.%m.%Y %H:%M")
+        if not dt_str: dt_str = datetime.now().strftime("%d.%m.%Y %H:%M")
         border = "=" * 38
         entry = {
             "type": "separator",
@@ -393,26 +381,21 @@ class TerminalPanel(ctk.CTkFrame):
             "raw": f"{border}\n  GİRİŞ YAPILDI - {dt_str}\n{border}",
         }
         self._log_history.append(entry)
-        if len(self._log_history) > self.MAX_LINES:
-            self._log_history.pop(0)
+        if len(self._log_history) > self.MAX_LINES: self._log_history.pop(0)
         self._add_entry_to_groups(entry)
         self._schedule_render()
         self._persist_entry(entry)
     def _load_persistent_history(self):
         """Uygulama açıldığında önceki oturumların loglarını dosyadan okuyup gürültüyü ayıklayarak yükler."""
-        if not self._log_history_file.exists():
-            return
+        if not self._log_history_file.exists(): return
         try:
-            with open(self._log_history_file, "r", encoding="utf-8") as f:
-                lines = f.readlines()
-            if len(lines) > self.MAX_LINES:
-                lines = lines[-self.MAX_LINES:]
+            with open(self._log_history_file, "r", encoding="utf-8") as f: lines = f.readlines()
+            if len(lines) > self.MAX_LINES: lines = lines[-self.MAX_LINES:]
             temiz_satirlar = []
             degisti = False
             for line in lines:
                 line = line.strip()
-                if not line:
-                    continue
+                if not line: continue
                 try:
                     entry = json.loads(line)
                     if entry.get("type") != "separator" and self._is_noisy_log(
@@ -423,44 +406,34 @@ class TerminalPanel(ctk.CTkFrame):
                     self._log_history.append(entry)
                     self._add_entry_to_groups(entry)
                     temiz_satirlar.append(json.dumps(entry, ensure_ascii=False))
-                except Exception:
-                    pass
+                except Exception: pass
             if degisti:
                 try:
                     icerik = ("\n".join(temiz_satirlar) + "\n") if temiz_satirlar else ""
                     self._log_history_file.write_text(icerik, encoding="utf-8")
-                except Exception:
-                    pass
+                except Exception: pass
             self._render_all()
-        except Exception:
-            pass
+        except Exception: pass
     def _start_disk_writer(self):
         """Logları arka planda bağımsız bir thread üzerinden diske yazar, GUI donmaz."""
         def _writer():
             while True:
                 try:
                     entry = self._disk_queue.get()
-                    if entry is None:
-                        break
-                    with open(self._log_history_file, "a", encoding="utf-8") as f:
-                        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+                    if entry is None: break
+                    with open(self._log_history_file, "a", encoding="utf-8") as f: f.write(json.dumps(entry, ensure_ascii=False) + "\n")
                     self._disk_queue.task_done()
-                except Exception:
-                    pass
+                except Exception: pass
         threading.Thread(target=_writer, daemon=True).start()
     def _persist_entry(self, entry):
         """Log girdisini arka plan kuyruğuna atar; disk yazma gecikmesini sıfırlar."""
-        try:
-            self._disk_queue.put_nowait(entry)
-        except Exception:
-            pass
+        try: self._disk_queue.put_nowait(entry)
+        except Exception: pass
     def _schedule_render(self, delay_ms=35):
         """Yoğun log akışlarında (video indirme, frame çekme vb.) arayüzün donmaması için renderı debounceler."""
         if self._render_job is None:
-            try:
-                self._render_job = self.after(delay_ms, self._do_scheduled_render)
-            except Exception:
-                self._render_all()
+            try: self._render_job = self.after(delay_ms, self._do_scheduled_render)
+            except Exception: self._render_all()
     def _do_scheduled_render(self):
         self._render_job = None
         self._render_all()
@@ -474,29 +447,20 @@ class TerminalPanel(ctk.CTkFrame):
             "sis": "SİS", "sys": "SİS", "cmd": "SİS", "sistem": "SİS",
             "dty": "DTY", "detay": "DTY", "trace": "DTY",
         }
-        if explicit_tag and str(explicit_tag).lower() in tag_map:
-            return tag_map[str(explicit_tag).lower()]
-        if explicit_tag and explicit_tag.upper() in LEVEL_CONFIG:
-            return explicit_tag.upper()
+        if explicit_tag and str(explicit_tag).lower() in tag_map: return tag_map[str(explicit_tag).lower()]
+        if explicit_tag and explicit_tag.upper() in LEVEL_CONFIG: return explicit_tag.upper()
         msg_upper = str(message).upper()
-        if "RECOVERABLE" in msg_upper or "MULTI-CONTEXT" in msg_upper:
-            return "BİL"
-        if any(w in msg_upper for w in ("[!!]", "HATA", "ERR", "KRİTİK", "BAŞARISIZ", "FAILED", "EXCEPTION", "✗")):
-            return "HTA"
-        if any(w in msg_upper for w in ("[WARN]", "UYAR", "WARNING", "DİKKAT", "!")):
-            return "UYR"
-        if any(w in msg_upper for w in ("[OK]", "BAŞARILI", "BAŞARIYLA", "SUCCESS", "✓", "TAMAMLANDI", "BİTTİ")):
-            return "BAŞ"
-        if any(w in msg_upper for w in (">>", "SİS", "SYS", "BAŞLAT", "START")):
-            return "SİS"
-        if any(w in msg_upper for w in ("DETAY", "TRACE", "DEBUG")):
-            return "DTY"
+        if "RECOVERABLE" in msg_upper or "MULTI-CONTEXT" in msg_upper: return "BİL"
+        if any(w in msg_upper for w in ("[!!]", "HATA", "ERR", "KRİTİK", "BAŞARISIZ", "FAILED", "EXCEPTION", "✗")): return "HTA"
+        if any(w in msg_upper for w in ("[WARN]", "UYAR", "WARNING", "DİKKAT", "!")): return "UYR"
+        if any(w in msg_upper for w in ("[OK]", "BAŞARILI", "BAŞARIYLA", "SUCCESS", "✓", "TAMAMLANDI", "BİTTİ")): return "BAŞ"
+        if any(w in msg_upper for w in (">>", "SİS", "SYS", "BAŞLAT", "START")): return "SİS"
+        if any(w in msg_upper for w in ("DETAY", "TRACE", "DEBUG")): return "DTY"
         return "BİL"
     @staticmethod
     def _is_noisy_log(text):
         """Gereksiz, spam ve tekrarlayan ara log mesajlarını tespit eder."""
-        if not text:
-            return True
+        if not text: return True
         lower_msg = str(text).strip().lower().replace("\u0307", "")
         kesin_gurultu = (
             "[editor] kare reddedildi",
@@ -520,12 +484,9 @@ class TerminalPanel(ctk.CTkFrame):
             "ping",
             "heartbeat",
         )
-        if any(kalip in lower_msg for kalip in kesin_gurultu):
-            return True
-        if lower_msg.startswith("[ilerleme]"):
-            return True
-        if len(lower_msg) >= 10 and set(lower_msg) == {"="}:
-            return True
+        if any(kalip in lower_msg for kalip in kesin_gurultu): return True
+        if lower_msg.startswith("[ilerleme]"): return True
+        if len(lower_msg) >= 10 and set(lower_msg) == {"="}: return True
         if (
             lower_msg.startswith(">>")
             or "yükleniyor..." in lower_msg
@@ -545,16 +506,13 @@ class TerminalPanel(ctk.CTkFrame):
         return False
     def write(self, message, tag=None):
         """Yeni bir log satırı yazar, gereksizleri eler, benzerleri gruplar."""
-        if not message:
-            return
+        if not message: return
         msg_str = str(message).strip()
-        if self._is_noisy_log(msg_str):
-            return
+        if self._is_noisy_log(msg_str): return
         time_str = datetime.now().strftime("%H:%M:%S")
         level = self._parse_level(message, tag)
         clean_text = mesaji_temizle(message)
-        if not clean_text:
-            return
+        if not clean_text: return
         if (
             self._log_history
             and self._log_history[-1].get("type") == "log"
@@ -578,8 +536,7 @@ class TerminalPanel(ctk.CTkFrame):
             "repeat_count": 1,
         }
         self._log_history.append(entry)
-        if len(self._log_history) > self.MAX_LINES:
-            self._log_history.pop(0)
+        if len(self._log_history) > self.MAX_LINES: self._log_history.pop(0)
         self._add_entry_to_groups(entry)
         self._schedule_render()
         self._persist_entry(entry)
@@ -596,15 +553,12 @@ class TerminalPanel(ctk.CTkFrame):
         self.textbox.delete("1.0", "end")
         self.textbox.configure(state="disabled")
         try:
-            if self._log_history_file.exists():
-                self._log_history_file.write_text("", encoding="utf-8")
-        except Exception:
-            pass
+            if self._log_history_file.exists(): self._log_history_file.write_text("", encoding="utf-8")
+        except Exception: pass
         self.add_session_separator()
     def export_logs(self):
         """Tüm log geçmişini düz metin olarak dışa aktarır."""
-        if not self._log_history:
-            return
+        if not self._log_history: return
         path = filedialog.asksaveasfilename(
             title="Logları Kaydet",
             defaultextension=".txt",
@@ -613,29 +567,23 @@ class TerminalPanel(ctk.CTkFrame):
         if path:
             try:
                 with open(path, "w", encoding="utf-8") as f:
-                    for entry in self._log_history:
-                        f.write(entry.get("raw", "") + "\n")
+                    for entry in self._log_history: f.write(entry.get("raw", "") + "\n")
                 self.write(f"Loglar başarıyla kaydedildi: {path}", "BAŞ")
-            except Exception as e:
-                self.write(f"Log kaydetme hatası: {e}", "HTA")
-    def _handle_clicked(self):
-        self.toggle()
+            except Exception as e: self.write(f"Log kaydetme hatası: {e}", "HTA")
+    def _handle_clicked(self): self.toggle()
     def scroll_to_bottom(self):
         """Log ekranini en son loga (en alta) kaydirir."""
         def _do_scroll():
             try:
                 if hasattr(self, 'textbox') and self.textbox:
                     self.textbox.see('end')
-                    if hasattr(self.textbox, '_textbox'):
-                        self.textbox._textbox.yview_moveto(1.0)
-            except Exception:
-                pass
+                    if hasattr(self.textbox, '_textbox'): self.textbox._textbox.yview_moveto(1.0)
+            except Exception: pass
         _do_scroll()
         try:
             self.after(30, _do_scroll)
             self.after(120, _do_scroll)
-        except Exception:
-            pass
+        except Exception: pass
     def toggle(self):
         """Paneli animasyonsuz, sıfır gecikmeyle anında açar veya kapatır."""
         self.set_open(not self._target_open)
@@ -655,7 +603,5 @@ class TerminalPanel(ctk.CTkFrame):
             self.handle_btn.configure(text="◀")
             self.lift()
         if self.on_toggle:
-            try:
-                self.on_toggle(self.is_open)
-            except TypeError:
-                self.on_toggle()
+            try: self.on_toggle(self.is_open)
+            except TypeError: self.on_toggle()

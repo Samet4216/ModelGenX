@@ -80,13 +80,10 @@ class OrtakVideoGecmisi:
                     time.sleep(1.0)
                     continue
                 hata_metni = str(hata)
-                if "11001" in hata_metni or "getaddrinfo" in hata_metni:
-                    raise OrtakGecmisHatasi("İnternet veya DNS bağlantısı kurulamadı. Ağ bağlantınızı kontrol edip tekrar deneyin.") from hata
-                if "timed out" in hata_metni:
-                    raise OrtakGecmisHatasi("Bağlantı zaman aşımına uğradı. Lütfen tekrar deneyin.") from hata
+                if "11001" in hata_metni or "getaddrinfo" in hata_metni: raise OrtakGecmisHatasi("İnternet veya DNS bağlantısı kurulamadı. Ağ bağlantınızı kontrol edip tekrar deneyin.") from hata
+                if "timed out" in hata_metni: raise OrtakGecmisHatasi("Bağlantı zaman aşımına uğradı. Lütfen tekrar deneyin.") from hata
                 raise OrtakGecmisHatasi(f"Ortak geçmişe bağlanılamadı: {hata}") from hata
-        if son_hata:
-            raise OrtakGecmisHatasi(f"Ortak geçmişe bağlanılamadı: {son_hata}") from son_hata
+        if son_hata: raise OrtakGecmisHatasi(f"Ortak geçmişe bağlanılamadı: {son_hata}") from son_hata
     def giris_yap(self, email, sifre):
         _, veri = self._istek(
             "/auth/v1/token?grant_type=password", "POST",
@@ -148,18 +145,15 @@ class OrtakVideoGecmisi:
         if durum == 409:
             mevcut = self.video_kaydi(video_id)
             if mevcut and mevcut.get("status") == "pending":
-                if mevcut.get("claimed_by") == self.user_id:
-                    return True, mevcut
+                if mevcut.get("claimed_by") == self.user_id: return True, mevcut
                 try:
                     self.kaydi_sil(video_id)
                     durum2, veri2 = self._istek(
                         "/rest/v1/video_registry", "POST",
                         {"video_id": video_id, "source_url": url, "status": "pending", "claimed_by": self.user_id},
                         token=self._token(), tercih="return=representation",)
-                    if durum2 == 201 and veri2:
-                        return True, veri2[0]
-                except Exception:
-                    pass
+                    if durum2 == 201 and veri2: return True, veri2[0]
+                except Exception: pass
             return False, mevcut
         if durum != 201 or not veri: raise OrtakGecmisHatasi("Video ortak listede ayirtilamadi.")
         return True, veri[0]
@@ -190,8 +184,7 @@ class OrtakVideoGecmisi:
             for vid in (video_idler or [])
             if vid and VIDEO_ID_DESENI.fullmatch(str(vid).strip())
         ]
-        if not temiz_idler:
-            return set()
+        if not temiz_idler: return set()
         silinenler = set()
         for i in range(0, len(temiz_idler), 50):
             grup = temiz_idler[i:i + 50]
@@ -205,19 +198,16 @@ class OrtakVideoGecmisi:
                 )
                 if isinstance(veri, list):
                     for satir in veri:
-                        if isinstance(satir, dict) and satir.get("video_id"):
-                            silinenler.add(satir["video_id"])
+                        if isinstance(satir, dict) and satir.get("video_id"): silinenler.add(satir["video_id"])
             except Exception:
                 for vid in grup:
                     try:
                         self.kaydi_sil(vid)
                         silinenler.add(vid)
-                    except Exception:
-                        pass
+                    except Exception: pass
         return silinenler
     def gecmisi_getir(self):
-        if not self.bagli:
-            return []
+        if not self.bagli: return []
         kayitlar, sayfa = [], 0
         while True:
             _, parca = self._istek(
@@ -228,8 +218,7 @@ class OrtakVideoGecmisi:
             if len(parca) < 500: return kayitlar
             sayfa += 1
     def bekleyen_kayitlarim(self):
-        if not self.bagli:
-            return []
+        if not self.bagli: return []
         user_param = quote(str(self.user_id or ""))
         _, kayitlar = self._istek(
             "/rest/v1/video_registry?select=video_id&status=eq.pending"

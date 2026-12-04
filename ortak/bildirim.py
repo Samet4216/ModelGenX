@@ -18,8 +18,7 @@ def masaustu_bildirim_gonder(baslik: str, mesaj: str, durum: str = "info"):
                 timeout=8
             )
             basarili = True
-        except Exception:
-            pass
+        except Exception: pass
         if not basarili and sys.platform.startswith("win"):
             try:
                 temiz_baslik = str(baslik).replace("'", " ").replace('"', ' ').replace("\n", " ")[:60]
@@ -41,8 +40,7 @@ def masaustu_bildirim_gonder(baslik: str, mesaj: str, durum: str = "info"):
                     timeout=5
                 )
                 basarili = True
-            except Exception:
-                pass
+            except Exception: pass
     threading.Thread(target=_worker, daemon=True).start()
 if __name__ == "__main__":
     masaustu_bildirim_gonder("EVREN AI - Model Başarılı", "Eğitim tamamlandı! mAP@50: %91.5")

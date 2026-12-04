@@ -1,91 +1,75 @@
-# 🐺 ModelGenX — Masaüstü Veri Seti Üretim, AI Video Madenciliği & EVREN Eğitim Platformu
+# 🐺 ModelGenX v4.1 Premium — Masaüstü Veri Seti Üretim, Analiz, EVREN MLOps & Hailo-8 HEF Platformu
 
 <div align="center">
 
-![ModelGenX Banner](resimler/logo.png)
+![ModelGenX Banner](docs/images/logo.png)
 
-[![Python Sürümü](https://img.shields.io/badge/Python-3.10%20%7C%203.11-38bdf8?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Sürüm](https://img.shields.io/badge/Sürüm-v4.1%20Premium-38bdf8?style=for-the-badge)](baslat.py)
+[![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%2B-0284c7?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Arayüz](https://img.shields.io/badge/Arayüz-CustomTkinter%20OLED%20Dark-be123c?style=for-the-badge&logo=tkinter&logoColor=white)](https://github.com/TomSchimansky/CustomTkinter)
-[![YOLO Desteği](https://img.shields.io/badge/YOLO-v8%20%2F%20v11%20%2F%20v26%20Ready-10b981?style=for-the-badge&logo=ultralytics&logoColor=white)](https://docs.ultralytics.com/)
-[![Bulut Senkronu](https://img.shields.io/badge/Bulut-Supabase%20Sync-0284c7?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
-[![EVREN AI](https://img.shields.io/badge/EVREN%20AI-H200%20GPU%20API-f59e0b?style=for-the-badge)](https://evren.ssyz.org.tr)
-[![Lisans](https://img.shields.io/badge/Lisans-MIT-a855f7?style=for-the-badge)](LICENSE)
+[![YOLO](https://img.shields.io/badge/YOLO-v8%20%2F%20v9%20%2F%20v10%20%2F%20v11%20%2F%20v26-10b981?style=for-the-badge&logo=ultralytics&logoColor=white)](https://docs.ultralytics.com/)
+[![Supabase](https://img.shields.io/badge/Bulut-Supabase%20Sync-059669?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
+[![EVREN AI](https://img.shields.io/badge/EVREN%20AI-H200%20GPU%20MLOps-f59e0b?style=for-the-badge)](https://evren.ssyz.org.tr)
+[![Hailo-8](https://img.shields.io/badge/Hailo--8-26%20TOPS%20HEF-64748b?style=for-the-badge)](https://hailo.ai/)
 
-**ModelGenX**, bilgisayarlı görü (Computer Vision) araştırmacıları ve İHA/havacılık yapay zeka ekipleri için; **çok iş parçacıklı video indirme**, **sıralı kişi kotası dağıtımlı hassas kare çıkarma**, **tek hedef/uçak filtreli GPU batch konsensüs etiketleme & Active Learning düzenleyicisi**, **çift model senkron benchmark**, **pHash & SSIM mükerrer temizliği**, **3'lü veri seti sağlık ısı haritaları** ve **EVREN AI Platformu (H200 GPU kümesi & Deney Yönetimi)** entegrasyonunu tek bir yüksek performanslı masaüstü arayüzünde birleştiren uçtan uca veri mühendisliği platformudur.
+**ModelGenX**, bilgisayarlı görü (Computer Vision) ekipleri ve İHA / savunma sanayii yapay zeka geliştiricileri için uçtan uca tasarlanmış modüler bir masaüstü veri mühendisliği ve MLOps platformudur. **4 kanallı paralel video indirme**, **Supabase ortak video geçmişi**, **kişi kotalı & canlı önizlemeli kare çıkarma**, **5 tematik slaytlı veri seti sağlık analizi**, **pHash & SSIM mükerrer temizleme**, **EVREN AI (H200 GPU kümesi, deney ve VS karşılaştırma)** ve **POYRAZ PyTorch (`.pt`) → Hailo-8 (`.hef`) 26 TOPS otonom dönüştürücü** araçlarını tek bir OLED koyu tema arayüzünde birleştirir.
 
 </div>
 
 ---
 
 ## 📌 İçindekiler
-- [🎯 Proje Vizyonu ve Çekirdek İlkeler](#-proje-vizyonu-ve-çekirdek-i̇lkeler)
-- [🖥️ Ana Sayfa, Arayüz Mimarisi & Akıllı Terminal](#️-ana-sayfa-arayüz-mimarisi--akıllı-terminal)
-  - [Üst Bar, Kategori Kartları & OLED Tema](#üst-bar-kategori-kartları--oled-tema)
-  - [Durum Koruyucu Çoklu Görünüm (PanelHost Multi-View)](#durum-koruyucu-çoklu-görünüm-panelhost-multi-view)
-  - [Animasyonlu Akıllı Canlı Log Paneli (TerminalPanel)](#animasyonlu-akıllı-canlı-log-paneli-terminalpanel)
+- [🎯 Proje Vizyonu ve Temel İlkeler](#-proje-vizyonu-ve-temel-i̇lkeler)
+- [🖥️ Ana Sayfa, Arayüz Mimarisi & Canlı Log Terminali](#️-ana-sayfa-arayüz-mimarisi--canlı-log-terminali)
 - [🧩 Modüller ve Detaylı Kullanım Rehberi](#-modüller-ve-detaylı-kullanım-rehberi)
   - [1. Frame Çekme İşlemleri (Kırmızı Tema)](#1-frame-çekme-i̇şlemleri-kırmızı-tema)
-    - [1.1. Video İndir & Playlist Yöneticisi](#11-video-i̇ndir--playlist-yöneticisi)
-    - [1.2. Sayfa İçi Açılır Bulut Akordiyonu (Supabase)](#12-sayfa-i̇çi-açılır-bulut-akordiyonu-supabase)
-    - [1.3. Videodan Frame Çek, Sıralı Dağıt & Dataset Hazırla](#13-videodan-frame-çek-sıralı-dağıt--dataset-hazırla)
-  - [2. Veriseti Oluşturma İşlemleri (Mavi Tema)](#2-veriseti-oluşturma-i̇şlemleri-mavi-tema)
-    - [2.1. Modeli Videoda Uygula & Canlı Analiz](#21-modeli-videoda-uygula--canlı-analiz)
-    - [2.2. Bölgesel Veri Madencisi (ROI Mining & 10×10 Izgara)](#22-bölgesel-veri-madencisi-roi-mining--1010-ızgara)
-  - [3. Etiket İşlemleri (Mor Tema)](#3-etiket-i̇şlemleri-mor-tema)
-    - [3.1. Model Karşılaştır (Video & Frame Sekmeli Analiz)](#31-model-karşılaştır-video--frame-sekmeli-analiz)
-    - [3.2. Frame Etiketle, Hedef Filtresi & GPU Batch Konsensüsü](#32-frame-etiketle-hedef-filtresi--gpu-batch-konsensüsü)
-  - [4. Analiz & Temizlik (Zümrüt Yeşil Tema)](#4-analiz--temizlik-zümrüt-yeşil-tema)
-    - [4.1. Dataset Sağlık Analizi & 3'lü Heatmap Paketi](#41-dataset-sağlık-analizi--3lü-heatmap-paketi)
-    - [4.2. Cloud Temizlik (Görsel Benzerlik & Kalite Denetimi)](#42-cloud-temizlik-görsel-benzerlik--kalite-denetimi)
-  - [5. Uygulamalar (Turuncu Tema)](#5-uygulamalar-turuncu-tema)
-    - [5.1. EVREN AI Platformu Stüdyosu (4 Ana Sekmeli MLOps Merkezi)](#51-evren-ai-platformu-stüdyosu-4-ana-sekmeli-mlops-merkezi)
-      - [Sekme 1: Veri Setlerim & Proje Yönetimi](#sekme-1-veri-setlerim--proje-yönetimi)
-      - [Sekme 2: Model Eğit & H200 GPU Hiperparametre Stüdyosu](#sekme-2-model-eğit--h200-gpu-hiperparametre-stüdyosu)
-      - [Sekme 3: Devam Eden Eğitimler & 6'lı KPI Detay Kartı](#sekme-3-devam-eden-eğitimler--6lı-kpi-detay-kartı)
-      - [Sekme 4: Deneylerim, F1-Score & Karşılaştırma Analizi](#sekme-4-deneylerim-f1-score--karşılaştırma-analizi)
-  - [6. Genişletilebilir Modül Yuvaları (Gri Tema)](#6-genişletilebilir-modül-yuvaları-gri-tema)
-- [📂 Dizin Yapısı ve Kod Tabanı İstatistikleri](#-dizin-yapısı-ve-kod-tabanı-i̇statistikleri)
+    - [1.1. Video İndirici & 4 Kanallı Playlist Yöneticisi](#11-video-i̇ndirici--4-kanallı-playlist-yöneticisi)
+    - [1.2. Sayfa İçi Açılır Supabase Bulut Akordiyonu & Ortak Geçmiş](#12-sayfa-i̇çi-açılır-supabase-bulut-akordiyonu--ortak-geçmiş)
+    - [1.3. Videodan Frame Çek, Kişi Kotası & Canlı Dağıtım Önizlemesi](#13-videodan-frame-çek-kişi-kotası--canlı-dağıtım-önizlemesi)
+  - [2. Analiz & Temizlik (Zümrüt Yeşil Tema)](#2-analiz--temizlik-zümrüt-yeşil-tema)
+    - [2.1. Dataset Sağlık Analizi & 5'li Tematik Slayt Paketi](#21-dataset-sağlık-analizi--5li-tematik-slayt-paketi)
+    - [2.2. Cloud Temizlik (Görsel Benzerlik & Kalite Denetimi)](#22-cloud-temizlik-görsel-benzerlik--kalite-denetimi)
+  - [3. Uygulamalar (Turuncu Tema) — EVREN AI Platformu Stüdyosu](#3-uygulamalar-turuncu-tema--evren-ai-platformu-stüdyosu)
+    - [Sekme 1: Veri Setlerim & Proje Yönetimi](#sekme-1-veri-setlerim--proje-yönetimi)
+    - [Sekme 2: Model Eğit & H200 GPU Hiperparametre Stüdyosu](#sekme-2-model-eğit--h200-gpu-hiperparametre-stüdyosu)
+    - [Sekme 3: Eğitimlerim & 6'lı KPI Model Karnesi](#sekme-3-eğitimlerim--6lı-kpi-model-karnesi)
+    - [Sekme 4: Deneylerim, Birebir VS Kıyaslama & Başarı Grafikleri](#sekme-4-deneylerim-birebir-vs-kıyaslama--başarı-grafikleri)
+  - [4. Otomasyonlar (Gri Tema) — POYRAZ HEF Dönüştürücü](#4-otomasyonlar-gri-tema--poyraz-hef-dönüştürücü)
+  - [5. Genişletilebilir Modül Yuvaları (Mavi & Mor Tema)](#5-genişletilebilir-modül-yuvaları-mavi--mor-tema)
+- [📂 Modüler Dizin Yapısı ve Kod Tabanı İstatistikleri](#-modüler-dizin-yapısı-ve-kod-tabanı-i̇statistikleri)
 - [⚙️ Sistem Gereksinimleri](#️-sistem-gereksinimleri)
-- [🚀 Kurulum ve Çalıştırma Adımları](#-kurulum-ve-çalıştırma-adımları)
-- [☁️ Supabase & EVREN API Yapılandırması](#️-supabase--evren-api-yapılandırması)
-- [💡 Klavye Kısayolları ve İpuçları](#-klavye-kısayolları-ve-i̇puçları)
+- [🚀 Kurulum ve Çalıştırma](#-kurulum-ve-çalıştırma)
+- [☁️ Supabase, EVREN API & Hailo-8 WSL2 Yapılandırması](#️-supabase-evren-api--hailo-8-wsl2-yapılandırması)
 
 ---
 
-## 🎯 Proje Vizyonu ve Çekirdek İlkeler
+## 🎯 Proje Vizyonu ve Temel İlkeler
 
-Bilgisayarlı görü modellerinin sahadaki başarısı, doğrudan eğitildikleri veri setinin çeşitliliğine, temizliğine ve etiket doğruluğuna bağlıdır. **ModelGenX**, veri toplama ile model eğitimi arasındaki tüm darboğazları ortadan kaldırır:
+Sahadaki bir nesne tespit modelinin doğruluğu; veri toplama, temizleme, eğitim ve kenar donanıma (edge NPU) derleme aşamalarının tutarlılığına bağlıdır. **ModelGenX v4.1 Premium** bu zincirin tamamını tek bir masaüstü merkezinde toplar:
 
-* **Veritabanı Korumalı Akıllı Keşif**: Yerel (`indirme_gecmisi.json`) ve ekip bulut (Supabase `video_registry`) veritabanı denetimi ile aynı videonun tekrar indirilmesini veya taranmasını engeller.
-* **Sıralı Kota & Veri Ezberleme Koruması**: Videodan frame çekerken modelin aynı sahneyi ezberlemesini engelleyen "Videoya Göre Ayır" mekanizması ve kısa kalan videolarda kişi kotasını sonraki videodan tamamlayan **Sıralı Video Dağıtımı**.
-* **Maksimum Hedef / Uçak Filtresi**: Etiketleme motorunda tek hedefli senaryolarda aynı kareye çift kutu çizilmesini (asıl hedef + yanlış kuş/gölge) önleyen güven öncelikli dinamik filtreleme.
-* **GPU Batch Çoklu Model Konsensüsü**: Birden fazla YOLO ağırlığını FP16 Tensor Cores ve 8 iş parçacıklı paralel ön-okuma ile çalıştırıp, **Sıfır Cezalı Konsensüs** kuralıyla şüpheli kareleri Active Learning editörüne ayırır.
-* **Uçtan Uca MLOps & Deney Yönetimi (EVREN AI)**: Hazırlanan veri setlerini parçalı (`32 MB chunk`) yükler; H200 GPU kümesinde eğitir; `mAP@50`, `mAP@50-95`, `Precision`, `Recall`, `F1-Score` ve kayıp metriklerini karşılaştırmalı grafiklerle analiz eder.
+* **Ekip Çapında Mükerrer Video Koruması**: Yerel (`indirme_gecmisi.json`) ve bulut (Supabase `video_registry`) senkronizasyonu ile aynı videonun ekip üyeleri tarafından tekrar indirilmesini önler.
+* **Ezberleme Korumalı Kare Dağıtımı**: Videodan kare çekerken kişilere eşit/kotalı dağıtım, video bazlı Train/Val/Test ayrımı, canlı dağıtım önizlemesi ve tek tıkla ZIP arşivleme sunar.
+* **Veri Kalitesi & Sağlık Denetimi**: 5 tematik slaytlı sağlık raporu, ayarlanabilir IoU çakışma ayıklama (`IoU > 0.90`) ve pHash/SSIM + Laplacian netlik tabanlı mükerrer temizleme ile gürültülü veriyi eğitim öncesi eler.
+* **Uçtan Uca Bulut MLOps (EVREN AI)**: Parçalı (`chunked`) veri seti yükleme, sürümleme, H200 GPU kümesinde eğitim, Excel (`.xlsx`) parametre/sonuç dışa aktarımı, `matplotlib` tabanlı karşılaştırma grafikleri ve Birebir VS kıyaslama sunar.
+* **Tek Tıkla Kenar Donanım Derlemesi (Hailo-8 26 TOPS)**: Eğitilen PyTorch `.pt` modellerini `768×576` (4:3) standardında ONNX'e çevirip kalibrasyon seti + `.alls` betiği üretir ve WSL2 / Linux üzerindeki Hailo DFC ile `.hef` çıktısı alır.
+* **Paylaşılan Ortak Altyapı (`ortak/`)**: Tüm modüller ortak UI bileşen fabrikalarını (`duz_buton`, `kart_olustur`, `etiket`, `stil_entry`), güvenli arka plan iş parçacığı yöneticisini (`arkaplanda_calistir`) ve kalıcı log sistemini paylaşır.
 
 ---
 
-## 🖥️ Ana Sayfa, Arayüz Mimarisi & Akıllı Terminal
+## 🖥️ Ana Sayfa, Arayüz Mimarisi & Canlı Log Terminali
 
-ModelGenX, **OLED Derin Siyahı (`#030712`)**, derin lacivert kart yüzeyleri ve her modül kategorisine özgü yüksek kontrastlı vurgu renkleriyle göz yormayan bir mühendislik arayüzü sunar.
+ModelGenX, **OLED Derin Siyahı (`#030712`)** zemini, kategori bazlı yüksek kontrastlı tema renkleri ve durum koruyucu çoklu görünüm (`PanelHost`) mimarisi ile uzun mühendislik oturumlarında göz yormayan bir çalışma alanı sunar.
 
 <div align="center">
-  <img src="docs/images/01_ana_sayfa.png" alt="ModelGenX Ana Sayfa" width="95%" />
-  <p><em>Görsel 1: ModelGenX v4.0 Premium — Ana Çalışma Alanı, Kategori Kartları ve Akıllı Menü Yapısı</em></p>
+  <img src="docs/images/01_ana_sayfa.png" alt="ModelGenX v4.1 Premium Ana Sayfa" width="95%" />
+  <p><em>Görsel 1: ModelGenX v4.1 Premium — 6 Kategorili OLED Ana Ekran ve Dinamik Menü Yapısı</em></p>
 </div>
 
-### Üst Bar, Kategori Kartları & OLED Tema
-* **Kurumsal Başlık Barı**: Sol üstte `56×56` piksel ModelGenX kurt logosu ile beyaz `MODEL` / siber camgöbeği (`#38bdf8`) `GEN-X` tipografisi; sağ üstte sürüm rozeti (`v4.0 Premium`) ve güvenli çıkış butonu.
-* **6 Temalı Kategori Kartı**: `menu_config.json` üzerinden dinamik yüklenen; **Frame Çekme İşlemleri** (Kırmızı), **Veriseti Oluşturma İşlemleri** (Mavi), **Etiket İşlemleri** (Mor), **Analiz & Temizlik** (Zümrüt Yeşili), **Uygulamalar** (Turuncu) ve **Eklenecek** (Gri) blokları.
-
-### Durum Koruyucu Çoklu Görünüm (PanelHost Multi-View)
-* **Sıfır Durum Kaybı**: Herhangi bir modülde form doldururken, model veya klasör seçtikten sonra `← Ana Sayfa` butonuna basılsa ya da başka bir modüle geçilse bile açılan modülün widget ağacı, kaydırma pozisyonu ve arka plan durumu **`PanelViewRecord`** üzerinde canlı tutulur.
-* **Asenkron Modül Yükleyici (`ModulYukleyici`)**: Ağır kütüphaneler (`torch`, `ultralytics`, `cv2`) arka plan iş parçacığında önbelleğe alınarak yüklenir; arayüz hiçbir zaman donmaz.
-
-### Animasyonlu Akıllı Canlı Log Paneli (TerminalPanel)
-* **Gürültü Filtreli Optimize Akış**: Video oynatma, etiket çizimi veya arama gibi işlemler esnasında terminale yüzlerce satır tekrarlayan önemsiz log dolması engellendi. Yalnızca işlem başlangıcı, bitişi ve kritik uyarılar kaydedilir.
-* **Yumuşak Kademeli Açılma/Kapanma Animasyonu**: Sağ kenardaki tutamaca (`◀`) tıklandığında log paneli ani sıçrama yerine kademeli genişlik interpolasyonuyla açılıp kapanır.
-* **İç İçe Akıllı Log Gruplama**: Tekrarlayan benzer satırları tek satırlık açılır-kapanır akordeon başlıkları altında gruplar (`▶ [+4 benzer log - aç ▼]`).
-* **Kalıcı JSONL Geçmişi**: Loglar arka plan `queue.Queue` yazıcısı üzerinden `logs/terminal_gecmisi.jsonl` dosyasına yazılır.
+### Mimari Öne Çıkanlar
+* **Dinamik Menü Yapılandırması (`menu_config.json`)**: Tüm kategoriler, temalar (`red`, `blue`, `green`, `orange`, `gray`, `purple`), simgeler ve modül giriş noktaları tek bir JSON dosyasından yüklenir.
+* **Durum Koruyucu Çoklu Görünüm (`PanelHost`)**: Modüller arası geçişte veya `← Ana Sayfa` dönüşünde açık ekranların durumu, form verileri ve arka plan işlemleri kaybolmadan bellekte tutulur.
+* **Asenkron Modül Yükleyici (`ModulYukleyici`)**: Ağır yapay zeka kütüphaneleri (`torch`, `ultralytics`, `cv2`, `matplotlib`) arayüzü kilitlemeden arka planda yüklenir.
+* **Sağ Kenar Akıllı Log Paneli (`TerminalPanel`)**: Sağ kenardaki tutamaç (`◀`) ile yumuşak animasyonla açılıp kapanır; benzer logları gruplar ve tüm işlem geçmişini `logs/terminal_gecmisi.jsonl` dosyasına kaydeder.
 
 ---
 
@@ -95,252 +79,219 @@ ModelGenX, **OLED Derin Siyahı (`#030712`)**, derin lacivert kart yüzeyleri ve
 
 ### 1. Frame Çekme İşlemleri (Kırmızı Tema)
 
-#### 1.1. Video İndir & Playlist Yöneticisi
-Tekil YouTube videolarını veya tüm oynatma listelerini (`playlist`) çok iş parçacıklı `yt-dlp` motoruyla yerel diske indirir.
+#### 1.1. Video İndirici & 4 Kanallı Playlist Yöneticisi
+YouTube tekil videolarını veya tam oynatma listelerini 4 eşzamanlı kanal (`T1`–`T4`) üzerinden yüksek hızda yerel diske indirir; dahili video kırpma aracı (`video_kirp.py`) ile istenen sahne aralıklarını kesebilir.
 
 <div align="center">
-  <img src="docs/images/02_video_indir.png" alt="Video İndirici Modülü" width="95%" />
-  <p><em>Görsel 2: Video İndirici & Playlist Yöneticisi — Çözünürlük Hapları, Çoklu Kuyruk ve Canlı İndirme Monitörü</em></p>
+  <img src="docs/images/02_video_indir.png" alt="Video İndirici ve 4 Kanallı Canlı İndirme Monitörü" width="95%" />
+  <p><em>Görsel 2: Video İndirici & Playlist Yöneticisi — Orijinal/Özel Çözünürlük, Kuyruk ve 4 Kanallı (T1–T4) Canlı Monitör</em></p>
 </div>
 
-##### Yetenekler:
-* **Sadeleştirilmiş Çözünürlük Profilleri**: `🎬 Orijinal`, `💎 1080p`, `⚡ 720p`, `🎵 Yalnızca Ses` ve özel çözünürlük/format girişi (`🎯 Özel`).
-* **Panodan Akıllı Yakalama & Kuyruk Yönetimi**: `Panodan Yapıştır` ile panodaki bağlantıyı anında kuyruğa alır; playlist öğelerini önizleme penceresinde inceler.
-* **Dış Modül Entegrasyonu (`disaridan_kuyruga_ekle`)**: `Video Geçmişi` üzerinden seçilen videolar tek tıkla bu kuyruğa aktarılır.
-* **Veritabanı Korumalı İndirme Kilidi**: Bulut veritabanı bağlantısı aktif olmadan mükerrer indirmeyi engeller.
+* **Çözünürlük Seçimi**: `🎬 Orijinal` kalite veya `🎯 Özel` çözünürlük belirleme.
+* **Akıllı Kuyruk & Pano Yakalama**: `Panodan Yapıştır` ve `+ Listeye Ekle` ile anında kuyruk oluşturma, playlist öğelerini diyalogda önizleme.
+* **4 Paralel İş Parçacığı (`T1–T4`)**: Her slot kendi ilerleme yüzdesini ve durumunu canlı gösterir; altta `İndirilen / Atlanan / Hata` sayaçları yer alır.
 
 ---
 
-#### 1.2. Sayfa İçi Açılır Bulut Akordiyonu (Supabase)
-Sağ üst köşedeki `[ ☁️ Bulut: Bağlı / Çevrimdışı ▾ ]` kapsülüne tıklandığında sayfa üzerine açılan senkronizasyon kartıdır.
+#### 1.2. Sayfa İçi Açılır Supabase Bulut Akordiyonu & Ortak Geçmiş
+Sağ üstteki `[ ☁️ Bulut: Bağlı ▾ ]` kapsülüne tıklandığında açılan bulut senkronizasyon panelidir.
 
 <div align="center">
-  <img src="docs/images/03_video_indir_bulut_akordiyon.png" alt="Açılır Bulut Akordiyon Kartı" width="95%" />
-  <p><em>Görsel 3: Sayfa İçi Açılır Bulut Senkronizasyon, Oturum Yönetimi & yt-dlp Güncelleme Paneli</em></p>
+  <img src="docs/images/03_video_indir_bulut_akordiyon.png" alt="Açılır Supabase Bulut Akordiyonu" width="95%" />
+  <p><em>Görsel 3: Ortak Video Geçmişi — Supabase Oturumu, Tek Tıkla Geçmiş Penceresi ve yt-dlp Güncelleyici</em></p>
 </div>
 
-* **Kayıtlı Oturum Geri Yükleme**: Supabase oturumunu açılışta otomatik geri yükler.
-* **Mükerrer Video Koruması**: İndirilen her video Supabase `video_registry` tablosuna işlenir; mevcut videolar otomatik atlanır.
-* **Tek Tıkla `yt-dlp` Güncelleme**: YouTube akış değişikliklerine karşı arayüz içinden motoru son sürüme yükseltir.
+* **Kayıtlı Oturum Geri Yükleme**: Supabase kimlik bilgileri güvenle saklanır ve açılışta otomatik bağlanır.
+* **Ortak Video Geçmişi (`video_gecmis_arayuzu.py`)**: Ekipçe indirilen tüm videoları tarih, süre ve kaynak bağlantısıyla kartlar halinde listeler; Excel dışa aktarımı ve kuyruğa geri ekleme destekler.
+* **Tek Tıkla İndirici Güncelleme**: `İndiriciyi Güncelle` butonuyla `yt-dlp` motorunu doğrudan arayüzden günceller.
 
 ---
 
-#### 1.3. Videodan Frame Çek, Sıralı Dağıt & Dataset Hazırla
-Videolardan veya görsel klasörlerinden belirli aralıklarda kareler çıkarır; kilitlenebilir Train/Val/Test oranları ve ekip kişi kotalarına göre YOLO formatında dağıtır.
+#### 1.3. Videodan Frame Çek, Kişi Kotası & Canlı Dağıtım Önizlemesi
+Videolardan veya mevcut görsel klasörlerinden belirli kare aralıklarıyla çerçeve çıkarır; ekip üyelerine (`Kişiler & Dağıtım`) planlı şekilde dağıtır.
 
 <div align="center">
-  <img src="docs/images/04_frame_cek.png" alt="Videodan Frame Çek Modülü" width="95%" />
-  <p><em>Görsel 4: Videodan Frame Çek — Sıralı Kota Dağıtımı, Önizleme Tablosu ve Otomatik ZIP</em></p>
+  <img src="docs/images/04_frame_cek.png" alt="Videodan Frame Çek ve Dataset Hazırla" width="95%" />
+  <p><em>Görsel 4: Videodan Frame Çek — Kişi Seçimi, Canlı Dağıtım Önizlemesi, Çıktı Çözünürlüğü ve ZIP Arşivleme</em></p>
 </div>
 
-##### Yetenekler:
-* **Ezberlemeyi Önleyen Ayırma Yöntemleri**: Modelin aynı videonun karesini hem Train hem Val içine alıp ezberlemesini önlemek için "Orana Göre Ayır" kaldırılmıştır. **`Videoya Göre Ayır`** (her videoyu tam olarak Train, Val veya Test kümesine atama) ve **`Frame'e Göre Ayır`** kullanılır.
-* **Sıralı Video Dağıtımı (Kişi Kotası Tamamlama)**: Bir ekip üyesine belirlenen hedef kota (ör. 150 kare) ilk videodan dolmazsa (video 100 kare ise), sistem sıradaki videodan kalan 50 kareyi çekerek kotayı tamamlar.
-* **Detaylı Dağıtım Önizleme Penceresi (`frame_cek_onizleme.py`)**: İşlem başlatılmadan önce hangi kişinin hangi videodan kaç kare alacağını gösteren renkli satır satır dağıtım tablosu ve istatistik özeti.
-* **Genişletilmiş ZIP Butonu**: Kayıt hedef klasörünün yanındaki büyük ve kolay tıklanabilir **`📦 ZIP Olarak Arşivle`** kutucuğu ile işlem sonunda veri setini tek tıkla arşivleme.
-* **Kilitlenebilir Split Oranları**: `Val %20` kilitlendiğinde diğer kaydırıcılar toplam `%100` kalacak şekilde otomatik dengelenir.
-* **%100 Güvenli Bitiş**: Takılma olmadan kesin `%100` bildirimi ve temiz RAM serbest bırakma.
+* **Çift Kaynak Modu**: Hem `🎬 Video` hem `🖼️ Frame` klasörü üzerinden sürükle-bırak desteğiyle çalışma.
+* **Kişi Yönetimi & Sıralı Kota Dağıtımı**: Sol panelden ekip üyelerini (`ayarlar_kisiler.json`) seçip ekleyebilir; kısa kalan videolarda kişi kotasını sıradaki videodan otomatik tamamlayabilirsiniz.
+* **Canlı Dağıtım Önizlemesi**: İşleme başlamadan sol altta `Train / Val / Test` tahmini kare dağılımını gerçek zamanlı hesaplar.
+* **Çözünürlük & Tek Tık ZIP**: `Orijinal Boyut` veya `Özel` boyut seçimi; `📦 ZIP` kutucuğuyla çıktıyı doğrudan arşivleme.
 
 ---
 
-### 2. Veriseti Oluşturma İşlemleri (Mavi Tema)
+### 2. Analiz & Temizlik (Zümrüt Yeşil Tema)
 
-#### 2.1. Bölgesel Veri Madencisi (ROI Mining & 10×10 Izgara)
-Sahnedeki belirli bölgeleri (köşeler, ufuk çizgisi, pist yakını vb.) hedefleyerek yalnızca belirlenen güven aralığındaki tespitleri veya negatif kareleri toplar.
+#### 2.1. Dataset Sağlık Analizi & 5'li Tematik Slayt Paketi
+YOLO formatındaki veri setlerinin mekansal dağılımını, nesne boyutlarını, sınıf dengesini, çözünürlük tutarlılığını ve ışık/renk spektrumunu derinlemesine analiz ederek görsel raporlar üretir.
 
 <div align="center">
-  <img src="docs/images/06_bolgesel_veri_madencisi.png" alt="Bölgesel Veri Madencisi" width="95%" />
-  <p><em>Görsel 6: Bölgesel Veri Madencisi — 10×10 İnteraktif Bölge Fırçası, Güven Bandı ve Manuel/Otomatik Kayıt</em></p>
+  <img src="docs/images/09_dataset_saglik.png" alt="Dataset Sağlık Analizi ve 5 Tematik Slayt Paketi" width="95%" />
+  <p><em>Görsel 5: Dataset Sağlık Analizi — 5 Tematik Slayt Paketi, Hızlı Önizleme Kartları ve IoU Çakışma Ayıklama</em></p>
 </div>
 
-* **10×10 İnteraktif Filtre Izgarası**: Yeşil (Ara), Kırmızı (Yasakla), Nötr (Temizle) hücre boyama ve hızlı şablonlar.
-* **Min–Max Güven Aralığı**: Zorlu/şüpheli vakaları yakalamak için esnek güven bantları (`%10–%65`, `%25–%75`).
-* **3 Kayıt Modu**: Manuel Onay (`A/D/Q`), Tam Otomatik ve Yarı Otomatik.
+* **5 Tematik Analiz Slaydı (`dataset_saglik_rapor.py`)**:
+  1. `[1/5] Konum` — Nesne merkez ısı haritası (Heatmap) ve kenar yoğunluğu
+  2. `[2/5] Boyut` — Kutu genişlik/yükseklik dağılımı ve en-boy oranları
+  3. `[3/5] Sınıf Dağılımı` — Sınıf frekansları ve dengesizlik tespiti
+  4. `[4/5] Çözünürlük` — Görsel boyut tutarlılığı analizi
+  5. `[5/5] Renk, Işık` — Parlaklık, kontrast ve RGB kanal spektrumu
+* **Anlık Hızlı Önizleme**: Kaynak klasör seçilir seçilmez `Görsel`, `Toplam Kutu`, `Yapı`, `Kutusuz (0)`, `1 Kutulu`, `2 Kutulu` ve `2+ Kutulu` metriklerini anında gösterir.
+* **Aşırı Çakışan Etiket Ayıklama**: Ayarlanabilir IoU hassasiyeti (`IoU > 0.90` varsayılan) ile üst üste binmiş hatalı/mükerrer etiketleri temiz kopyaya aktarır.
 
 ---
 
-### 3. Etiket İşlemleri (Mor Tema)
-
-#### 3.1. Model Karşılaştır (Video & Frame Sekmeli Analiz)
-İki YOLO ağırlığını (`Model A` vs `Model B`) eşzamanlı çalıştırarak video veya görsel klasörü üzerinde performanslarını nesnel olarak kıyaslar.
-
-<div align="center">
-  <img src="docs/images/07_model_karsilastir_video.png" alt="Model Karşılaştır Video Sekmesi" width="95%" />
-  <p><em>Görsel 7: Model Karşılaştır — Eşzamanlı Çift Model Benchmark ve Orijinal Çözünürlük Desteği</em></p>
-</div>
-
-* **Çift Sekmeli Düzen**: `🎬 Video Bazında Karşılaştırma` ve `🖼️ Frame (Görsel) Bazında Karşılaştırma`.
-* **Orijinal Çözünürlük**: Küçültme yapmayan `Orijinal` modu ile uzak/küçük hedeflerde sıfır piksel kaybı.
-* **Sorunlu Kare Yakalama (Hard-Example Mining)**: İki modelin farklı karar verdiği kareleri `SPACE` tuşuyla doğrudan `SorunluKareler/` klasörüne kaydetme.
-
----
-
-#### 3.2. Frame Etiketle, Hedef Filtresi & GPU Batch Konsensüsü
-Tekil veya çoklu YOLO modellerini ham görsel klasörüne uygulayarak otomatik etiketleme yapar; şüpheli kareleri ayırıp dahili editörde insan denetimiyle doğrular.
-
-<div align="center">
-  <img src="docs/images/11_frame_etiketle.png" alt="Frame Etiketle Modülü" width="95%" />
-  <p><em>Görsel 8: Frame Etiketle — Maksimum Uçak Filtresi, GPU Batch Konsensüsü ve Active Learning Editörü</em></p>
-</div>
-
-##### Yetenekler:
-* **Maksimum Uçak / Hedef Sınırı (Kare Başı Filtreleme)**:
-  - Videoda tek uçak olmasına rağmen yapay zekanın aynı kareye 2 kutu çizmesini (asıl uçak + yanlış gölge/kuş) engeller.
-  - Arayüzde tek tıkla **`1 (Tek Uçak)`** butonu veya istenen adet için **`Özel Sayı`** kutusu yer alır.
-  - Motor seviyesinde tespitler güven puanına göre büyükten küçüğe sıralanır; karede birden fazla kutu çıkarsa yalnızca en yüksek güvene sahip ilk N kutu tutulup zayıf olanlar otomatik elenir.
-* **GPU Batch Hızlandırma (~25x)**: PyTorch GPU Batch (`batch=16`), FP16 Tensor Cores ve 8 iş parçacıklı paralel ön-okuma.
-* **Sıfır Cezalı Konsensüs**: Modeller arası IoU eşleşmesinde (`iou >= 0.45`) nesneyi bulamayan modelin skoru `0.0` sayılır. Kesin eşik (`%70`) üstü `Dogrulanmis/`, kararsız aralık (`%20–%70`) `Inceleme_Bekleyen/` klasörüne ayrılır.
-* **Entegre Active Learning Editörü**: `A/D` gezinme, fareyle bbox çizme, `Delete` silme ve `SPACE` ile tek hamlede onaylama.
-
----
-
-### 4. Analiz & Temizlik (Zümrüt Yeşil Tema)
-
-#### 4.1. Dataset Sağlık Analizi & 3'lü Heatmap Paketi
-YOLO veri setinin konum dağılımını, kutu boyut oranlarını, RGB tutarlılığını ve üst üste binmiş etiketleri analiz eder.
-
-<div align="center">
-  <img src="docs/images/09_dataset_saglik.png" alt="Dataset Sağlık Analizi" width="95%" />
-  <p><em>Görsel 9: Dataset Sağlık Analizi — 3'lü Heatmap Slayt Paketi ve Ayarlanabilir IoU Çakışma Ayıklama</em></p>
-</div>
-
-* **3'lü Analiz Paketi**: `[1/3] Konum & Merkez Isı Haritası`, `[2/3] Büyüklük & En-Boy Oranları`, `[3/3] Renk, Parlaklık & Kalite Spektrumu`.
-* **Ayarlanabilir IoU Eşiği**: `%70 / %80 / %85 / %90 / %95` hapları ve `0.50–0.99` hassas slider ile aşırı çakışan kutuları ayıklama.
-
----
-
-#### 4.2. Cloud Temizlik (Görsel Benzerlik & Kalite Denetimi)
-Algısal özetleme (`pHash`) ve yapısal benzerlik (`SSIM`) motorlarıyla veri setindeki mükerrer, bulanık veya bozuk etiketli kareleri temizler.
+#### 2.2. Cloud Temizlik (Görsel Benzerlik & Kalite Denetimi)
+Algısal özetleme (`pHash`) ve yapısal benzerlik (`SSIM`) motorlarıyla veri setindeki neredeyse aynı, tekrarlayan veya bozuk etiketli kareleri tespit edip ayıklar.
 
 <div align="center">
   <img src="docs/images/10_cloude_temizlik.png" alt="Cloud Temizlik Modülü" width="95%" />
-  <p><em>Görsel 10: Cloud Temizlik — pHash & SSIM Mükerrer Ayıklama, Laplacian Netlik Koruma ve Önizleme</em></p>
+  <p><em>Görsel 6: Veriseti Temizleyici — Video/Grup Bazlı Kare Analizi, Benzerlik Eşiği (%80) ve İki Aşamalı Analiz/Temizle Akışı</em></p>
 </div>
 
-* **Laplacian Netlik Puanı**: Birbirinin kopyası olan kareler arasında en keskin ve net olan görseli otomatik korur.
-* **5 Akıllı Kalite Filtresi**: Roboflow isim temizleme, SSIM yapısal benzerlik, hatalı/boş etiket ayıklama ve silme öncesi görsel önizleme (`mukerrer_onizleme.py`).
+* **Video/Grup Bazlı Tablo**: Veri setini video önekine göre gruplayarak her videoda `Toplam Frame`, `Benzer / Silinecek` ve `Kalan Frame` sayılarını gösterir.
+* **Laplacian Netlik Koruması**: Benzer bulunan kare grupları içinde en keskin/net görseli otomatik olarak korur, bulanık kopyaları eler.
+* **Güvenli 2 Aşamalı Akış**: Önce `Analiz Et` ile silinecek adayları ve `Bozuk Etiket` sayısını raporlar, onay sonrası `Temizle` ile hedef klasöre tertemiz veri seti yazar.
 
 ---
 
-### 5. Uygulamalar (Turuncu Tema)
+### 3. Uygulamalar (Turuncu Tema) — EVREN AI Platformu Stüdyosu
 
-#### 5.1. EVREN AI Platformu Stüdyosu (4 Ana Sekmeli MLOps Merkezi)
-T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı koordinasyonundaki yerli MLOps platformu **EVREN (`evren.ssyz.org.tr`)** ile tam entegre çalışan H200 GPU eğitim ve deney yönetim merkezidir.
+T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı koordinasyonundaki **EVREN AI Platformu (`evren.ssyz.org.tr`)** REST API'si ile tam entegre, **12 modüler dosyaya** ayrılmış 4 sekmeli masaüstü MLOps stüdyosudur.
+
+#### Sekme 1: Veri Setlerim & Proje Yönetimi
+<div align="center">
+  <img src="docs/images/13_evren_projeler.png" alt="EVREN Sekme 1: Veri Setlerim ve Projeler" width="95%" />
+  <p><em>Görsel 7: EVREN AI Sekme 1 — Canlı Hesap/Kredi/GPU Durumu, Proje Filtreleme ve Veri Seti Kartları</em></p>
+</div>
+
+* **Üst Durum Çubuğu**: Canlı kullanıcı adı, kredi bakiyesi (`CR`), aktif H200 GPU küme kapasitesi (`16/16 GPU`), tek tık `Senkronize Et` ve `Evren Web` bağlantısı.
+* **Proje & Veri Seti Kartları**: Her kartta görsel/sınıf sayısı, `Veri Ekle`, ortak canlı ilerleme pencereli `İndir (.zip)` (otomatik YOLO klasör düzenlemeli), `Sürümler` (donmuş versiyon & split yönetimi) ve doğrudan eğitime geçen **`🚀 Bu Veri Setiyle Model Eğit`** butonu.
+
+#### Sekme 2: Model Eğit & H200 GPU Hiperparametre Stüdyosu
+<div align="center">
+  <img src="docs/images/14_evren_egitim.png" alt="EVREN Sekme 2: Model Eğit ve Hiperparametre Stüdyosu" width="95%" />
+  <p><em>Görsel 8: EVREN AI Sekme 2 — 1x–8x H200 GPU Seçimi, Hızlı Önayarlar ve JSON Kataloglu Hiperparametre Grupları</em></p>
+</div>
+
+* **Hızlı Önayarlar**: `10 Tur (Hızlı Test)`, `100 Tur (Standart)`, `300 Tur (Yüksek Kalite)` ve `1280px (Yüksek Çöz.)`.
+* **Geniş Mimari & Görev Desteği**: `yolo11`, `yolo26`, `yolov10`, `yolov9`, `yolov8`, `rtdetr`, `rfdetr`, `dfine` mimarileri; `Detect`, `Segment`, `Classify`, `Pose`, `OBB`, `Fine-Tuning` görev türleri.
+* **JSON Kataloglu Hiperparametreler (`katalog.json`)**: 7 grupta 50+ hiperparametre arama, profil yükleme/kaydetme, çoklu tarama (sweep) ve eğitim öncesi **`Maliyet Hesapla` (Dry-Run)** aracı.
+
+#### Sekme 3: Eğitimlerim & 6'lı KPI Model Karnesi
+<div align="center">
+  <img src="docs/images/15_evren_isler.png" alt="EVREN Sekme 3: Eğitimlerim ve 6'lı KPI Model Karnesi" width="95%" />
+  <p><em>Görsel 9: EVREN AI Sekme 3 — Tarih Gruplu Eğitim Geçmişi, 6'lı KPI Izgarası, Excel Parametre İndirme ve Model Ağırlığı İndirici</em></p>
+</div>
+
+* **6'lı KPI Kartları**: `mAP@50`, `mAP@50-95`, `F1-Score`, `Precision`, `Recall` ve `En İyi Tur` metrikleri.
+* **Model Karnesi & Hiperparametreler**: Oluşturma tarihi, hedef proje, veri seti sürümü, kullanıcı notları (`Not Ekle / Düzenle`) ve tek tıkla **`Parametreleri İndir (Excel / .xlsx)`**.
+* **Ortak Canlı Model İndirici (`CanliIndiriciPenceresi`)**: `Modeli İndir (.pt)` ile hız/ETA göstergeli indirme, yanında otomatik `-sonuçlar.xlsx` ve `-param.xlsx` dosyalarının oluşturulması, `Tekrar Eğit` kısayolu.
+
+#### Sekme 4: Deneylerim, Birebir VS Kıyaslama & Başarı Grafikleri
+<div align="center">
+  <img src="docs/images/16_evren_deneyler.png" alt="EVREN Sekme 4: Deneylerim ve Birebir VS Kıyaslama" width="95%" />
+  <p><em>Görsel 10: EVREN AI Sekme 4 — Proje Ağacı, Şampiyon vs Aday Birebir VS Kıyaslama Kartı ve Başarı Grafikleri</em></p>
+</div>
+
+* **Birebir Model Kıyaslaması (VS)**: Deneydeki en iyi iki adayı yan yana getirir; `mAP@50`, `mAP@50-95`, `Precision`, `Recall`, `F1-Score` farklarını (`+0.61% fark`, `★ DAHA İYİ`) ve ağırlıklı zafer skorunu (`2 — 3`) anında hesaplar.
+* **Başarı Grafikleri (`matplotlib`)**: 5 metrikli gruplanmış çubuk grafiği (`Metrics Comparison %`) ve eşzamanlı `Epoch mAP@50` öğrenme eğrileri.
+* **Kayıtlı Modellerim (Model Registry)**: Sürüm yönetimi, dışa aktarım ve tek tıkla indirme.
+
+---
+
+### 4. Otomasyonlar (Gri Tema) — POYRAZ HEF Dönüştürücü
+
+Eğitilmiş PyTorch (`.pt` veya `.zip`) modellerini kaliteden ödün vermeden **Hailo-8 (26 TOPS)** veya **Hailo-8L (13 TOPS)** NPU donanımları için `.hef` formatına derleyen 5 aşamalı otonom dönüşüm kokpitidir.
 
 <div align="center">
-  <img src="docs/images/13_evren_projeler.png" alt="EVREN AI Stüdyosu" width="95%" />
-  <p><em>Görsel 12: EVREN AI — 4 Ana Sekmeli Modern & Sade MLOps Çalışma Alanı</em></p>
+  <img src="docs/images/12_hef_donusturucu.png" alt="POYRAZ HEF Dönüştürücü (PyTorch to Hailo-8 26 TOPS)" width="95%" />
+  <p><em>Görsel 11: POYRAZ HEF Dönüştürücü — 5 Aşamalı Otonom Derleme Hattı, 768×576 (4:3) Standardı ve Akıllı Kalibrasyon Seçici</em></p>
 </div>
 
-##### Sekme 1: Veri Setlerim & Proje Yönetimi
-* **Zarif Proje Listesi & 76×76 İkonlu Kartlar**: Sol panelde projeler, sağ panelde seçilen projeye ait veri setleri kartları.
-* **Tek Tıkla Eğitime Aktarma**: Veri seti kartındaki **`🚀 Bu Veri Setiyle Model Eğit`** butonuna basıldığında hedef proje ve veri seti seçilmiş olarak doğrudan 2. Sekmeye (`Model Eğit`) geçiş yapılır.
-* **Chunked Yükleme**: Büyük veri setlerini `32 MB` parçalara bölerek güvenle buluta aktarır.
-
-##### Sekme 2: Model Eğit & H200 GPU Hiperparametre Stüdyosu
-* **Gelişmiş Gradyanlı Mavi Kartlar**: 7 temel hiperparametre grubu ferah 2 sütunlu kartlar halinde düzenlenmiştir.
-* **Hızlı Önayarlar**: `⚡ Hızlı Test`, `⚖️ Standart`, `💎 Yüksek Kalite`, `🔍 Yüksek Çözünürlük`.
-* **Slurm H200 GPU Seçimi & Dry-Run**: `1x H200`, `2x H200`, `4x H200`, `8x H200` GPU katmanları ve eğitim öncesi tahmini kredi (`CR`) hesaplayıcısı.
-
-##### Sekme 3: Devam Eden Eğitimler & 6'lı KPI Detay Kartı
-* **Sadeleştirilmiş Tablo Düzeni**: Gereksiz başarı skoru sütunu kaldırılmış; model adlarına geniş alan bırakılmıştır. Durum sütunundaki çift tik kutucukları (`☑ ☑`) temizlenerek tekil ve net durum simgesi (`✅ Tamamlandı`, `🔥 Eğitiliyor`, `⏳ Kuyrukta`) getirilmiştir.
-* **6'lı KPI Sonuç Kartı Izgarası**:
-  - `🎯 mAP@50` (Genel Doğruluk)
-  - `📈 mAP@50-95` (Zorlu / Sıkı IoU Şartları)
-  - `⭐ F1-Score` (Harmonik Denge Skoru)
-  - `🎯 Precision` (Kesinlik / Doğru Tespit)
-  - `🔍 Recall` (Duyarlılık / Yakalama Oranı)
-  - `📉 Box Loss` (veya Fitness Skoru)
-* **Kapsamlı Model Karnesi & Raporu**:
-  - **Sınıf Bazlı Başarı Analizi**: Her sınıf için ayrı ayrı `mAP@50`, `mAP@50-95`, `Precision`, `Recall`, `F1`.
-  - **Kayıp Değerleri**: `Box Loss`, `Cls Loss`, `DFL Loss`, `Val Loss`.
-  - **Donanım, Süre & Tüketim**: GPU sayısı/saati, harcanan `CR`, tamamlanan `Epoch`, veri seti görsel adedi.
-  - **Epoch İlerleme Özeti**: İlk epoch'tan son epoch'a model gelişiminin karşılaştırması.
-
-##### Sekme 4: Deneylerim, F1-Score & Karşılaştırma Analizi
-* **İngilizce Standart Teknik Terimler**: Arayüzdeki kafa karıştırıcı Türkçe çeviriler uluslararası ML standartlarına dönüştürüldü (`Kesinlik` ➔ **`Precision`**, `Duyarlılık` ➔ **`Recall`**, `Doğruluk` ➔ **`mAP@50`**).
-* **5 Metrikli Karşılaştırma Çubuk Grafiği (`Metrics Comparison (%)`)**:
-  - Modellerin `mAP@50`, `mAP@50-95`, `Precision`, `Recall` ve **`F1-Score`** değerlerini renkli çubuklarla yan yana görselleştirir.
-  - F1-Score, model çıktılarında varsa doğrudan alınır; yoksa $F1 = 2 \times \frac{P \times R}{P + R}$ formülüyle dinamik hesaplanır.
-* **Epoch Öğrenme Eğrisi (`Epoch Learning Curve (mAP@50 %)`):** Modellerin tur bazında öğrenme dinamiklerini gösteren eşzamanlı çizgi grafiği.
-* **Şampiyon Model Hero Kartı & Birebir VS Kıyaslama**: İki modeli yan yana getirerek parametre farklarını ve `mAP@50` / `F1-Score` kazanımlarını analiz eder.
-* **11 Sütunlu Tüm Modeller Tablosu (Runs Treeview)**:
-  `Run Name` · `Architecture` · `Dataset / Version` · `Status` · `Hyperparameters` · `mAP@50` · `mAP@50-95` · `Precision` · `Recall` · `F1-Score` · `GPU / CR`.
-* **Model Kayıt Defteri (Model Registry)**: Eğitilen modellerin sürümlerini listeleme, format dönüştürme (`.pt`, `.onnx`, `.engine`, `.tflite`) ve doğrudan indirme.
+##### 5 Aşamalı Otonom Dönüşüm Hattı (`hef_donusturucu_motor.py`):
+1. **`[1/5] PyTorch (.pt) → ONNX`**: Modelin mimarisini (`YOLO11`, `YOLOv8`, `YOLOv10`, `YOLOv9`), sınıf sayısını ve katmanlarını otomatik analiz eder; kamera uyumlu `768×576` (4:3) kod boyutunu Ultralytics export sırasıyla `(576, 768)` sabit ONNX (`opset 11`) olarak dışa aktarır.
+2. **`[2/5] ONNX Grafiği Analizi`**: ONNX grafiğini tarayıp YOLO Detect başlığına giren son 6 Conv düğümünü (End-Nodes) ve `cv2`/`cv3` dallarını otomatik tespit eder.
+3. **`[3/5] Kalibrasyon Veri Setinin Hazırlanması`**: **Akıllı Çeşitlilik Motoru** ile klasörden veya ZIP arşivinden en çeşitli `256 / 512 / 1024` kareyi seçerek `(N, H, W, 3)` RGB `uint8` `.npy` kalibrasyon paketi oluşturur.
+4. **`[4/5] Hailo-8 Model Script (.alls) Üretimi`**: Optimizasyon, sıkıştırma, opsiyonel `Bias Correction`, `16-bit` hassas kutu katmanları ve `Kod İçinde (Varsayılan)` / `HEF Cihaz İçi` NMS seçeneklerine göre `.alls` betiği ve `compile_hef.py` derleyicisini üretir.
+5. **`[5/5] Hailo (.hef) Derlemesi`**: Sistemdeki **WSL2 (Ubuntu)**, yerel Linux veya Docker üzerindeki Hailo Dataflow Compiler'ı (DFC) otomatik algılayıp tetikler ve nihai `.hef` dosyasını çıktı klasörüne alır.
 
 ---
 
-### 6. Genişletilebilir Modül Yuvaları (Gri Tema)
+### 5. Genişletilebilir Modül Yuvaları (Mavi & Mor Tema)
 
-Ana sayfa ve sol menüde yer alan **Eklenecek** kategorisi (`Eklenecek-1`, `Eklenecek-2`), `menu_config.json` üzerinden yeni araçların sisteme tek satırla dahil edilmesi için hazır yuva olarak tasarlanmıştır.
+Ana ekrandaki **Veriseti Oluşturma İşlemleri** (*Model Karşılaştır*, *Bölgesel Veri Madencisi*) ve **Eklenecek** kategorileri, `menu_config.json` üzerinden yeni veya güncellenmiş modüllerin tek satırda sisteme bağlanabilmesi için hazır yuva olarak yapılandırılmıştır.
 
 ---
 
-## 📂 Dizin Yapısı ve Kod Tabanı İstatistikleri
+## 📂 Modüler Dizin Yapısı ve Kod Tabanı İstatistikleri
 
-ModelGenX kod tabanı, **78 Python dosyasında 34.356 satır** (28.156 salt kod satırı) ile modüler bir mimari üzerinde inşa edilmiştir:
+ModelGenX v4.1 Premium, **67 Python dosyasında toplam 24.360 satır** temiz ve modüler koddan oluşur (tüm dosyalar `ruff` statik analizinden 0 hata ile geçer):
 
 ```plaintext
-poyraz-dataset-generator/
-├── analiz/                             # Veri seti sağlık analizi & benzerlik temizliği (8 dosya / 3.696 satır)
-│   ├── benzerlik_motoru.py             # Algısal hash (pHash) matris hesaplayıcısı
-│   ├── dataset_saglik.py               # Sağlık analizi & ayarlanabilir IoU eşiği arayüzü
+ModelGenX/
+├── analiz/                             # Veri seti sağlık analizi & temizlik (7 dosya · 3.076 satır)
+│   ├── benzerlik_motoru.py             # Algısal hash (pHash) benzerlik hesaplayıcısı
+│   ├── dataset_saglik.py               # Sağlık analizi, hızlı önizleme & IoU ayıklama arayüzü
 │   ├── dataset_saglik_motor.py         # YOLO etiket denetimi & IoU çakışma motoru
-│   ├── dataset_saglik_rapor.py         # 3'lü heatmap slayt paketi oluşturucu
-│   ├── mukerrer_onizleme.py            # Dry-Run elenecek kare önizleme penceresi
-│   ├── mukerrer_temizleme.py           # Cloud Temizlik arayüzü & canlı dağılım metrikleri
-│   └── mukerrer_temizleme_motor.py     # pHash, Laplacian netlik & SSIM motoru
-├── arayuz/                             # Temel GUI altyapısı ve pencere yönetimi (11 dosya / 4.124 satır)
-│   ├── anasayfa.py                     # Dashboard (LaunchPage) & kategori kartları
-│   ├── bilesenler.py                   # Yeniden kullanılabilir UI bileşenleri
-│   ├── embedded.py                     # Dinamik panel gömme katmanı
+│   ├── dataset_saglik_rapor.py         # 5 tematik slayt paketi & PDF rapor üreticisi
+│   ├── mukerrer_temizleme.py           # Cloud Temizlik arayüzü & video bazlı tablo
+│   └── mukerrer_temizleme_motor.py     # pHash, Laplacian netlik & SSIM temizlik motoru
+├── arayuz/                             # Temel GUI altyapısı & pencere yönetimi (10 dosya · 2.456 satır)
+│   ├── anasayfa.py                     # v4.1 Premium Dashboard & kategori kartları
+│   ├── embedded.py                     # Dinamik panel ve diyalog gömme katmanı
 │   ├── menu.py                         # menu_config.json okuyucusu
 │   ├── modul_yukleyici.py              # Thread-güvenli önbellekli modül yükleyici
-│   ├── panel_host.py                   # Çoklu sekme & durum koruyucu View yöneticisi
-│   ├── sidebar.py                      # Sol açılır/kapanır navigasyon menüsü
-│   ├── tema.py                         # OLED renk paletleri & kategori stilleri
-│   ├── terminal.py                     # Animasyonlu, filtreli, kalıcı JSONL log paneli
-│   └── uygulama.py                     # KontrolPaneli ana döngüsü & pencere kontrolü
-├── etiket_islemleri/                   # Model benchmark & akıllı etiketleme (11 dosya / 5.193 satır)
-│   ├── frame_etiketle.py               # Ensemble etiketleme & Maksimum Uçak Filtresi arayüzü
-│   ├── frame_etiketle_editor.py        # Active Learning şüpheli kare görsel düzenleyicisi
-│   ├── frame_etiketle_modeller.py      # Checkpoint analizli model havuzu kart bileşeni
-│   ├── frame_etiketle_motor.py         # GPU batch + FP16 + 8-thread prefetch konsensüs motoru
-│   ├── model_karsilastir.py            # Video & Frame birleşik kıyaslama arayüzü
-│   ├── model_karsilastir_frame.py      # Statik görsel klasörü etkileşimli kıyaslama tuvali
-│   ├── model_karsilastir_frame_motor.py# Görsel klasörü çift model çıkarım motoru
-│   ├── model_karsilastir_video.py      # Senkron video oynatıcı penceresi
-│   └── model_karsilastir_video_motor.py# Orijinal çözünürlük destekli video benchmark motoru
-├── frame_islemleri/                    # Video indirme, kare çıkarma & kota (15 dosya / 7.688 satır)
-│   ├── frame_cek.py                    # Videodan Frame Çek & Sıralı Dağıtım arayüzü
+│   ├── panel_host.py                   # Durum koruyucu çoklu görünüm yöneticisi
+│   ├── sidebar.py                      # Sol navigasyon menüsü
+│   ├── tema.py                         # OLED renk paletleri & 6 kategori teması
+│   ├── terminal.py                     # Animasyonlu, gruplamalı, kalıcı JSONL log paneli
+│   └── uygulama.py                     # KontrolPaneli ana pencere döngüsü
+├── frame_islemleri/                    # Video indirme, kırpma & kare çıkarma (14 dosya · 5.548 satır)
+│   ├── frame_cek.py                    # Videodan Frame Çek, kişi kotası & canlı önizleme UI
 │   ├── frame_cek_akisi.py              # Thread-güvenli sıralı kare dağıtım orkestratörü
-│   ├── frame_cek_motor.py              # OpenCV hızlı kare okuma & boyutlandırma
-│   ├── frame_cek_onizleme.py           # Kişi bazlı dağıtım tablosu önizleme penceresi
+│   ├── frame_cek_motor.py              # OpenCV hızlı kare okuma & boyutlandırma motoru
 │   ├── frame_cek_sonuc.py              # Çıktı doğrulama & ZIP paketleme yardımcısı
 │   ├── kisi_yonetimi.py                # Ekip kişi kotaları & JSON kalıcılığı
 │   ├── split_plani.py                  # Sıralı video kota planlayıcısı
-│   ├── video_gecmis_arayuzu.py         # Ortak video geçmişi modal penceresi
-│   ├── video_indir.py                  # Video İndirici ana arayüzü
+│   ├── video_gecmis_arayuzu.py         # Ortak video geçmişi penceresi & Excel aktarımı
+│   ├── video_indir.py                  # 4 kanallı Video İndirici ana arayüzü
 │   ├── video_indir_bulut.py            # Açılır Supabase bulut akordiyonu bileşeni
-│   ├── video_indir_diyaloglar.py       # Playlist içerik detay diyaloğu
+│   ├── video_indir_diyaloglar.py       # Playlist içerik önizleme diyaloğu
 │   ├── video_indir_motor.py            # Paralel yt-dlp indirme motoru
-│   └── video_kirp.py                   # Entegre video kırpma aracı
-├── uygulamalar/                        # İleri seviye AI otomasyon & platform
-│   ├── evren_api.py                    # Gerçek EVREN REST API (/api/v1) & chunked upload istemcisi
-│   ├── evren_egitim_motor.py           # İzole alt süreç yerel GPU YOLO eğitim motoru
-│   └── evren_platformu.py              # EVREN AI Stüdyosu (4 Sekmeli MLOps, H200 GPU, 6'lı KPI, F1 Kıyas)
-├── veriseti_olusturma/                 # Video çıkarımı & ROI madenciliği (3 dosya)
-│   ├── bolgesel_veri_madencisi.py      # 10×10 ızgaralı ROI veri madencisi arayüzü
-│   └── bolgesel_veri_madencisi_motor.py# Bölge kesişim hesaplama & madencilik motoru
-├── ortak/                              # Paylaşılan servisler ve araçlar (21 dosya / 1.793 satır)
-│   ├── arkaplan.py, arayuz.py, bolge.py, config.py, dosya.py, gorsel.py
-│   ├── guvenli_oturum.py, hata_yonetimi.py, ilerleme.py, indirme_servisi.py
-│   ├── iou.py, kaydirma.py, log.py, log_kurulumu.py, ortak_video_gecmisi.py
-│   └── phash.py, roboflow_ayarlar.py, sabitler.py, video.py
+│   ├── video_kirp.py                   # Dahili video kırpma arayüzü
+│   └── video_kirp_motor.py             # FFmpeg / OpenCV hassas video kesme motoru
+├── otomasyonlar/                       # Kenar yapay zeka derleme otomasyonu (3 dosya · 1.633 satır)
+│   ├── hef_donusturucu.py              # POYRAZ .pt -> Hailo-8 (.hef) 5 aşamalı kokpit arayüzü
+│   └── hef_donusturucu_motor.py        # ONNX export, End-Node tarama, .npy/.alls & WSL2 DFC motoru
+├── uygulamalar/                        # Modüler EVREN AI MLOps Platformu (12 dosya · 10.345 satır)
+│   ├── evren_api.py                    # EVREN REST API (/api/v1) & parçalı yükleme istemcisi
+│   ├── evren_platformu.py              # EvrenPlatformuPaneli ana koordinatör sınıfı
+│   └── evren/                          # Domain bazlı ayrıştırılmış EVREN alt paketi
+│       ├── deneyler_mixin.py           # Deneyler, Birebir VS Kıyaslama & matplotlib grafikleri
+│       ├── egitim_mixin.py             # Model Eğit sekmesi, H200 GPU & hiperparametre kartları
+│       ├── isler_mixin.py              # Eğitimlerim sekmesi, 6'lı KPI & Excel karne dışa aktarımı
+│       ├── modeller_mixin.py           # Model Havuzu, Fine-Tuning seçici & ağırlık indirici
+│       ├── projeler_mixin.py           # Proje yönetimi, API bağlantısı & senkronizasyon
+│       ├── veriseti_mixin.py           # Parçalı yükleme, sürümleme, split & ZIP indirici
+│       ├── ui_yardimci.py              # Ortak CanliIndiriciPenceresi & KPI kartları
+│       ├── sabitler.py                 # Tema sabitleri & katalog yükleyici
+│       └── katalog.json                # Hiperparametre grupları & preset tanımları (JSON)
+├── ortak/                              # Proje geneli paylaşılan servisler (20 dosya · 1.258 satır)
+│   ├── arayuz.py                       # Ortak UI fabrikaları (duz_buton, kart_olustur, etiket, stil_entry)
+│   ├── arkaplan.py                     # Güvenli arka plan thread yöneticisi (arkaplanda_calistir)
+│   ├── ortak_video_gecmisi.py          # Supabase REST istemcisi & mükerrer kontrolü
+│   ├── indirme_servisi.py, ilerleme.py, kaydirma.py, surukle_birak.py
+│   ├── dosya.py, gorsel.py, video.py, phash.py, iou.py, config.py
+│   └── bildirim.py, guvenli_oturum.py, hata_yonetimi.py, log.py, log_kurulumu.py, sabitler.py
+├── docs/images/                        # Güncel v4.1 Premium ekran görüntüleri & uygulama logoları (logo.png, logo.ico)
+├── sql/                                # Supabase tablo şeması (ortak_video_gecmisi.sql)
 ├── menu_config.json                    # Dinamik kategori ve modül yapılandırması
-├── requirements.txt                    # Python paket bağımlılıkları
-├── baslat.bat                          # Windows tek tık başlatıcı
-└── baslat.py                           # Python doğrudan başlatıcı
+├── requirements.txt                    # Python bağımlılıkları
+├── baslat.bat                          # Windows tek tık akıllı başlatıcı
+└── baslat.py                           # Python doğrudan başlatıcı (44 satır)
 ```
 
 ---
@@ -349,26 +300,25 @@ poyraz-dataset-generator/
 
 | Bileşen | Minimum | Önerilen |
 | :--- | :--- | :--- |
-| **İşletim Sistemi** | Windows 10 (64-bit) | Windows 11 (64-bit) |
-| **Python** | Python 3.10 | Python 3.11 |
-| **Ek Araçlar** | `ffmpeg` (PATH içinde) | `ffmpeg` + `deno` / `node` (yt-dlp YouTube JS çözücü) |
+| **İşletim Sistemi** | Windows 10 (64-bit) | Windows 11 (64-bit) + WSL2 (Hailo HEF için) |
+| **Python** | Python 3.10 | Python 3.11+ |
+| **Harici Araçlar** | `ffmpeg` (PATH içinde) | `ffmpeg` + `deno` / `node` (`yt-dlp` için) + WSL2 Ubuntu (Hailo DFC) |
 | **İşlemci (CPU)** | 4 Çekirdek Intel / AMD | 8+ Çekirdek Intel i7 / Ryzen 7 |
-| **Bellek (RAM)** | 8 GB RAM | 16 GB veya 32 GB RAM |
-| **Ekran Kartı (GPU)** | CPU Çıkarımı Desteklenir | NVIDIA RTX Serisi (CUDA & FP16 Tensor Cores) |
-| **Depolama** | 2 GB boş disk alanı | 50+ GB NVMe SSD |
+| **Bellek (RAM)** | 8 GB RAM | 16 GB – 32 GB RAM |
+| **Ekran Kartı (GPU)** | CPU Desteklenir | NVIDIA RTX Serisi (CUDA) veya EVREN H200 Bulut GPU |
+| **Depolama** | 2 GB boş alan | 50+ GB NVMe SSD |
 
 ---
 
-## 🚀 Kurulum ve Çalıştırma Adımları
+## 🚀 Kurulum ve Çalıştırma
 
 ### 1. Depoyu Klonlayın
 ```bash
-git clone https://github.com/kullanici/poyraz-dataset-generator.git
-cd poyraz-dataset-generator
+git clone https://github.com/kullanici/ModelGenX.git
+cd ModelGenX
 ```
 
-### 2. Sanal Ortam (Virtual Environment) Oluşturun
-PowerShell veya Komut İstemcisinde:
+### 2. Sanal Ortam Oluşturun ve Etkinleştirin
 ```powershell
 python -m venv poyraz.env
 .\poyraz.env\Scripts\Activate.ps1
@@ -379,43 +329,29 @@ python -m venv poyraz.env
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
-> **Önemli Not:** **Video İndirici** modülünün YouTube akışlarından yüksek hızda kare okuyup birleştirebilmesi için sisteminizde `ffmpeg` kurulu ve `PATH` üzerinde erişilebilir olmalıdır.
+> **Not:** Video İndirici ve Video Kırpma modüllerinin sorunsuz çalışması için sisteminizde `ffmpeg` kurulu ve `PATH` üzerinde tanımlı olmalıdır.
 
 ### 4. Uygulamayı Başlatın
 Tek tıkla başlatmak için:
 ```powershell
 .\baslat.bat
 ```
-veya doğrudan Python üzerinden:
+veya doğrudan Python ile:
 ```powershell
 python baslat.py
 ```
 
 ---
 
-## ☁️ Supabase & EVREN API Yapılandırması
+## ☁️ Supabase, EVREN API & Hailo-8 WSL2 Yapılandırması
 
 ### 1. Supabase Ortak Video Geçmişi
-Ekip çalışmasında aynı videoların tekrar indirilmesini önlemek için kök dizinde `.env` dosyası oluşturun:
-```env
-POYRAZ_SUPABASE_URL=https://your-project.supabase.co
-POYRAZ_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
-```
-`Video İndir` modülünde sağ üstteki `[ ☁️ Bulut: Çevrimdışı ▾ ]` butonundan açılan akordiyonda giriş yapıp **Bağlan** butonuna tıklayın (oturum güvenle hatırlanır).
+Ekipçe ortak video takibi için `sql/ortak_video_gecmisi.sql` şemasını Supabase projenizde çalıştırın ve `config.example.json` dosyasını `config.json` olarak kopyalayıp proje URL/anahtar bilgilerinizi (veya `.env` içinde `POYRAZ_SUPABASE_URL` / `POYRAZ_SUPABASE_PUBLISHABLE_KEY`) tanımlayın.
 
 ### 2. EVREN AI Platformu (H200 GPU Kümesi)
-1. `https://evren.ssyz.org.tr` üzerinden hesabınıza giriş yapıp `evren_pl...` önekli **API Anahtarı**nızı oluşturun.
-2. ModelGenX'te **EVREN AI** başlığının sağındaki **🔑 Anahtar** butonuna basarak açılan pencereye API anahtarınızı yapıştırıp kaydedin. Anahtarınız `config_evren.local.json` dosyasında yerel olarak güvenle saklanır.
+1. [evren.ssyz.org.tr](https://evren.ssyz.org.tr) üzerinden hesabınıza girip API anahtarınızı oluşturun.
+2. ModelGenX'te **EVREN** modülünü açıp üst bağlantı menüsünden anahtarınızı kaydedin. Ayarlar yerel `config_evren.local.json` dosyasında güvenle saklanır.
 
----
-
-## 💡 Klavye Kısayolları ve İpuçları
-
-> [!TIP]
-> **Frame Etiketle (Active Learning Editörü)**: Şüpheli kareleri incelerken sonraki kareye geçmek için `D`, öncekine dönmek için `A`, hatalı kutuyu silmek için `Delete`, kareyi onaylayıp `Dogrulanmis/` klasörüne aktarmak için `SPACE` (Boşluk) tuşunu kullanabilirsiniz.
-
-> [!TIP]
-> **Model Karşılaştır (Frame Modu)**: İki modelin tespitlerini incelerken `[D]` İleri, `[A]` Geri, `[SPACE]` Sorunlu Kare Olarak Kaydet, `[Q]` Çıkış kısayollarıyla saniyeler içinde zorlu örnek (hard-example) veri seti toplayabilirsiniz.
-
-> [!TIP]
-> **Modeli Videoda Uygula & Bölgesel Veri Madencisi**: Video incelemede `SPACE` ile duraklatabilir, `A`/`D` ile ±5 saniye sarabilir, `T` ile izleme çizgisini, `H` ile telemetri HUD'unu açıp kapatabilirsiniz.
+### 3. POYRAZ HEF Dönüştürücü (WSL2 + Hailo DFC)
+1. Windows üzerinde **WSL2 (Ubuntu)** kurulu ve içinde **Hailo Dataflow Compiler (DFC)** sanal ortamı hazır olduğunda modül bunu açılışta otomatik algılar.
+2. WSL2 kurulu değilse bile `[1/5]`–`[4/5]` aşamalarını Windows'ta tamamlayarak taşınabilir `.onnx`, kalibrasyon `.npy`, `.alls` ve `compile_hef.py` derleme paketini eksiksiz hazırlar.

@@ -1,3 +1,5 @@
+from ortak.arayuz import etiket
+from ortak.arayuz import duz_buton, kart_olustur
 """Ortak video geçmişini ModelGen-X siber temalı, ferah kart tasarımı ve kusursuz kaydırma ile gösterir."""
 import json
 import os
@@ -32,14 +34,12 @@ _VIDEO_SURE_ONBELLEGI = {}
 def _video_suresi_al(kayit: dict) -> str:
     """Video süresini kayıttan, yerel dosyalardan veya önbellekten çeker."""
     vid = kayit.get("_vid") or kayit.get("video_id") or youtube_video_id(kayit.get("source_url") or kayit.get("url") or "") or ""
-    if vid and vid in _VIDEO_SURE_ONBELLEGI:
-        return _VIDEO_SURE_ONBELLEGI[vid]
+    if vid and vid in _VIDEO_SURE_ONBELLEGI: return _VIDEO_SURE_ONBELLEGI[vid]
     for k in ("duration", "duration_str", "sure", "uzunluk"):
         v = kayit.get(k)
         if v and str(v).strip() and str(v).strip() not in ("-", "Bilinmiyor", "None"):
             res = str(v).strip()
-            if vid:
-                _VIDEO_SURE_ONBELLEGI[vid] = res
+            if vid: _VIDEO_SURE_ONBELLEGI[vid] = res
             return res
     try:
         if GECMIS_YOLU.exists():
@@ -52,17 +52,14 @@ def _video_suresi_al(kayit: dict) -> str:
                             res = str(v).strip()
                             _VIDEO_SURE_ONBELLEGI[vid] = res
                             return res
-    except Exception:
-        pass
+    except Exception: pass
     aranacak_dizinler = [
         Path.home() / "Downloads" / "ModelGenX_Videolar",
         Path.home() / "Downloads",
     ]
-    if kayit.get("klasor") and Path(kayit["klasor"]).is_dir():
-        aranacak_dizinler.insert(0, Path(kayit["klasor"]))
+    if kayit.get("klasor") and Path(kayit["klasor"]).is_dir(): aranacak_dizinler.insert(0, Path(kayit["klasor"]))
     for dizin in aranacak_dizinler:
-        if not dizin.exists():
-            continue
+        if not dizin.exists(): continue
         try:
             bulunanlar = []
             if vid:
@@ -95,11 +92,9 @@ def _video_suresi_al(kayit: dict) -> str:
                         m, s = divmod(toplam_sn, 60)
                         h, m = divmod(m, 60)
                         sure_str = f"{h:02d}:{m:02d}:{s:02d}" if h > 0 else f"{m:02d}:{s:02d}"
-                        if vid:
-                            _VIDEO_SURE_ONBELLEGI[vid] = sure_str
+                        if vid: _VIDEO_SURE_ONBELLEGI[vid] = sure_str
                         return sure_str
-        except Exception:
-            pass
+        except Exception: pass
     return "-"
 BG_APP = "#030712"
 BG_HEADER = "#081322"
@@ -129,28 +124,22 @@ DANGER_BG = "#be123c"
 DANGER_HOVER = "#e11d48"
 def _yerel_gecmisten_sil(video_idleri):
     """Silinen video kimliklerini yerel indirme_gecmisi.json dosyasından da temizler."""
-    if not video_idleri or not GECMIS_YOLU.exists():
-        return
+    if not video_idleri or not GECMIS_YOLU.exists(): return
     try:
         mevcut = json.loads(GECMIS_YOLU.read_text(encoding="utf-8"))
-        if not isinstance(mevcut, list):
-            return
+        if not isinstance(mevcut, list): return
         yeni = [
             k for k in mevcut
             if not (isinstance(k, dict) and youtube_video_id(k.get("url")) in video_idleri)
         ]
-        if len(yeni) != len(mevcut):
-            GECMIS_YOLU.write_text(json.dumps(yeni, ensure_ascii=False, indent=2), encoding="utf-8")
-    except Exception:
-        pass
+        if len(yeni) != len(mevcut): GECMIS_YOLU.write_text(json.dumps(yeni, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception: pass
 def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, devam_ettir_fn=None):
     from arayuz.embedded import _panel_host_bul, create_tk_dialog
     host = _panel_host_bul(parent)
     if host is not None and getattr(host.current_panel, "_previous_panel", None) is not None:
-        try:
-            host.current_panel.close_panel()
-        except Exception:
-            pass
+        try: host.current_panel.close_panel()
+        except Exception: pass
     pencere = create_tk_dialog(parent)
     pencere.title("İndirme Geçmişi (Ortak Veritabanı)")
     pencere.geometry("1280x640")
@@ -158,27 +147,13 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
     ana = tk.Frame(pencere, bg=BG_APP, padx=16, pady=12)
     ana.pack(fill="both", expand=True)
     def _onceki_ekrana_don():
-        if hasattr(pencere, "close_panel"):
-            pencere.close_panel()
-        elif hasattr(pencere, "destroy"):
-            pencere.destroy()
+        if hasattr(pencere, "close_panel"): pencere.close_panel()
+        elif hasattr(pencere, "destroy"): pencere.destroy()
     if not ortak_gecmis.bagli:
         bos_kart = tk.Frame(ana, bg=BG_HEADER, highlightbackground=BORDER_CARD, highlightthickness=1, padx=30, pady=40)
         bos_kart.pack(fill="both", expand=True)
-        tk.Label(
-            bos_kart,
-            text="☁️  Önce Ortak Veritabanına Bağlanın",
-            bg=BG_HEADER,
-            fg=TEXT,
-            font=("Segoe UI", 13, "bold"),
-        ).pack(pady=(20, 6))
-        tk.Label(
-            bos_kart,
-            text="Sağ üstteki 'Bulut' panelinden Supabase hesabınızla giriş yaparak ortak geçmişi görüntüleyebilirsiniz.",
-            bg=BG_HEADER,
-            fg=TEXT_DIM,
-            font=("Segoe UI", 10),
-        ).pack()
+        etiket(bos_kart, "☁️  Önce Ortak Veritabanına Bağlanın", bg=BG_HEADER, fg=TEXT, font=("Segoe UI", 13, "bold")).pack(pady=(20, 6))
+        etiket(bos_kart, "Sağ üstteki 'Bulut' panelinden Supabase hesabınızla giriş yaparak ortak geçmişi görüntüleyebilirsiniz.", bg=BG_HEADER, fg=TEXT_DIM, font=("Segoe UI", 10)).pack()
         return pencere
     tum_kayitlar = []
     def _kayitlari_zenginlestir(ham_liste):
@@ -189,10 +164,8 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
             kisa_link = f"https://youtu.be/{vid}" if vid else (tam_link or "-")
             ham_baslik = (k.get("title") or k.get("baslik") or "").strip()
             beklemede = k.get("status") == "pending" or k.get("durum") == "pending"
-            if not ham_baslik or ham_baslik == f"Video {vid}":
-                gorunen_baslik = f"Yarım Kalan İndirme  [{vid}]" if beklemede else f"YouTube Videosu  [{vid}]"
-            else:
-                gorunen_baslik = ham_baslik
+            if not ham_baslik or ham_baslik == f"Video {vid}": gorunen_baslik = f"Yarım Kalan İndirme  [{vid}]" if beklemede else f"YouTube Videosu  [{vid}]"
+            else: gorunen_baslik = ham_baslik
             zaman_ham = (k.get("completed_at") or k.get("claimed_at") or k.get("tarih") or "")[:19].replace("T", " ")
             coz = k.get("resolution") or k.get("cozumunurluk") or "-"
             sure_val = _video_suresi_al(k)
@@ -212,40 +185,13 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
     secili_idler = set()
     aktif_filtre = tk.StringVar(value="tumu")
     arama_var = tk.StringVar(value="")
-    ust_kart = tk.Frame(
-        ana,
-        bg=BG_HEADER,
-        highlightbackground=BORDER_CARD,
-        highlightthickness=1,
-        padx=14,
-        pady=10,
-    )
+    ust_kart = kart_olustur(ana, bg=BG_HEADER, border=BORDER_CARD, padx=14, pady=10)
     ust_kart.pack(fill="x", pady=(0, 10))
     sol_ozet = tk.Frame(ust_kart, bg=BG_HEADER)
     sol_ozet.pack(side="left", fill="y")
-    btn_ust_geri = tk.Button(
-        sol_ozet,
-        text="← Video İndir",
-        command=_onceki_ekrana_don,
-        bg="#132840",
-        activebackground="#1e3f63",
-        fg=ACCENT_CYAN,
-        activeforeground="#ffffff",
-        font=("Segoe UI", 9, "bold"),
-        relief="flat",
-        bd=0,
-        padx=10,
-        pady=3,
-        cursor="hand2",
-    )
+    btn_ust_geri = duz_buton(sol_ozet, "← Video İndir", command=_onceki_ekrana_don, bg="#132840", activebackground="#1e3f63", fg=ACCENT_CYAN, activeforeground="#ffffff", font=("Segoe UI", 9, "bold"), padx=10, pady=3)
     btn_ust_geri.pack(side="left", padx=(0, 12))
-    tk.Label(
-        sol_ozet,
-        text="☁️  Ortak İndirme Geçmişi",
-        bg=BG_HEADER,
-        fg=TEXT,
-        font=("Segoe UI", 11, "bold"),
-    ).pack(side="left", padx=(0, 14))
+    etiket(sol_ozet, "☁️  Ortak İndirme Geçmişi", bg=BG_HEADER, fg=TEXT, font=("Segoe UI", 11, "bold")).pack(side="left", padx=(0, 14))
     rozet_butonlari = {}
     def _filtre_sec(kod):
         yeni_kod = "tumu" if aktif_filtre.get() == kod else kod
@@ -267,69 +213,18 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
                     highlightbackground="#eab308" if secili_mi else WARNING_BORDER,
                 )
         kartlari_yeniden_ciz()
-    rozet_tamam = tk.Button(
-        sol_ozet,
-        text="✓ Tamamlanan: 0",
-        command=lambda: _filtre_sec("tamam"),
-        bg=SUCCESS_BG,
-        activebackground="#0a3d2e",
-        fg=SUCCESS_GREEN,
-        font=("Segoe UI", 9, "bold"),
-        relief="flat",
-        bd=0,
-        highlightthickness=1,
-        highlightbackground=SUCCESS_BORDER,
-        padx=12,
-        pady=4,
-        cursor="hand2",
-    )
+    rozet_tamam = duz_buton(sol_ozet, "✓ Tamamlanan: 0", command=lambda: _filtre_sec("tamam"), bg=SUCCESS_BG, activebackground="#0a3d2e", fg=SUCCESS_GREEN, font=("Segoe UI", 9, "bold"), highlightthickness=1, highlightbackground=SUCCESS_BORDER, padx=12, pady=4)
     rozet_tamam.pack(side="left", padx=4)
     rozet_butonlari["tamam"] = rozet_tamam
-    rozet_yarim = tk.Button(
-        sol_ozet,
-        text="⏳ Yarım Kalan: 0",
-        command=lambda: _filtre_sec("yarim"),
-        bg=WARNING_BG,
-        activebackground="#3d2a0c",
-        fg=WARNING_AMBER,
-        font=("Segoe UI", 9, "bold"),
-        relief="flat",
-        bd=0,
-        highlightthickness=1,
-        highlightbackground=WARNING_BORDER,
-        padx=12,
-        pady=4,
-        cursor="hand2",
-    )
+    rozet_yarim = duz_buton(sol_ozet, "⏳ Yarım Kalan: 0", command=lambda: _filtre_sec("yarim"), bg=WARNING_BG, activebackground="#3d2a0c", fg=WARNING_AMBER, font=("Segoe UI", 9, "bold"), highlightthickness=1, highlightbackground=WARNING_BORDER, padx=12, pady=4)
     rozet_yarim.pack(side="left", padx=4)
     rozet_butonlari["yarim"] = rozet_yarim
-    btn_excel = tk.Button(
-        sol_ozet,
-        text="📊  Excel'e Kaydet",
-        command=lambda: _excel_olarak_kaydet(),
-        bg="#059669",
-        activebackground="#10b981",
-        fg="#ffffff",
-        activeforeground="#ffffff",
-        font=("Segoe UI", 9, "bold"),
-        relief="flat",
-        bd=0,
-        padx=12,
-        pady=4,
-        cursor="hand2",
-    )
+    btn_excel = duz_buton(sol_ozet, "📊  Excel'e Kaydet", command=lambda: _excel_olarak_kaydet(), bg="#059669", activebackground="#10b981", fg="#ffffff", activeforeground="#ffffff", font=("Segoe UI", 9, "bold"), padx=12, pady=4)
     btn_excel.pack(side="left", padx=(12, 4))
     pencere._btn_excel = btn_excel
     sag_filtre = tk.Frame(ust_kart, bg=BG_HEADER)
     sag_filtre.pack(side="right")
-    arama_kutu = tk.Frame(
-        sag_filtre,
-        bg=BG_ENTRY,
-        highlightbackground=BORDER_CARD,
-        highlightthickness=1,
-        padx=8,
-        pady=2,
-    )
+    arama_kutu = kart_olustur(sag_filtre, bg=BG_ENTRY, border=BORDER_CARD, padx=8, pady=2)
     arama_kutu.pack(side="right", padx=(10, 0))
     tk.Label(arama_kutu, text="🔍", bg=BG_ENTRY, fg=TEXT_DIM, font=("Segoe UI", 9)).pack(side="left")
     arama_entry = tk.Entry(
@@ -344,12 +239,7 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
         bd=0,
     )
     arama_entry.pack(side="left", padx=4, ipady=2)
-    liste_ana_cerceve = tk.Frame(
-        ana,
-        bg=BG_APP,
-        highlightbackground=BORDER_CARD,
-        highlightthickness=1,
-    )
+    liste_ana_cerceve = kart_olustur(ana, bg=BG_APP, border=BORDER_CARD)
     liste_ana_cerceve.pack(fill="both", expand=True, pady=(0, 8))
     canvas = tk.Canvas(
         liste_ana_cerceve,
@@ -360,10 +250,8 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
     canvas._is_inner_scroller = True
     stil = ttk.Style()
     if "clam" in stil.theme_names():
-        try:
-            stil.theme_use("clam")
-        except Exception:
-            pass
+        try: stil.theme_use("clam")
+        except Exception: pass
     scrollbar_stil_adi = "CyberGecmis.Vertical.TScrollbar"
     try:
         stil.configure(
@@ -389,8 +277,7 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
                 ("active", "#ffffff"),
             ],
         )
-    except Exception:
-        scrollbar_stil_adi = "Vertical.TScrollbar"
+    except Exception: scrollbar_stil_adi = "Vertical.TScrollbar"
     kaydirma = ttk.Scrollbar(
         liste_ana_cerceve,
         orient="vertical",
@@ -418,33 +305,26 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
     def _is_descendant(child, parent):
         curr = child
         while curr is not None:
-            if curr == parent:
-                return True
+            if curr == parent: return True
             curr = getattr(curr, "master", None)
         return False
     def _imlec_tuvalde_mi(event):
         try:
-            if not canvas.winfo_exists() or not canvas.winfo_ismapped():
-                return False
+            if not canvas.winfo_exists() or not canvas.winfo_ismapped(): return False
             w = getattr(event, "widget", None)
             if w is not None:
-                if _is_descendant(w, canvas):
-                    return True
-                if w.winfo_toplevel() != canvas.winfo_toplevel():
-                    return False
+                if _is_descendant(w, canvas): return True
+                if w.winfo_toplevel() != canvas.winfo_toplevel(): return False
             x, y = event.x_root, event.y_root
             cx, cy = canvas.winfo_rootx(), canvas.winfo_rooty()
             cw, ch = canvas.winfo_width(), canvas.winfo_height()
             return (cx <= x <= cx + cw) and (cy <= y <= cy + ch)
-        except Exception:
-            return False
+        except Exception: return False
     def _on_mouse_wheel(event):
-        if not canvas.winfo_exists():
-            return
+        if not canvas.winfo_exists(): return
         return canvas_tekerlek_kaydir(canvas, event, adim_piksel=72)
     def _global_mouse_wheel(event):
-        if not _imlec_tuvalde_mi(event):
-            return
+        if not _imlec_tuvalde_mi(event): return
         return canvas_tekerlek_kaydir(canvas, event, adim_piksel=72)
     def _bind_mouse_wheel_recursive(widget):
         """Kartlar ve altındaki tüm etiket/butonlara doğrudan tekerlek dinleyicisi bağlar."""
@@ -452,37 +332,26 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
             widget.bind("<MouseWheel>", _on_mouse_wheel, add="+")
             widget.bind("<Button-4>", _on_mouse_wheel, add="+")
             widget.bind("<Button-5>", _on_mouse_wheel, add="+")
-            for ch in widget.winfo_children():
-                _bind_mouse_wheel_recursive(ch)
-        except Exception:
-            pass
+            for ch in widget.winfo_children(): _bind_mouse_wheel_recursive(ch)
+        except Exception: pass
     canvas.bind_all("<MouseWheel>", _global_mouse_wheel, add="+")
     canvas.bind_all("<Button-4>", _global_mouse_wheel, add="+")
     canvas.bind_all("<Button-5>", _global_mouse_wheel, add="+")
     _bind_mouse_wheel_recursive(canvas)
     _bind_mouse_wheel_recursive(kart_konteyner)
     bos_kapsayici = tk.Frame(kart_konteyner, bg=BG_APP, pady=40)
-    tk.Label(
-        bos_kapsayici,
-        text="Kriterlere uygun video kaydı bulunamadı.",
-        bg=BG_APP,
-        fg=TEXT_DIM,
-        font=("Segoe UI", 11),
-    ).pack()
+    etiket(bos_kapsayici, "Kriterlere uygun video kaydı bulunamadı.", bg=BG_APP, fg=TEXT_DIM, font=("Segoe UI", 11)).pack()
     kart_widget_haritasi = {}
     def gorunen_kayitlar():
         f = aktif_filtre.get()
         q = arama_var.get().strip().lower()
         sonuc = []
         for k in tum_kayitlar:
-            if f == "yarim" and not k["_pending"]:
-                continue
-            if f == "tamam" and k["_pending"]:
-                continue
+            if f == "yarim" and not k["_pending"]: continue
+            if f == "tamam" and k["_pending"]: continue
             if q:
                 metin = f"{k['_baslik']} {k['_vid']} {k['_link']}".lower()
-                if q not in metin:
-                    continue
+                if q not in metin: continue
             sonuc.append(k)
         return sonuc
     def rozetleri_ve_butonlari_guncelle():
@@ -537,13 +406,10 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
                     state="disabled",
                 )
         if hasattr(pencere, "_btn_excel"):
-            if secili_sayisi > 0:
-                pencere._btn_excel.configure(text=f"📊  Excel'e Kaydet ({secili_sayisi})")
-            else:
-                pencere._btn_excel.configure(text=f"📊  Excel'e Kaydet ({toplam})")
+            if secili_sayisi > 0: pencere._btn_excel.configure(text=f"📊  Excel'e Kaydet ({secili_sayisi})")
+            else: pencere._btn_excel.configure(text=f"📊  Excel'e Kaydet ({toplam})")
     def _kart_renklerini_guncelle(vid, is_hover=False):
-        if vid not in kart_widget_haritasi:
-            return
+        if vid not in kart_widget_haritasi: return
         w = kart_widget_haritasi[vid]
         secili = vid in secili_idler
         pending = w["kayit"]["_pending"]
@@ -582,35 +448,27 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
         w["lbl_baslik"].configure(bg=bg, fg="#ffffff" if secili else TEXT)
         w["lbl_link"].configure(bg=bg, fg="#e0f2fe" if secili else ACCENT_CYAN)
         w["lbl_tarih"].configure(bg=bg, fg="#e0f2fe" if secili else TEXT_DIM)
-        if w.get("lbl_sure") is not None:
-            w["lbl_sure"].configure(bg=bg, fg="#ffffff" if secili else "#38bdf8")
+        if w.get("lbl_sure") is not None: w["lbl_sure"].configure(bg=bg, fg="#ffffff" if secili else "#38bdf8")
     def _secim_degistir(vid):
-        if not vid:
-            return
-        if vid in secili_idler:
-            secili_idler.discard(vid)
-        else:
-            secili_idler.add(vid)
+        if not vid: return
+        if vid in secili_idler: secili_idler.discard(vid)
+        else: secili_idler.add(vid)
         _kart_renklerini_guncelle(vid, is_hover=False)
         rozetleri_ve_butonlari_guncelle()
     def tumunu_sec_veya_kaldir():
         gorunenler = gorunen_kayitlar()
         gorunen_idler = [k["_vid"] for k in gorunenler if k["_vid"]]
-        if not gorunen_idler:
-            return
+        if not gorunen_idler: return
         hepsi_secili = all(vid in secili_idler for vid in gorunen_idler)
         if hepsi_secili:
-            for vid in gorunen_idler:
-                secili_idler.discard(vid)
+            for vid in gorunen_idler: secili_idler.discard(vid)
         else:
-            for vid in gorunen_idler:
-                secili_idler.add(vid)
+            for vid in gorunen_idler: secili_idler.add(vid)
         kartlari_yeniden_ciz()
     def sadece_yarim_kalanlari_sec():
         secili_idler.clear()
         for k in tum_kayitlar:
-            if k["_pending"] and k["_vid"]:
-                secili_idler.add(k["_vid"])
+            if k["_pending"] and k["_vid"]: secili_idler.add(k["_vid"])
         if not secili_idler:
             messagebox.showinfo("Bilgi", "Listede yarım kalan indirme bulunmuyor.", parent=pencere)
             return
@@ -623,15 +481,13 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
     def videoyu_indiricide_baslat(kayit):
         link = kayit.get("_link", "")
         baslik = kayit.get("title") or ""
-        if not link or link == "-":
-            return
+        if not link or link == "-": return
         _onceki_ekrana_don()
         from frame_islemleri.video_indir import gecmisten_video_indir
         gecmisten_video_indir(link, baslik=baslik, parent_widget=parent)
     def link_secenek_menusu_goster(event, kayit):
         link = kayit.get("_link", "")
-        if not link or link == "-":
-            return
+        if not link or link == "-": return
         menu = tk.Menu(
             pencere,
             tearoff=0,
@@ -656,19 +512,14 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
             x = getattr(event, "x_root", pencere.winfo_pointerx()) if event else pencere.winfo_pointerx()
             y = getattr(event, "y_root", pencere.winfo_pointery()) if event else pencere.winfo_pointery()
             menu.tk_popup(x, y)
-        finally:
-            menu.grab_release()
-    def secili_kayit_nesneleri():
-        return [k for k in tum_kayitlar if k["_vid"] in secili_idler]
+        finally: menu.grab_release()
+    def secili_kayit_nesneleri(): return [k for k in tum_kayitlar if k["_vid"] in secili_idler]
     def linki_kopyala(hedef_kayit=None):
-        if hedef_kayit is not None:
-            linkler = [hedef_kayit["_link"]]
+        if hedef_kayit is not None: linkler = [hedef_kayit["_link"]]
         else:
             secililer = secili_kayit_nesneleri()
-            if secililer:
-                linkler = [k["_link"] for k in secililer if k.get("_link")]
-            else:
-                linkler = []
+            if secililer: linkler = [k["_link"] for k in secililer if k.get("_link")]
+            else: linkler = []
         if not linkler:
             messagebox.showinfo("Bilgi", "Kopyalamak için önce en az bir video seçin.", parent=pencere)
             return
@@ -690,13 +541,10 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
             parent=pencere,
         ):
             return
-        if hasattr(pencere, "_btn_sil") and pencere._btn_sil.winfo_exists():
-            pencere._btn_sil.configure(state="disabled", text="⏳ Siliniyor...")
+        if hasattr(pencere, "_btn_sil") and pencere._btn_sil.winfo_exists(): pencere._btn_sil.configure(state="disabled", text="⏳ Siliniyor...")
         def _ekrandan_kaldir(basarili_idler, basarisiz_sayisi):
-            if not pencere.winfo_exists():
-                return
-            if hasattr(pencere, "_btn_sil") and pencere._btn_sil.winfo_exists():
-                pencere._btn_sil.configure(state="normal")
+            if not pencere.winfo_exists(): return
+            if hasattr(pencere, "_btn_sil") and pencere._btn_sil.winfo_exists(): pencere._btn_sil.configure(state="normal")
             if basarili_idler:
                 tum_kayitlar[:] = [k for k in tum_kayitlar if k["_vid"] not in basarili_idler]
                 if isinstance(kayitlar, list):
@@ -704,8 +552,7 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
                         k for k in kayitlar
                         if (k.get("video_id") or youtube_video_id(k.get("source_url") or "")) not in basarili_idler
                     ]
-                for vid in basarili_idler:
-                    secili_idler.discard(vid)
+                for vid in basarili_idler: secili_idler.discard(vid)
                 kartlari_yeniden_ciz()
             if basarisiz_sayisi > 0 and not basarili_idler:
                 messagebox.showwarning(
@@ -717,29 +564,23 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
         def _isci():
             basarili_idler = set()
             if hasattr(ortak_gecmis, "kayitlari_toplu_sil"):
-                try:
-                    basarili_idler = set(ortak_gecmis.kayitlari_toplu_sil(silinecek_idler))
-                except Exception:
-                    pass
+                try: basarili_idler = set(ortak_gecmis.kayitlari_toplu_sil(silinecek_idler))
+                except Exception: pass
             kalanlar = [vid for vid in silinecek_idler if vid not in basarili_idler]
             for vid in kalanlar:
                 try:
                     ortak_gecmis.kaydi_sil(vid)
                     basarili_idler.add(vid)
-                except Exception as hata:
-                    log_fn(f"[WARN] {vid} silinemedi: {hata}")
+                except Exception as hata: log_fn(f"[WARN] {vid} silinemedi: {hata}")
             if basarili_idler:
                 _yerel_gecmisten_sil(basarili_idler)
                 log_fn(f"[INFO] {len(basarili_idler)} kayıt ortak veritabanından silindi.")
             basarisiz_sayisi = len(silinecek_idler) - len(basarili_idler)
-            try:
-                pencere.after(0, _ekrandan_kaldir, basarili_idler, basarisiz_sayisi)
-            except tk.TclError:
-                pass
+            try: pencere.after(0, _ekrandan_kaldir, basarili_idler, basarisiz_sayisi)
+            except tk.TclError: pass
         threading.Thread(target=_isci, daemon=True).start()
     def yarim_kalanlari_devam_ettir(ozel_kayitlar=None):
-        if ozel_kayitlar is not None:
-            hedefler = list(ozel_kayitlar)
+        if ozel_kayitlar is not None: hedefler = list(ozel_kayitlar)
         else:
             secili_yarimlar = [k for k in tum_kayitlar if k["_pending"] and k["_vid"] in secili_idler]
             hedefler = secili_yarimlar if secili_yarimlar else [k for k in tum_kayitlar if k["_pending"]]
@@ -748,14 +589,11 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
             messagebox.showinfo("Bilgi", "Devam ettirilecek yarım kalan indirme bulunmuyor.", parent=pencere)
             return
         _onceki_ekrana_don()
-        if callable(devam_ettir_fn):
-            devam_ettir_fn(urller)
+        if callable(devam_ettir_fn): devam_ettir_fn(urller)
         else:
             from frame_islemleri.video_indir import SON_AKTIF_PANEL, disaridan_kuyruga_ekle
-            if SON_AKTIF_PANEL and hasattr(SON_AKTIF_PANEL, "yarim_kalanlari_devam_ettir"):
-                SON_AKTIF_PANEL.yarim_kalanlari_devam_ettir(urller)
-            else:
-                disaridan_kuyruga_ekle(urller)
+            if SON_AKTIF_PANEL and hasattr(SON_AKTIF_PANEL, "yarim_kalanlari_devam_ettir"): SON_AKTIF_PANEL.yarim_kalanlari_devam_ettir(urller)
+            else: disaridan_kuyruga_ekle(urller)
     def _excel_olarak_kaydet():
         """Video geçmişini tarih bazlı renklendirilmiş ve sütun genişlikleri ayarlanmış şık bir Excel tablosuna aktarır."""
         secililer = [k for k in tum_kayitlar if k["_vid"] in secili_idler]
@@ -768,11 +606,9 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
                 f"• İptal etmek için: 'İptal'",
                 parent=pencere,
             )
-            if cevap is None:
-                return
+            if cevap is None: return
             kaydedilecek_liste = secililer if cevap else list(tum_kayitlar)
-        else:
-            kaydedilecek_liste = list(gorunen_kayitlar() or tum_kayitlar)
+        else: kaydedilecek_liste = list(gorunen_kayitlar() or tum_kayitlar)
         if not kaydedilecek_liste:
             messagebox.showwarning("Kayıt Yok", "Kaydedilecek video kaydı bulunamadı.", parent=pencere)
             return
@@ -785,8 +621,7 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
             filetypes=[("Excel Çalışma Kitabı", "*.xlsx"), ("Tüm Dosyalar", "*.*")],
             parent=pencere,
         )
-        if not dosya_yolu:
-            return
+        if not dosya_yolu: return
         try:
             wb = openpyxl.Workbook()
             ws = wb.active
@@ -802,13 +637,10 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
             gunler_sirali = []
             for k in kaydedilecek_liste:
                 t_str = (k.get("_zaman") or k.get("completed_at") or k.get("claimed_at") or k.get("tarih") or "")[:10]
-                if not t_str or t_str == "-":
-                    t_str = "Bilinmeyen Tarih"
-                if t_str not in gunler_sirali:
-                    gunler_sirali.append(t_str)
+                if not t_str or t_str == "-": t_str = "Bilinmeyen Tarih"
+                if t_str not in gunler_sirali: gunler_sirali.append(t_str)
             gun_renk_haritasi = {}
-            for i, g in enumerate(gunler_sirali):
-                gun_renk_haritasi[g] = PASTEL_GUN_RENKLERI[i % len(PASTEL_GUN_RENKLERI)]
+            for i, g in enumerate(gunler_sirali): gun_renk_haritasi[g] = PASTEL_GUN_RENKLERI[i % len(PASTEL_GUN_RENKLERI)]
             ws.merge_cells("A2:H2")
             c2 = ws["A2"]
             rapor_ani = datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -874,12 +706,9 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
                     if col_idx == 7:
                         renk_kod = "047857" if durum == "Tamamlandı" else "B45309"
                         cell.font = Font(name="Segoe UI", size=10, bold=True, color=renk_kod)
-                    elif col_idx == 8:
-                        cell.font = Font(name="Segoe UI", size=9, color="0369A1", underline="single")
-                    elif col_idx in (1, 3, 5):
-                        cell.font = Font(name="Segoe UI", size=10, bold=True, color="0F172A")
-                    else:
-                        cell.font = Font(name="Segoe UI", size=10, color="0F172A")
+                    elif col_idx == 8: cell.font = Font(name="Segoe UI", size=9, color="0369A1", underline="single")
+                    elif col_idx in (1, 3, 5): cell.font = Font(name="Segoe UI", size=10, bold=True, color="0F172A")
+                    else: cell.font = Font(name="Segoe UI", size=10, color="0F172A")
             min_genislikler = {
                 1: 8,
                 2: 46,
@@ -895,8 +724,7 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
                 max_len = 0
                 for r in range(4, ws.max_row + 1):
                     val_str = str(ws.cell(row=r, column=col_idx).value or "")
-                    if val_str:
-                        max_len = max(max_len, len(val_str))
+                    if val_str: max_len = max(max_len, len(val_str))
                 ws.column_dimensions[col_letter].width = max(max_len + 4, min_genislikler.get(col_idx, 14))
             wb.save(dosya_yolu)
             log_fn(f"[BİLGİ] Video indirme geçmişi Excel'e başarıyla aktarıldı ({len(kaydedilecek_liste)} video): {dosya_yolu}")
@@ -908,17 +736,14 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
                 f"Excel dosyasını hemen açmak ister misiniz?",
                 parent=pencere,
             ):
-                try:
-                    os.startfile(dosya_yolu)
-                except Exception:
-                    pass
+                try: os.startfile(dosya_yolu)
+                except Exception: pass
         except Exception as hata:
             log_fn(f"[HATA] Excel kaydı başarısız: {hata}")
             messagebox.showerror("Excel Hatası", f"Excel dosyası kaydedilirken bir hata oluştu:\n\n{hata}", parent=pencere)
     def sag_tik_menusu(event, kayit):
         vid = kayit["_vid"]
-        if vid and vid not in secili_idler:
-            _secim_degistir(vid)
+        if vid and vid not in secili_idler: _secim_degistir(vid)
         menu = tk.Menu(
             pencere,
             tearoff=0,
@@ -967,8 +792,7 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
         menu.post(event.x_root, event.y_root)
     def kartlari_yeniden_ciz(*_args):
         for w in kart_konteyner.winfo_children():
-            if w != bos_kapsayici:
-                w.destroy()
+            if w != bos_kapsayici: w.destroy()
         kart_widget_haritasi.clear()
         liste = gorunen_kayitlar()
         if not liste:
@@ -986,22 +810,13 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
             try:
                 dt = datetime.strptime(gun_str, "%Y-%m-%d")
                 return f"{dt.day}{aylar_tr.get(dt.month, '')}"
-            except Exception:
-                return gun_str or "Tarihsiz"
+            except Exception: return gun_str or "Tarihsiz"
         def _kirmizi_gun_cizgisi_ekle(etiket: str = None):
             satir = tk.Frame(kart_konteyner, bg=BG_APP)
             satir.pack(fill="x", padx=4, pady=(8 if etiket else 4, 4))
             cizgi = tk.Frame(satir, bg="#ef4444", height=2)
             cizgi.pack(side="left", fill="x", expand=True, pady=7)
-            if etiket:
-                tk.Label(
-                    satir,
-                    text=etiket,
-                    bg=BG_APP,
-                    fg="#ef4444",
-                    font=("Segoe UI", 9, "bold"),
-                    padx=8,
-                ).pack(side="right")
+            if etiket: etiket(satir, etiket, bg=BG_APP, fg="#ef4444", font=("Segoe UI", 9, "bold"), padx=8).pack(side="right")
         onceki_gun = None
         for indeks, kayit in enumerate(liste, 1):
             vid = kayit["_vid"]
@@ -1011,152 +826,44 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
             if gun_anahtari != onceki_gun:
                 _kirmizi_gun_cizgisi_ekle(_gun_etiketi_formatla(gun_anahtari))
                 onceki_gun = gun_anahtari
-            kart = tk.Frame(
-                kart_konteyner,
-                bg=BG_CARD_SELECTED if secili else (BG_CARD_PENDING if pending else BG_CARD),
-                highlightbackground=BORDER_SELECTED if secili else (BORDER_PENDING if pending else BORDER_CARD),
-                highlightthickness=1,
-                padx=14,
-                pady=10,
-                cursor="hand2",
-            )
+            kart = kart_olustur(kart_konteyner, bg=BG_CARD_SELECTED if secili else (BG_CARD_PENDING if pending else BG_CARD), border=BORDER_SELECTED if secili else (BORDER_PENDING if pending else BORDER_CARD), padx=14, pady=10, cursor="hand2")
             kart.pack(fill="x", padx=4, pady=3)
             sol_blok = tk.Frame(kart, bg=kart.cget("bg"))
             sol_blok.pack(side="left", padx=(0, 12))
-            lbl_chk = tk.Label(
-                sol_blok,
-                text="☑" if secili else "☐",
-                font=("Segoe UI", 13, "bold"),
-                fg=ACCENT_CYAN if secili else TEXT_DIM,
-                bg=kart.cget("bg"),
-                cursor="hand2",
-                width=2,
-            )
+            lbl_chk = etiket(sol_blok, "☑" if secili else "☐", font=("Segoe UI", 13, "bold"), fg=ACCENT_CYAN if secili else TEXT_DIM, bg=kart.cget("bg"), cursor="hand2", width=2)
             lbl_chk.pack(side="left", padx=(0, 6))
-            lbl_no = tk.Label(
-                sol_blok,
-                text=f"{indeks:02d}",
-                font=("Consolas", 10, "bold"),
-                fg=TEXT_DIM,
-                bg=kart.cget("bg"),
-                width=3,
-            )
+            lbl_no = etiket(sol_blok, f"{indeks:02d}", font=("Consolas", 10, "bold"), fg=TEXT_DIM, bg=kart.cget("bg"), width=3)
             lbl_no.pack(side="left")
             orta_blok = tk.Frame(kart, bg=kart.cget("bg"))
             orta_blok.pack(side="left", fill="both", expand=True, padx=(0, 14))
             ust_satir = tk.Frame(orta_blok, bg=kart.cget("bg"))
             ust_satir.pack(fill="x", anchor="w")
-            lbl_baslik = tk.Label(
-                ust_satir,
-                text=kayit["_baslik"],
-                font=("Segoe UI", 10, "bold"),
-                fg=TEXT,
-                bg=kart.cget("bg"),
-                anchor="w",
-                cursor="hand2",
-            )
+            lbl_baslik = etiket(ust_satir, kayit["_baslik"], font=("Segoe UI", 10, "bold"), fg=TEXT, bg=kart.cget("bg"), anchor="w", cursor="hand2")
             lbl_baslik.pack(side="left", fill="x", expand=True)
             alt_satir = tk.Frame(orta_blok, bg=kart.cget("bg"))
             alt_satir.pack(fill="x", anchor="w", pady=(3, 0))
-            lbl_link = tk.Label(
-                alt_satir,
-                text=f"🔗 {kayit['_kisa_link']}",
-                font=("Segoe UI", 8),
-                fg=ACCENT_CYAN,
-                bg=kart.cget("bg"),
-                cursor="hand2",
-            )
+            lbl_link = etiket(alt_satir, f"🔗 {kayit['_kisa_link']}", font=("Segoe UI", 8), fg=ACCENT_CYAN, bg=kart.cget("bg"), cursor="hand2")
             lbl_link.pack(side="left", padx=(0, 16))
-            lbl_tarih = tk.Label(
-                alt_satir,
-                text=f"🕒 {kayit['_zaman']}",
-                font=("Segoe UI", 8),
-                fg=TEXT_DIM,
-                bg=kart.cget("bg"),
-            )
+            lbl_tarih = etiket(alt_satir, f"🕒 {kayit['_zaman']}", font=("Segoe UI", 8), fg=TEXT_DIM, bg=kart.cget("bg"))
             lbl_tarih.pack(side="left")
             lbl_sure = None
             if kayit.get("_sure") and kayit["_sure"] != "-":
-                lbl_sure = tk.Label(
-                    alt_satir,
-                    text=f"⏱ {kayit['_sure']}",
-                    font=("Segoe UI", 8, "bold"),
-                    fg="#38bdf8",
-                    bg=kart.cget("bg"),
-                )
+                lbl_sure = etiket(alt_satir, f"⏱ {kayit['_sure']}", font=("Segoe UI", 8, "bold"), fg="#38bdf8", bg=kart.cget("bg"))
                 lbl_sure.pack(side="left", padx=(12, 0))
             sag_blok = tk.Frame(kart, bg=kart.cget("bg"))
             sag_blok.pack(side="right")
             coz_metin = kayit["_resolution"]
             if coz_metin and coz_metin != "-":
-                rozet_coz = tk.Label(
-                    sag_blok,
-                    text=coz_metin,
-                    font=("Segoe UI", 8, "bold"),
-                    bg="#0c2038",
-                    fg=ACCENT_CYAN,
-                    padx=8,
-                    pady=2,
-                    highlightthickness=1,
-                    highlightbackground="#163861",
-                )
+                rozet_coz = etiket(sag_blok, coz_metin, font=("Segoe UI", 8, "bold"), bg="#0c2038", fg=ACCENT_CYAN, padx=8, pady=2, highlightthickness=1, highlightbackground="#163861")
                 rozet_coz.pack(side="left", padx=(0, 8))
-            if pending:
-                rozet_durum = tk.Label(
-                    sag_blok,
-                    text="⏳ Yarım Kaldı",
-                    font=("Segoe UI", 8, "bold"),
-                    bg=WARNING_BG,
-                    fg=WARNING_AMBER,
-                    padx=9,
-                    pady=2,
-                    highlightthickness=1,
-                    highlightbackground=WARNING_BORDER,
-                )
-            else:
-                rozet_durum = tk.Label(
-                    sag_blok,
-                    text="✓ Tamamlandı",
-                    font=("Segoe UI", 8, "bold"),
-                    bg=SUCCESS_BG,
-                    fg=SUCCESS_GREEN,
-                    padx=9,
-                    pady=2,
-                    highlightthickness=1,
-                    highlightbackground=SUCCESS_BORDER,
-                )
+            if pending: rozet_durum = etiket(sag_blok, "⏳ Yarım Kaldı", font=("Segoe UI", 8, "bold"), bg=WARNING_BG, fg=WARNING_AMBER, padx=9, pady=2, highlightthickness=1, highlightbackground=WARNING_BORDER)
+            else: rozet_durum = etiket(sag_blok, "✓ Tamamlandı", font=("Segoe UI", 8, "bold"), bg=SUCCESS_BG, fg=SUCCESS_GREEN, padx=9, pady=2, highlightthickness=1, highlightbackground=SUCCESS_BORDER)
             rozet_durum.pack(side="left", padx=(0, 8))
             if pending:
-                btn_hizli = tk.Button(
-                    sag_blok,
-                    text="▶ Devam Et",
-                    command=lambda k=kayit: yarim_kalanlari_devam_ettir([k]),
-                    bg="#059669",
-                    activebackground="#10b981",
-                    fg="#ffffff",
-                    font=("Segoe UI", 8, "bold"),
-                    relief="flat",
-                    bd=0,
-                    padx=10,
-                    pady=3,
-                    cursor="hand2",
-                )
+                btn_hizli = duz_buton(sag_blok, "▶ Devam Et", command=lambda k=kayit: yarim_kalanlari_devam_ettir([k]), bg="#059669", activebackground="#10b981", fg="#ffffff", font=("Segoe UI", 8, "bold"), padx=10, pady=3)
                 btn_hizli.pack(side="left")
             else:
-                btn_hizli = tk.Button(
-                    sag_blok,
-                    text="👁 İncele",
-                    command=lambda k=kayit: link_secenek_menusu_goster(None, k),
-                    bg="#132840",
-                    activebackground="#1e3f63",
-                    fg=ACCENT_CYAN,
-                    font=("Segoe UI", 8, "bold"),
-                    relief="flat",
-                    bd=0,
-                    padx=10,
-                    pady=3,
-                    cursor="hand2",
-                )
+                btn_hizli = duz_buton(sag_blok, "👁 İncele", command=lambda k=kayit: link_secenek_menusu_goster(None, k), bg="#132840", activebackground="#1e3f63", fg=ACCENT_CYAN, font=("Segoe UI", 8, "bold"), padx=10, pady=3)
                 btn_hizli.pack(side="left")
             kart_widget_haritasi[vid] = {
                 "card": kart,
@@ -1173,16 +880,11 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
                 "lbl_sure": lbl_sure,
                 "kayit": kayit,
             }
-            def _on_enter(_e, v=vid):
-                _kart_renklerini_guncelle(v, is_hover=True)
-            def _on_leave(_e, v=vid):
-                _kart_renklerini_guncelle(v, is_hover=False)
-            def _on_click(_e, v=vid):
-                _secim_degistir(v)
-            def _on_link_click(e, k=kayit):
-                link_secenek_menusu_goster(e, k)
-            def _on_sag_tik(e, k=kayit):
-                sag_tik_menusu(e, k)
+            def _on_enter(_e, v=vid): _kart_renklerini_guncelle(v, is_hover=True)
+            def _on_leave(_e, v=vid): _kart_renklerini_guncelle(v, is_hover=False)
+            def _on_click(_e, v=vid): _secim_degistir(v)
+            def _on_link_click(e, k=kayit): link_secenek_menusu_goster(e, k)
+            def _on_sag_tik(e, k=kayit): sag_tik_menusu(e, k)
             for eleman in (kart, sol_blok, orta_blok, ust_satir, alt_satir, lbl_chk, lbl_no, lbl_baslik, lbl_tarih):
                 eleman.bind("<Enter>", _on_enter)
                 eleman.bind("<Leave>", _on_leave)
@@ -1197,143 +899,42 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
         rozetleri_ve_butonlari_guncelle()
         _scroll_bolgesi_guncelle()
     arama_var.trace_add("write", kartlari_yeniden_ciz)
-    alt_kart = tk.Frame(
-        ana,
-        bg=BG_HEADER,
-        highlightbackground=BORDER_CARD,
-        highlightthickness=1,
-        padx=14,
-        pady=10,
-    )
+    alt_kart = kart_olustur(ana, bg=BG_HEADER, border=BORDER_CARD, padx=14, pady=10)
     alt_kart.pack(fill="x")
     sol_aksiyon = tk.Frame(alt_kart, bg=BG_HEADER)
     sol_aksiyon.pack(side="left")
-    btn_geri = tk.Button(
-        sol_aksiyon,
-        text="← Geri",
-        command=_onceki_ekrana_don,
-        bg="#132840",
-        activebackground="#1e3f63",
-        fg=TEXT_MUTED,
-        activeforeground="#ffffff",
-        font=("Segoe UI", 9, "bold"),
-        relief="flat",
-        bd=0,
-        padx=12,
-        pady=6,
-        cursor="hand2",
-    )
+    btn_geri = duz_buton(sol_aksiyon, "← Geri", command=_onceki_ekrana_don, bg="#132840", activebackground="#1e3f63", fg=TEXT_MUTED, activeforeground="#ffffff", font=("Segoe UI", 9, "bold"), padx=12, pady=6)
     btn_geri.pack(side="left", padx=(0, 6))
-    btn_tumunu_sec = tk.Button(
-        sol_aksiyon,
-        text="☑ Tümünü Seç",
-        command=tumunu_sec_veya_kaldir,
-        bg="#132840",
-        activebackground="#1e3f63",
-        fg=ACCENT_CYAN,
-        activeforeground="#ffffff",
-        font=("Segoe UI", 9, "bold"),
-        relief="flat",
-        bd=0,
-        padx=12,
-        pady=6,
-        cursor="hand2",
-    )
+    btn_tumunu_sec = duz_buton(sol_aksiyon, "☑ Tümünü Seç", command=tumunu_sec_veya_kaldir, bg="#132840", activebackground="#1e3f63", fg=ACCENT_CYAN, activeforeground="#ffffff", font=("Segoe UI", 9, "bold"), padx=12, pady=6)
     btn_tumunu_sec.pack(side="left", padx=(0, 6))
     pencere._btn_tumunu_sec = btn_tumunu_sec
-    btn_kopyala = tk.Button(
-        sol_aksiyon,
-        text="🔗 Linki Kopyala",
-        command=lambda: linki_kopyala(),
-        bg="#132840",
-        activebackground="#1e3f63",
-        fg=TEXT_MUTED,
-        activeforeground="#ffffff",
-        font=("Segoe UI", 9, "bold"),
-        relief="flat",
-        bd=0,
-        padx=12,
-        pady=6,
-        cursor="hand2",
-    )
+    btn_kopyala = duz_buton(sol_aksiyon, "🔗 Linki Kopyala", command=lambda: linki_kopyala(), bg="#132840", activebackground="#1e3f63", fg=TEXT_MUTED, activeforeground="#ffffff", font=("Segoe UI", 9, "bold"), padx=12, pady=6)
     btn_kopyala.pack(side="left", padx=(0, 6))
-    btn_sil = tk.Button(
-        sol_aksiyon,
-        text="🗑 Veritabanından Sil",
-        command=lambda: kayitlari_sil(),
-        bg=DANGER_BG,
-        activebackground=DANGER_HOVER,
-        fg=TEXT,
-        activeforeground="#ffffff",
-        font=("Segoe UI", 9, "bold"),
-        relief="flat",
-        bd=0,
-        padx=14,
-        pady=6,
-        cursor="hand2",
-    )
+    btn_sil = duz_buton(sol_aksiyon, "🗑 Veritabanından Sil", command=lambda: kayitlari_sil(), bg=DANGER_BG, activebackground=DANGER_HOVER, fg=TEXT, activeforeground="#ffffff", font=("Segoe UI", 9, "bold"), padx=14, pady=6)
     btn_sil.pack(side="left", padx=(0, 10))
     pencere._btn_sil = btn_sil
-    lbl_secili_sayac = tk.Label(
-        sol_aksiyon,
-        text="Seçili: 0 kayıt",
-        bg=BG_HEADER,
-        fg=TEXT_DIM,
-        font=("Segoe UI", 9, "bold"),
-    )
+    lbl_secili_sayac = etiket(sol_aksiyon, "Seçili: 0 kayıt", bg=BG_HEADER, fg=TEXT_DIM, font=("Segoe UI", 9, "bold"))
     lbl_secili_sayac.pack(side="left", padx=(4, 0))
     pencere._lbl_secili_sayac = lbl_secili_sayac
     sag_aksiyon = tk.Frame(alt_kart, bg=BG_HEADER)
     sag_aksiyon.pack(side="right")
-    btn_devam = tk.Button(
-        sag_aksiyon,
-        text="▶ Yarım Kalanları Devam Ettir",
-        command=lambda: yarim_kalanlari_devam_ettir(),
-        bg="#059669",
-        activebackground="#10b981",
-        fg=TEXT,
-        activeforeground="#ffffff",
-        font=("Segoe UI", 9, "bold"),
-        relief="flat",
-        bd=0,
-        padx=14,
-        pady=6,
-        cursor="hand2",
-    )
+    btn_devam = duz_buton(sag_aksiyon, "▶ Yarım Kalanları Devam Ettir", command=lambda: yarim_kalanlari_devam_ettir(), bg="#059669", activebackground="#10b981", fg=TEXT, activeforeground="#ffffff", font=("Segoe UI", 9, "bold"), padx=14, pady=6)
     btn_devam.pack(side="left", padx=(0, 8))
     pencere._btn_devam = btn_devam
-    btn_yenile = tk.Button(
-        sag_aksiyon,
-        text="🔄 Yenile",
-        bg="#132840",
-        activebackground="#1e3f63",
-        fg=TEXT,
-        activeforeground="#ffffff",
-        font=("Segoe UI", 9, "bold"),
-        relief="flat",
-        bd=0,
-        padx=14,
-        pady=6,
-        cursor="hand2",
-    )
+    btn_yenile = duz_buton(sag_aksiyon, "🔄 Yenile", bg="#132840", activebackground="#1e3f63", fg=TEXT, activeforeground="#ffffff", font=("Segoe UI", 9, "bold"), padx=14, pady=6)
     btn_yenile.pack(side="left")
     def _yerinde_yenile():
-        if not ortak_gecmis.bagli:
-            return
-        if btn_yenile.winfo_exists():
-            btn_yenile.configure(state="disabled", text="⏳ Yenileniyor...")
+        if not ortak_gecmis.bagli: return
+        if btn_yenile.winfo_exists(): btn_yenile.configure(state="disabled", text="⏳ Yenileniyor...")
         def _arka():
             from frame_islemleri.video_indir_motor import yerel_bekleyenleri_tamamla
             try:
                 yerel_bekleyenleri_tamamla(ortak_gecmis, log_fn)
                 guncel = ortak_gecmis.gecmisi_getir()
                 def _ui():
-                    if not pencere.winfo_exists():
-                        return
-                    if btn_yenile.winfo_exists():
-                        btn_yenile.configure(state="normal", text="🔄 Yenile")
-                    if isinstance(kayitlar, list):
-                        kayitlar[:] = guncel
+                    if not pencere.winfo_exists(): return
+                    if btn_yenile.winfo_exists(): btn_yenile.configure(state="normal", text="🔄 Yenile")
+                    if isinstance(kayitlar, list): kayitlar[:] = guncel
                     tum_kayitlar[:] = _kayitlari_zenginlestir(guncel)
                     mevcut_idler = {k["_vid"] for k in tum_kayitlar if k["_vid"]}
                     secili_idler.intersection_update(mevcut_idler)
@@ -1341,8 +942,7 @@ def gecmis_penceresini_ac(parent, ortak_gecmis, kayitlar, log_fn, yenile_fn, dev
                 pencere.after(0, _ui)
             except Exception as h:
                 def _err(msg=str(h)):
-                    if btn_yenile.winfo_exists():
-                        btn_yenile.configure(state="normal", text="🔄 Yenile")
+                    if btn_yenile.winfo_exists(): btn_yenile.configure(state="normal", text="🔄 Yenile")
                     log_fn(f"[UYARI] Ortak geçmiş yenilenemedi: {msg}")
                 pencere.after(0, _err)
         threading.Thread(target=_arka, daemon=True).start()

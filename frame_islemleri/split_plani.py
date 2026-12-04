@@ -3,8 +3,7 @@ from ortak.sabitler import SPLIT_ISIMLERI
 def kisi_kotalari_hesapla(toplam, secili_kisiler, kisi_agirliklari):
     """Toplam frame sayısını seçili kişilere ağırlıklarına göre tam olarak paylaştırır."""
     toplam = max(0, int(toplam))
-    if not secili_kisiler:
-        return {}
+    if not secili_kisiler: return {}
     agirliklar = [
         max(0.0, float((kisi_agirliklari or {}).get(kisi, 1.0)))
         for kisi in secili_kisiler
@@ -21,8 +20,7 @@ def kisi_kotalari_hesapla(toplam, secili_kisiler, kisi_agirliklari):
             range(len(secili_kisiler)),
             key=lambda index: (-(ham_paylar[index] - kotalar[index]), index),
         )
-        for index in sira[:kalan]:
-            kotalar[index] += 1
+        for index in sira[:kalan]: kotalar[index] += 1
     return dict(zip(secili_kisiler, kotalar))
 def video_hedeflerini_planla(video_planlari, secili_kisiler, kisi_agirliklari):
     """Kaynakları sırayla gezerek kişilerin kotalarını doldurur; eksik kalanı sıradaki kaynaktan tamamlar."""
@@ -47,9 +45,7 @@ def video_hedeflerini_planla(video_planlari, secili_kisiler, kisi_agirliklari):
                 hedefler.append((kisi, verilecek, split_adi))
                 kalan -= verilecek
                 kotalar[kisi] -= verilecek
-            if kotalar[kisi] <= 0:
-                kisi_index += 1
-        if kalan > 0:
-            hedefler.append(("images", kalan, split_adi))
+            if kotalar[kisi] <= 0: kisi_index += 1
+        if kalan > 0: hedefler.append(("images", kalan, split_adi))
         sonuc.append((yol, hedefler))
     return sonuc

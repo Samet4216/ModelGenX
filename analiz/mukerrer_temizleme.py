@@ -1,3 +1,5 @@
+from ortak.arayuz import etiket, stil_entry
+from ortak.arayuz import duz_buton, kart_olustur
 """Gorsel benzerlik ile mukerrer frame temizleme ve kalite kontrol ekrani."""
 import logging
 import os
@@ -50,8 +52,7 @@ class DedupeApp:
         root.configure(bg=BG_PANEL)
         try:
             stil = ttk.Style()
-            if "clam" in stil.theme_names():
-                stil.theme_use("clam")
+            if "clam" in stil.theme_names(): stil.theme_use("clam")
             stil.configure(
                 "Green.Horizontal.TProgressbar",
                 troughcolor="#06121e",
@@ -60,61 +61,37 @@ class DedupeApp:
                 lightcolor="#34d399",
                 darkcolor="#059669",
             )
-        except Exception:
-            pass
+        except Exception: pass
         ana_kapsayici = tk.Frame(root, bg=BG_PANEL, padx=14, pady=10)
         ana_kapsayici.pack(fill="both", expand=True)
         ana_kapsayici.columnconfigure(0, weight=1)
         ana_kapsayici.rowconfigure(0, weight=0)
         ana_kapsayici.rowconfigure(1, weight=1)
-        klasor_kart = tk.Frame(
-            ana_kapsayici, bg=BG_KUTU, bd=1, relief="flat",
-            highlightthickness=1, highlightbackground="#16382b",
-            padx=12, pady=6,
-        )
+        klasor_kart = kart_olustur(ana_kapsayici, bg=BG_KUTU, bd=1, border="#16382b", padx=12, pady=6)
         klasor_kart.grid(row=0, column=0, sticky="ew", pady=(0, 8))
         klasor_kart.columnconfigure(0, weight=1, uniform="klasor_col")
         klasor_kart.columnconfigure(1, weight=0)
         klasor_kart.columnconfigure(2, weight=1, uniform="klasor_col")
         klasor_baslik = tk.Frame(klasor_kart, bg=BG_KUTU)
         klasor_baslik.grid(row=0, column=0, columnspan=3, sticky="ew", pady=(0, 4))
-        tk.Label(
-            klasor_baslik, text="📁  Adım 1: Dizin Yapılandırması",
-            bg=BG_KUTU, fg=FG_VURGU, font=("Segoe UI", 10, "bold")
-        ).pack(side="left")
+        etiket(klasor_baslik, "📁  Adım 1: Dizin Yapılandırması", bg=BG_KUTU, fg=FG_VURGU, font=("Segoe UI", 10, "bold")).pack(side="left")
         self.input_var = tk.StringVar()
         sol_kutu = tk.Frame(klasor_kart, bg=BG_KUTU)
         sol_kutu.grid(row=1, column=0, sticky="ew", padx=(0, 4))
         sol_kutu.columnconfigure(1, weight=1)
         tk.Label(sol_kutu, text="Kaynak:", bg=BG_KUTU, fg="#94a3b8", font=("Segoe UI", 8, "bold")).grid(row=0, column=0, sticky="w", padx=(0, 6))
-        self.input_entry = tk.Entry(
-            sol_kutu, textvariable=self.input_var, bg=BG_ENTRY, fg="white",
-            insertbackground="white", relief="flat", font=("Segoe UI", 9), bd=0, highlightthickness=1,
-            highlightbackground="#132c42",
-        )
+        self.input_entry = stil_entry(sol_kutu, textvariable=self.input_var, bg=BG_ENTRY, fg="white", insertbackground="white", font=("Segoe UI", 9), bd=0, highlightbackground="#132c42")
         self.input_entry.grid(row=0, column=1, sticky="ew", ipady=4, padx=(0, 6))
-        tk.Button(
-            sol_kutu, text="📂 Seç", bg=BG_BTN_SEC, activebackground=BG_BTN_SEC_HOVER,
-            fg="white", font=("Segoe UI", 8, "bold"), relief="flat", cursor="hand2", bd=0, padx=10, pady=3,
-            command=self.pick_input,
-        ).grid(row=0, column=2)
+        duz_buton(sol_kutu, "📂 Seç", bg=BG_BTN_SEC, activebackground=BG_BTN_SEC_HOVER, fg="white", font=("Segoe UI", 8, "bold"), padx=10, pady=3, command=self.pick_input).grid(row=0, column=2)
         tk.Label(klasor_kart, text="➔", bg=BG_KUTU, fg="#38bdf8", font=("Segoe UI", 11, "bold")).grid(row=1, column=1, padx=6)
         self.output_var = tk.StringVar()
         sag_kutu = tk.Frame(klasor_kart, bg=BG_KUTU)
         sag_kutu.grid(row=1, column=2, sticky="ew", padx=(4, 0))
         sag_kutu.columnconfigure(1, weight=1)
         tk.Label(sag_kutu, text="Hedef:", bg=BG_KUTU, fg="#94a3b8", font=("Segoe UI", 8, "bold")).grid(row=0, column=0, sticky="w", padx=(0, 6))
-        self.output_entry = tk.Entry(
-            sag_kutu, textvariable=self.output_var, bg=BG_ENTRY, fg="white",
-            insertbackground="white", relief="flat", font=("Segoe UI", 9), bd=0, highlightthickness=1,
-            highlightbackground="#132c42",
-        )
+        self.output_entry = stil_entry(sag_kutu, textvariable=self.output_var, bg=BG_ENTRY, fg="white", insertbackground="white", font=("Segoe UI", 9), bd=0, highlightbackground="#132c42")
         self.output_entry.grid(row=0, column=1, sticky="ew", ipady=4, padx=(0, 6))
-        tk.Button(
-            sag_kutu, text="📂 Seç", bg=BG_BTN_SEC, activebackground=BG_BTN_SEC_HOVER,
-            fg="white", font=("Segoe UI", 8, "bold"), relief="flat", cursor="hand2", bd=0, padx=10, pady=3,
-            command=self.pick_output,
-        ).grid(row=0, column=2)
+        duz_buton(sag_kutu, "📂 Seç", bg=BG_BTN_SEC, activebackground=BG_BTN_SEC_HOVER, fg="white", font=("Segoe UI", 8, "bold"), padx=10, pady=3, command=self.pick_output).grid(row=0, column=2)
         orta_govde = tk.Frame(ana_kapsayici, bg=BG_PANEL)
         orta_govde.grid(row=1, column=0, sticky="nsew")
         orta_govde.columnconfigure(0, weight=1, uniform="orta")
@@ -137,29 +114,16 @@ class DedupeApp:
         self.roi_netlik_var = tk.BooleanVar(value=True)
         self.pozlama_var = tk.BooleanVar(value=True)
         self.aykiri_kutu_var = tk.BooleanVar(value=True)
-        self.istatistik_frame = tk.Frame(
-            sol_kolon, bg=BG_KUTU, bd=1, relief="flat",
-            highlightthickness=1, highlightbackground="#16382b",
-            padx=16, pady=14,
-        )
+        self.istatistik_frame = kart_olustur(sol_kolon, bg=BG_KUTU, bd=1, border="#16382b", padx=16, pady=14)
         self.istatistik_frame.grid(row=0, column=0, sticky="nsew")
         self.istatistik_frame.columnconfigure(0, weight=1)
         self.istatistik_frame.rowconfigure(3, weight=1)
         ist_baslik = tk.Frame(self.istatistik_frame, bg=BG_KUTU)
         ist_baslik.grid(row=0, column=0, sticky="ew", pady=(0, 6))
-        tk.Label(
-            ist_baslik, text="📊  Veri Seti Dağılımı & Video Kare Analizi",
-            bg=BG_KUTU, fg=FG_VURGU, font=("Segoe UI", 11, "bold")
-        ).pack(side="left")
+        etiket(ist_baslik, "📊  Veri Seti Dağılımı & Video Kare Analizi", bg=BG_KUTU, fg=FG_VURGU, font=("Segoe UI", 11, "bold")).pack(side="left")
         ist_ust = tk.Frame(self.istatistik_frame, bg=BG_KUTU)
         ist_ust.grid(row=1, column=0, sticky="ew", pady=(0, 8))
-        self.tara_btn = tk.Button(
-            ist_ust, text="🔍  Verisetini Tara (Yenile)",
-            bg=BG_BTN_SEC, fg="white", font=("Segoe UI", 9, "bold"),
-            activebackground=BG_BTN_SEC_HOVER, activeforeground="white",
-            relief="flat", cursor="hand2", bd=0, highlightthickness=0,
-            padx=12, pady=4, command=self.dataset_tara_tetikle,
-        )
+        self.tara_btn = duz_buton(ist_ust, "🔍  Verisetini Tara (Yenile)", bg=BG_BTN_SEC, fg="white", font=("Segoe UI", 9, "bold"), activebackground=BG_BTN_SEC_HOVER, activeforeground="white", padx=12, pady=4, command=self.dataset_tara_tetikle)
         self.tara_btn.pack(side="left")
         metrikler_frame = tk.Frame(self.istatistik_frame, bg=BG_KUTU)
         metrikler_frame.grid(row=2, column=0, sticky="ew", pady=(0, 8))
@@ -167,11 +131,7 @@ class DedupeApp:
         metrikler_frame.columnconfigure(1, weight=1, uniform="metrik")
         metrikler_frame.columnconfigure(2, weight=1, uniform="metrik")
         def _metrik_kutu(parent, col, baslik):
-            k = tk.Frame(
-                parent, bg="#071724", bd=1, relief="flat",
-                highlightthickness=1, highlightbackground="#122a3d",
-                padx=8, pady=8,
-            )
+            k = kart_olustur(parent, bg="#071724", bd=1, border="#122a3d", padx=8, pady=8)
             k.grid(row=0, column=col, sticky="nsew", padx=3)
             tk.Label(k, text=baslik, bg="#071724", fg="#8fa3bf", font=("Segoe UI", 8, "bold")).pack()
             val_lbl = tk.Label(k, text="-", bg="#071724", fg="#38BDF8", font=("Segoe UI", 16, "bold"))
@@ -180,28 +140,19 @@ class DedupeApp:
         self.metric_resim_val = _metrik_kutu(metrikler_frame, 0, "TOPLAM RESİM")
         self.metric_kutu_val = _metrik_kutu(metrikler_frame, 1, "TOPLAM KUTU")
         self.metric_bozuk_val = _metrik_kutu(metrikler_frame, 2, "BOZUK ETİKET")
-        self.dagilim_konteyner = tk.Frame(
-            self.istatistik_frame, bg="#071724", bd=1, relief="flat",
-            highlightthickness=1, highlightbackground="#122a3d",
-            padx=10, pady=8,
-        )
+        self.dagilim_konteyner = kart_olustur(self.istatistik_frame, bg="#071724", bd=1, border="#122a3d", padx=10, pady=8)
         self.dagilim_konteyner.grid(row=3, column=0, sticky="nsew")
         self.dagilim_konteyner.columnconfigure(0, weight=1)
         self.dagilim_konteyner.rowconfigure(1, weight=1)
-        self.kutu_bilgi_label = tk.Label(
-            self.dagilim_konteyner, text="Kutu Dağılımı: -",
-            bg="#071724", fg="#34D399", font=("Segoe UI", 9, "bold"), anchor="w",
-        )
+        self.kutu_bilgi_label = etiket(self.dagilim_konteyner, "Kutu Dağılımı: -", bg="#071724", fg="#34D399", font=("Segoe UI", 9, "bold"), anchor="w")
         self.kutu_bilgi_label.grid(row=0, column=0, sticky="ew", padx=4, pady=(2, 6))
         tablo_frame = tk.Frame(self.dagilim_konteyner, bg="#071724")
         tablo_frame.grid(row=1, column=0, sticky="nsew", padx=4, pady=2)
         tablo_frame.columnconfigure(0, weight=1)
         tablo_frame.rowconfigure(0, weight=1)
         style = ttk.Style()
-        try:
-            style.theme_use("clam")
-        except Exception:
-            pass
+        try: style.theme_use("clam")
+        except Exception: pass
         style.configure(
             "VideoTree.Treeview",
             background="#071724",
@@ -254,22 +205,12 @@ class DedupeApp:
         self._analiz_calisiyor = False
         self._son_istatistik = None
         self._hash_onbellegi = {}
-        esik_kart = tk.Frame(
-            sag_kolon, bg=BG_KUTU, bd=1, relief="flat",
-            highlightthickness=1, highlightbackground="#16382b",
-            padx=16, pady=14,
-        )
+        esik_kart = kart_olustur(sag_kolon, bg=BG_KUTU, bd=1, border="#16382b", padx=16, pady=14)
         esik_kart.grid(row=0, column=0, sticky="ew", pady=(0, 10))
         esik_baslik = tk.Frame(esik_kart, bg=BG_KUTU)
         esik_baslik.pack(fill="x", pady=(0, 8))
-        tk.Label(
-            esik_baslik, text="🎯  Benzerlik Eşiği & Hassasiyet",
-            bg=BG_KUTU, fg=FG_VURGU, font=("Segoe UI", 11, "bold")
-        ).pack(side="left")
-        self.esik_label = tk.Label(
-            esik_baslik, text="%80", bg=BG_KUTU, fg="#38BDF8",
-            font=("Segoe UI", 13, "bold"),
-        )
+        etiket(esik_baslik, "🎯  Benzerlik Eşiği & Hassasiyet", bg=BG_KUTU, fg=FG_VURGU, font=("Segoe UI", 11, "bold")).pack(side="left")
+        self.esik_label = etiket(esik_baslik, "%80", bg=BG_KUTU, fg="#38BDF8", font=("Segoe UI", 13, "bold"))
         self.esik_label.pack(side="right")
         self.esik_var = tk.DoubleVar(value=0.80)
         slider_frame = tk.Frame(esik_kart, bg=BG_KUTU)
@@ -282,43 +223,19 @@ class DedupeApp:
             showvalue=0, sliderlength=24, width=15,
         ).pack(fill="x")
         self.esik_var.trace_add("write", self._esik_guncelle)
-        islem_kart = tk.Frame(
-            sag_kolon, bg=BG_KUTU, bd=1, relief="flat",
-            highlightthickness=1, highlightbackground="#16382b",
-            padx=16, pady=14,
-        )
+        islem_kart = kart_olustur(sag_kolon, bg=BG_KUTU, bd=1, border="#16382b", padx=16, pady=14)
         islem_kart.grid(row=1, column=0, sticky="nsew")
         islem_kart.columnconfigure(0, weight=1)
         islem_baslik = tk.Frame(islem_kart, bg=BG_KUTU)
         islem_baslik.pack(fill="x", pady=(0, 8))
-        tk.Label(
-            islem_baslik, text="🚀  Temizleme İşlemi",
-            bg=BG_KUTU, fg=FG_VURGU, font=("Segoe UI", 11, "bold")
-        ).pack(side="left")
-        self.durum_label = tk.Label(
-            islem_kart, text="", bg=BG_KUTU, fg="#38bdf8",
-            font=("Segoe UI", 9), anchor="w"
-        )
+        etiket(islem_baslik, "🚀  Temizleme İşlemi", bg=BG_KUTU, fg=FG_VURGU, font=("Segoe UI", 11, "bold")).pack(side="left")
+        self.durum_label = etiket(islem_kart, "", bg=BG_KUTU, fg="#38bdf8", font=("Segoe UI", 9), anchor="w")
         self.durum_label.pack(fill="x", pady=(4, 4))
         self.istatistik_ozet_label = self.durum_label
-        self.btn_analiz = tk.Button(
-            islem_kart, text="🔍   Analiz Et", bg="#0284c7", fg="white",
-            font=("Segoe UI", 11, "bold"), command=self.start_analiz,
-            activebackground="#0369a1", activeforeground="white",
-            relief="flat", cursor="hand2",
-            highlightthickness=0, bd=0, takefocus=False,
-            height=2,
-        )
+        self.btn_analiz = duz_buton(islem_kart, "🔍   Analiz Et", bg="#0284c7", fg="white", font=("Segoe UI", 11, "bold"), command=self.start_analiz, activebackground="#0369a1", activeforeground="white", takefocus=False, height=2)
         self.btn_analiz.bind("<FocusIn>", lambda e: self.root.focus_set())
         self.btn_analiz.pack(fill="x", pady=(4, 6))
-        self.btn_temizle = tk.Button(
-            islem_kart, text="🗑️   Temizle", bg="#1e293b", fg="#64748b",
-            font=("Segoe UI", 11, "bold"), command=self.start_temizle,
-            activebackground="#1e293b", activeforeground="#64748b",
-            relief="flat", cursor="arrow", state="disabled",
-            highlightthickness=0, bd=0, takefocus=False,
-            height=2,
-        )
+        self.btn_temizle = duz_buton(islem_kart, "🗑️   Temizle", bg="#1e293b", fg="#64748b", font=("Segoe UI", 11, "bold"), command=self.start_temizle, activebackground="#1e293b", activeforeground="#64748b", cursor="arrow", state="disabled", takefocus=False, height=2)
         self.btn_temizle.bind("<FocusIn>", lambda e: self.root.focus_set())
         self.btn_temizle.pack(fill="x", pady=(0, 8))
         self.run_btn = self.btn_temizle
@@ -336,8 +253,7 @@ class DedupeApp:
             self.root.after(150, lambda cfg=bekleyen: self.harici_klasor_uygula(**cfg))
     def harici_klasor_uygula(self, giris, cikis=None, esik=None, otomatik_temizle=False, otomatik_analiz=False):
         """Dış modüllerden gelen klasörü ve benzerlik eşiğini yükler."""
-        if not self.root.winfo_exists():
-            return
+        if not self.root.winfo_exists(): return
         self.input_var.set(str(giris))
         self.output_var.set(str(cikis or giris))
         if esik is not None:
@@ -345,19 +261,16 @@ class DedupeApp:
                 esik_clamped = max(0.50, min(0.99, float(esik)))
                 self.esik_var.set(esik_clamped)
                 self._esik_guncelle()
-            except (TypeError, ValueError):
-                pass
+            except (TypeError, ValueError): pass
         self._son_analiz_sonucu = None
         self._hash_onbellegi.clear()
         self._tarama_sonrasi_otomatik_analiz = bool(otomatik_analiz and not otomatik_temizle)
         self.dataset_tara_tetikle()
-        if otomatik_temizle:
-            self.root.after(300, self.start_otomatik_analiz_ve_temizle)
+        if otomatik_temizle: self.root.after(300, self.start_otomatik_analiz_ve_temizle)
     def start_otomatik_analiz_ve_temizle(self):
         """Ön analiz beklemeden doğrudan analiz ve benzer temizliğini peş peşe başlatır."""
         global _AKTIF_OTURUM
-        if not self.root.winfo_exists():
-            return
+        if not self.root.winfo_exists(): return
         with _OTURUM_KILIDI:
             if _AKTIF_OTURUM is not None and _AKTIF_OTURUM.durum == "çalışıyor":
                 self._oturum = _AKTIF_OTURUM
@@ -365,12 +278,10 @@ class DedupeApp:
                 return
         giris = self.input_var.get().strip()
         cikis = self.output_var.get().strip()
-        if not giris or not cikis:
-            return
+        if not giris or not cikis: return
         self._son_analiz_sonucu = None
         self._oturum = _TemizlikOturumu(giris, cikis)
-        with _OTURUM_KILIDI:
-            _AKTIF_OTURUM = self._oturum
+        with _OTURUM_KILIDI: _AKTIF_OTURUM = self._oturum
         self.btn_analiz.config(state="disabled")
         self.btn_temizle.config(state="disabled")
         self._set_istatistik_ozet(
@@ -392,20 +303,16 @@ class DedupeApp:
             daemon=True,
         ).start()
     def _aktif_oturuma_baglan(self):
-        with _OTURUM_KILIDI:
-            oturum = _AKTIF_OTURUM
-        if oturum is None:
-            return
+        with _OTURUM_KILIDI: oturum = _AKTIF_OTURUM
+        if oturum is None: return
         self._oturum = oturum
         self.input_var.set(oturum.giris)
         self.output_var.set(oturum.cikis)
         self._oturum_durumunu_goster()
-        if oturum.durum == "çalışıyor":
-            self._oturum_durumunu_izle()
+        if oturum.durum == "çalışıyor": self._oturum_durumunu_izle()
     def _oturum_durumunu_goster(self):
         oturum = self._oturum
-        if oturum is None:
-            return
+        if oturum is None: return
         self.progress.configure(maximum=max(oturum.toplam, 1), value=oturum.ilerleme)
         self._set_istatistik_ozet(text=oturum.mesaj)
         self.run_btn.config(state="disabled" if oturum.durum == "çalışıyor" else "normal")
@@ -413,23 +320,17 @@ class DedupeApp:
             if oturum.toplam > 0:
                 yuzde = int((oturum.ilerleme / oturum.toplam) * 100)
                 self.durum_label.config(text=f"%{yuzde} - {oturum.mesaj}")
-            else:
-                self.durum_label.config(text=oturum.mesaj)
+            else: self.durum_label.config(text=oturum.mesaj)
     def _oturum_durumunu_izle(self):
         try:
-            if not self.root.winfo_exists():
-                return
+            if not self.root.winfo_exists(): return
             self._oturum_durumunu_goster()
-            if self._oturum is not None and self._oturum.durum == "çalışıyor":
-                self.root.after(500, self._oturum_durumunu_izle)
-        except tk.TclError:
-            return
+            if self._oturum is not None and self._oturum.durum == "çalışıyor": self.root.after(500, self._oturum_durumunu_izle)
+        except tk.TclError: return
     def _set_istatistik_ozet(self, **kwargs):
         if hasattr(self, 'istatistik_ozet_label') and self.istatistik_ozet_label is not None:
-            try:
-                self.istatistik_ozet_label.config(**kwargs)
-            except Exception:
-                pass
+            try: self.istatistik_ozet_label.config(**kwargs)
+            except Exception: pass
     def _esik_guncelle(self, *_args):
         val = self.esik_var.get()
         self.esik_label.config(text=f"%{val * 100:.0f}")
@@ -450,8 +351,7 @@ class DedupeApp:
         if not giris or not os.path.exists(giris):
             messagebox.showwarning("Uyarı", "Lütfen geçerli bir kaynak veriseti klasörü seçin.", parent=self.root)
             return
-        if self._analiz_calisiyor:
-            return
+        if self._analiz_calisiyor: return
         self.btn_analiz.config(state="disabled", text="⏳   Analiz Ediliyor...")
         self.btn_temizle.config(
             state="disabled",
@@ -498,8 +398,7 @@ class DedupeApp:
             LOGGER.exception("Analiz hatası:")
             self.log(f"[!!] Analiz hatası: {e}")
             self._ui_after(lambda err=str(e): self._analiz_hata_ui(err))
-        finally:
-            self._analiz_calisiyor = False
+        finally: self._analiz_calisiyor = False
     def _analiz_hata_ui(self, hata_mesaji):
         self.btn_analiz.config(state="normal", text="🔍   Analiz Et")
         self.durum_label.config(text=f"Analiz hatası: {hata_mesaji}")
@@ -518,10 +417,8 @@ class DedupeApp:
         )
         self.progress.configure(value=0)
     def _tablo_ve_ozet_guncelle(self, analiz_sonucu):
-        if not hasattr(self, "video_tree") or not self.video_tree.winfo_exists():
-            return
-        for item in self.video_tree.get_children():
-            self.video_tree.delete(item)
+        if not hasattr(self, "video_tree") or not self.video_tree.winfo_exists(): return
+        for item in self.video_tree.get_children(): self.video_tree.delete(item)
         video_stats = analiz_sonucu.get("video_istatistikleri", {})
         toplam_resim = analiz_sonucu.get("toplam_resim", 0)
         toplam_elenen = len(analiz_sonucu.get("elenenler", []))
@@ -551,8 +448,7 @@ class DedupeApp:
             self.dataset_tara_tetikle()
     def pick_output(self):
         secilen = filedialog.askdirectory(title="Cikis klasorunu sec", parent=self.root)
-        if secilen:
-            self.output_var.set(secilen)
+        if secilen: self.output_var.set(secilen)
     def log(self, mesaj):
         """Mesajı sadece sağdan açılan ana Terminal paneline ve diske yazar."""
         LOGGER.info(mesaj)
@@ -567,12 +463,10 @@ class DedupeApp:
             self._oturum.toplam = toplam
         simdi = time.time()
         son_guncelleme = getattr(self, "_son_progress_zamani", 0)
-        if tamamlanan < toplam and (simdi - son_guncelleme < 0.1):
-            return
+        if tamamlanan < toplam and (simdi - son_guncelleme < 0.1): return
         self._son_progress_zamani = simdi
         def guncelle():
-            if not self.root.winfo_exists():
-                return
+            if not self.root.winfo_exists(): return
             self.progress.configure(maximum=max(toplam, 1), value=tamamlanan)
             if hasattr(self, "durum_label") and toplam > 0:
                 yuzde = int((tamamlanan / toplam) * 100)
@@ -580,14 +474,11 @@ class DedupeApp:
         self._ui_after(guncelle)
     def _ui_after(self, callback):
         try:
-            if self.root.winfo_exists():
-                self.root.after(0, callback)
-        except (tk.TclError, RuntimeError):
-            pass
+            if self.root.winfo_exists(): self.root.after(0, callback)
+        except (tk.TclError, RuntimeError): pass
     def dataset_tara_tetikle(self):
         giris = self.input_var.get().strip()
-        if not giris or not os.path.exists(giris):
-            return
+        if not giris or not os.path.exists(giris): return
         self.tara_btn.config(state="disabled")
         self._set_istatistik_ozet(text="Veriseti taranıyor (boyutlar ve etiketler okunuyor)...")
         self.log(f">> Veriseti taranıyor: {giris}")
@@ -607,8 +498,7 @@ class DedupeApp:
                 0,
                 lambda err=hata_mesaji: self._set_istatistik_ozet(text=f"Tarama hatası: {err}"),
             )
-        finally:
-            self.root.after(0, lambda: self.tara_btn.config(state="normal"))
+        finally: self.root.after(0, lambda: self.tara_btn.config(state="normal"))
     def _istatistik_arayuz_guncelle(self, ist):
         self._son_istatistik = ist
         toplam = ist["toplam_resim"]
@@ -626,14 +516,11 @@ class DedupeApp:
             )
         kutu_parcalar = []
         for k, v in ist["kutu_dagilimi"].items():
-            if k == 0:
-                kutu_parcalar.append(f"0 Kutu (Negatif): {v}")
-            else:
-                kutu_parcalar.append(f"{k} Kutu: {v}")
+            if k == 0: kutu_parcalar.append(f"0 Kutu (Negatif): {v}")
+            else: kutu_parcalar.append(f"{k} Kutu: {v}")
         self.kutu_bilgi_label.config(text="Kutu Dağılımı:  " + "  |  ".join(kutu_parcalar))
         if hasattr(self, "video_tree") and self.video_tree.winfo_exists():
-            for item in self.video_tree.get_children():
-                self.video_tree.delete(item)
+            for item in self.video_tree.get_children(): self.video_tree.delete(item)
             for v_adi, frame_sayisi in ist.get("video_frame_sayilari", {}).items():
                 self.video_tree.insert(
                     "", "end",
@@ -674,8 +561,7 @@ class DedupeApp:
             messagebox.showwarning("Uyarı", "Lütfen önce 'Analiz Et' butonuna basarak analizi tamamlayın.", parent=self.root)
             return
         self._oturum = _TemizlikOturumu(giris, cikis)
-        with _OTURUM_KILIDI:
-            _AKTIF_OTURUM = self._oturum
+        with _OTURUM_KILIDI: _AKTIF_OTURUM = self._oturum
         self.btn_analiz.config(state="disabled")
         self.btn_temizle.config(state="disabled")
         self._set_istatistik_ozet(
@@ -708,8 +594,7 @@ class DedupeApp:
                     text="Veriseti analiz ediliyor ve kopyalar temizleniyor..."
                 ),
             )
-            if roboflow_temizle:
-                self.log("[INFO] Roboflow uzantı temizleyici aktif: Dosyalar orijinal video ve kare yapılarına göre gruplanıyor.")
+            if roboflow_temizle: self.log("[INFO] Roboflow uzantı temizleyici aktif: Dosyalar orijinal video ve kare yapılarına göre gruplanıyor.")
             hazir_analiz = self._son_analiz_sonucu
             if hazir_analiz is None:
                 analiz_sonucu = analiz_et(
@@ -729,8 +614,7 @@ class DedupeApp:
                     pozlama_filtresi=self.pozlama_var.get(),
                     aykiri_kutu_filtresi=self.aykiri_kutu_var.get(),
                 )
-            else:
-                analiz_sonucu = hazir_analiz
+            else: analiz_sonucu = hazir_analiz
             self._ui_after(lambda res=analiz_sonucu: self._tablo_ve_ozet_guncelle(res))
             elenen_sayisi = len(analiz_sonucu["elenenler"])
             self.log(f"[OK] Ön analiz tamamlandı: {len(analiz_sonucu['tutulanlar'])} tutuldu, {elenen_sayisi} elendi.")
@@ -781,8 +665,7 @@ class DedupeApp:
                     )
                 if self.app_parent is not None:
                     tamamlandi = getattr(self.app_parent, "modul_islemi_tamamlandi", None)
-                    if tamamlandi is not None:
-                        tamamlandi(__name__)
+                    if tamamlandi is not None: tamamlandi(__name__)
             self._ui_after(islem_sonrasi)
 def disaridan_klasor_yukle(
     klasor_yolu: str,
@@ -794,8 +677,7 @@ def disaridan_klasor_yukle(
 ) -> bool:
     """Başka modüllerden (ör. Canlı Video Etiketle) gelen klasörü Cloud Temizliğe yükler ve isteğe bağlı başlatır."""
     global _BEKLEYEN_AKTARIM
-    if not klasor_yolu or not os.path.isdir(str(klasor_yolu)):
-        return False
+    if not klasor_yolu or not os.path.isdir(str(klasor_yolu)): return False
     cfg = {
         "giris": str(klasor_yolu),
         "cikis": str(hedef_yolu or klasor_yolu),
@@ -804,8 +686,7 @@ def disaridan_klasor_yukle(
         "otomatik_analiz": bool(otomatik_analiz),
     }
     _BEKLEYEN_AKTARIM = cfg
-    if parent_uygulama is not None and hasattr(parent_uygulama, "open_item_by_text"):
-        parent_uygulama.open_item_by_text("Cloud Temizlik")
+    if parent_uygulama is not None and hasattr(parent_uygulama, "open_item_by_text"): parent_uygulama.open_item_by_text("Cloud Temizlik")
     if _BEKLEYEN_AKTARIM is not None and DedupeApp.SON_UYGULAMA is not None:
         app = DedupeApp.SON_UYGULAMA
         try:
@@ -813,12 +694,10 @@ def disaridan_klasor_yukle(
                 _BEKLEYEN_AKTARIM = None
                 app.harici_klasor_uygula(**cfg)
                 return True
-        except Exception:
-            pass
+        except Exception: pass
     return True
 def arayuzden_calistir(parent=None):
-    if parent is None:
-        return False
+    if parent is None: return False
     from arayuz.embedded import create_tk_panel
     panel = create_tk_panel(parent)
     DedupeApp(panel, app_parent=parent)

@@ -21,8 +21,7 @@ class LaunchPage(ctk.CTkScrollableFrame):
         self._cards, self._columns = [], None
         self.cards_host = ctk.CTkFrame(self, fg_color="transparent")
         self.cards_host.grid(row=0, column=0, sticky="ew", padx=28, pady=(20, 20))
-        for kategori in menu_data.get("categories", []):
-            self._kategori_karti_olustur(kategori, on_open_module)
+        for kategori in menu_data.get("categories", []): self._kategori_karti_olustur(kategori, on_open_module)
         self.bind("<Configure>", self._on_configure, add="+")
         self._parent_canvas.bind("<Configure>", self._on_canvas_configure, add="+")
         self.after_idle(lambda: self._layout_cards(2 if master.winfo_width() >= 720 else 1))
@@ -69,10 +68,8 @@ class LaunchPage(ctk.CTkScrollableFrame):
             metin = f"{oge.get('icon', '•')}   {oge.get('text', '')}"
             def _tikla(secili=oge):
                 if callable(on_open):
-                    try:
-                        on_open(secili)
-                    except TypeError:
-                        on_open(secili.get("text", "") if isinstance(secili, dict) else secili)
+                    try: on_open(secili)
+                    except TypeError: on_open(secili.get("text", "") if isinstance(secili, dict) else secili)
             ctk.CTkButton(
                 kart,
                 text=metin,
@@ -90,54 +87,40 @@ class LaunchPage(ctk.CTkScrollableFrame):
         )
     def _center_content(self):
         """Kutuları dikeyde tam ekran ortalayarak ferah bir görünüm sağlar."""
-        if not self.winfo_exists():
-            return
+        if not self.winfo_exists(): return
         try:
             canvas_h = self._parent_canvas.winfo_height()
             cards_h = self.cards_host.winfo_reqheight()
-            if canvas_h > cards_h + 30:
-                top_pad = max(20, (canvas_h - cards_h) // 2)
-            else:
-                top_pad = 20
+            if canvas_h > cards_h + 30: top_pad = max(20, (canvas_h - cards_h) // 2)
+            else: top_pad = 20
             self.cards_host.grid_configure(pady=(top_pad, 20))
-        except Exception:
-            pass
+        except Exception: pass
     def _on_canvas_configure(self, event=None):
-        if not self.winfo_exists():
-            return
+        if not self.winfo_exists(): return
         self._center_content()
         self._check_scrollbar()
     def _on_configure(self, event):
-        if event.widget != self:
-            return
+        if event.widget != self: return
         self._layout_cards(2 if event.width >= 720 else 1)
         self._center_content()
         self._check_scrollbar()
     def _check_scrollbar(self):
-        if not self.winfo_exists():
-            return
+        if not self.winfo_exists(): return
         try:
             req_h = self._parent_frame.winfo_reqheight()
             canvas_h = self._parent_canvas.winfo_height()
             if canvas_h > 10 and req_h <= canvas_h:
-                if self._scrollbar.winfo_ismapped():
-                    self._scrollbar.grid_remove()
+                if self._scrollbar.winfo_ismapped(): self._scrollbar.grid_remove()
             elif canvas_h > 10:
-                if not self._scrollbar.winfo_ismapped():
-                    self._scrollbar.grid()
-        except Exception:
-            pass
+                if not self._scrollbar.winfo_ismapped(): self._scrollbar.grid()
+        except Exception: pass
     def _layout_cards(self, columns):
-        if not self.winfo_exists() or self._columns == columns:
-            return
+        if not self.winfo_exists() or self._columns == columns: return
         self._columns = columns
-        for kart in self._cards:
-            kart.grid_forget()
+        for kart in self._cards: kart.grid_forget()
         total_rows = (len(self._cards) + columns - 1) // columns
-        for r in range(max(total_rows, 3)):
-            self.cards_host.grid_rowconfigure(r, weight=1)
-        for c in range(2):
-            self.cards_host.grid_columnconfigure(c, weight=1 if c < columns else 0)
+        for r in range(max(total_rows, 3)): self.cards_host.grid_rowconfigure(r, weight=1)
+        for c in range(2): self.cards_host.grid_columnconfigure(c, weight=1 if c < columns else 0)
         for index, kart in enumerate(self._cards):
             kart.grid(
                 row=index // columns,

@@ -36,10 +36,8 @@ class FolderManager:
                 self.su_anki_kisi_idx += 1
                 self.su_anki_kisi_kayit = 0
                 kisi_adi, _hedef, split_adi = self.kisi_hedefleri[self.su_anki_kisi_idx]
-        if kisi_adi in ("images", "varsayilan", "Varsayılan"):
-            hedef_klasor = self.output_path / split_adi / "images"
-        else:
-            hedef_klasor = self.output_path / f"{kisi_adi}_{split_adi}" / "images"
+        if kisi_adi in ("images", "varsayilan", "Varsayılan"): hedef_klasor = self.output_path / split_adi / "images"
+        else: hedef_klasor = self.output_path / f"{kisi_adi}_{split_adi}" / "images"
         hedef_klasor.mkdir(parents=True, exist_ok=True)
         return str(hedef_klasor), kisi_adi, split_adi
     def increment(self): self.su_anki_kisi_kayit += 1

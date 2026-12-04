@@ -25,12 +25,10 @@ def video_ses_var_mi(video_yolu):
         res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, creationflags=bayrak)
         data = json.loads(res.stdout)
         return len(data.get("streams", [])) > 0
-    except Exception:
-        return False
+    except Exception: return False
 def kirpma_komutu(video_yolu, cikis_yolu, baslangic, bitis, hizli_kopya=True):
     """Tek aralık için kırpma komutu; varsayılan olarak yeniden kodlamadan (-c copy) çok hızlı keser."""
-    if baslangic < 0 or bitis <= baslangic:
-        raise ValueError("Kesme süreleri geçersiz.")
+    if baslangic < 0 or bitis <= baslangic: raise ValueError("Kesme süreleri geçersiz.")
     uzanti = Path(cikis_yolu).suffix.lower()
     faststart = ["-movflags", "+faststart"] if uzanti in (".mp4", ".m4v", ".mov") else []
     sure = float(bitis) - float(baslangic)
@@ -58,8 +56,7 @@ def coklu_aralik_komutu(video_yolu, cikis_yolu, araliklar):
     Birden fazla tutulacak aralığı (korunan parçaları) yeniden kodlayarak bağlayan yedek komut.
     Örn: [(0.0, 10.5), (20.0, 45.2)] -> 10.5 ile 20.0 arasını atar ve geri kalanları birleştirir.
     """
-    if not araliklar:
-        raise ValueError("En az bir kesim aralığı gereklidir.")
+    if not araliklar: raise ValueError("En az bir kesim aralığı gereklidir.")
     if len(araliklar) == 1:
         s, e = araliklar[0]
         return kirpma_komutu(video_yolu, cikis_yolu, s, e, hizli_kopya=False)
@@ -111,10 +108,8 @@ def _ffmpeg_calistir(komut, toplam_sure, ilerleme_fn, iptal_fn, popen, baz_yuzde
     stderr_parcalari = []
     def _stderr_oku():
         try:
-            if islem.stderr is not None:
-                stderr_parcalari.append(islem.stderr.read())
-        except Exception:
-            pass
+            if islem.stderr is not None: stderr_parcalari.append(islem.stderr.read())
+        except Exception: pass
     err_thread = threading.Thread(target=_stderr_oku, daemon=True)
     err_thread.start()
     try:
@@ -123,12 +118,9 @@ def _ffmpeg_calistir(komut, toplam_sure, ilerleme_fn, iptal_fn, popen, baz_yuzde
                 if iptal_fn():
                     islem.terminate()
                     raise InterruptedError("Video kırpma işlemi iptal edildi.")
-                if not satir.startswith("out_time_ms="):
-                    continue
-                try:
-                    video_suresi = int(satir.split("=", 1)[1]) / 1_000_000
-                except ValueError:
-                    continue
+                if not satir.startswith("out_time_ms="): continue
+                try: video_suresi = int(satir.split("=", 1)[1]) / 1_000_000
+                except ValueError: continue
                 ham_yuzde = min(100.0, max(0.0, video_suresi / max(toplam_sure, 0.001) * 100.0))
                 hiz = video_suresi / max(time.monotonic() - baslama, 0.001)
                 kalan = max(0.0, (toplam_sure - video_suresi) / max(hiz, 0.001))
@@ -143,16 +135,13 @@ def _ffmpeg_calistir(komut, toplam_sure, ilerleme_fn, iptal_fn, popen, baz_yuzde
             try:
                 islem.terminate()
                 islem.wait(timeout=2.0)
-            except Exception:
-                pass
+            except Exception: pass
         raise
     finally:
         for akim in (islem.stdout, islem.stderr):
             try:
-                if akim is not None:
-                    akim.close()
-            except Exception:
-                pass
+                if akim is not None: akim.close()
+            except Exception: pass
 def _video_akis_bilgisi(video_yolu):
     """Videonun ilk video ve ilk ses akış metadata sözlüklerini döndürür."""
     bayrak = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -164,14 +153,12 @@ def _video_akis_bilgisi(video_yolu):
         res = subprocess.run(
             cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, creationflags=bayrak
         )
-        if res.returncode != 0 or not res.stdout.strip():
-            return None, None
+        if res.returncode != 0 or not res.stdout.strip(): return None, None
         akislar = json.loads(res.stdout).get("streams", [])
         v_bilgi = next((a for a in akislar if a.get("codec_type") == "video"), None)
         a_bilgi = next((a for a in akislar if a.get("codec_type") == "audio"), None)
         return v_bilgi, a_bilgi
-    except Exception:
-        return None, None
+    except Exception: return None, None
 def _video_suresi_ffprobe(video_yolu):
     """FFprobe ile video akış süresini (yoksa kapsayıcı süresini) saniye olarak döndürür."""
     bayrak = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -184,16 +171,13 @@ def _video_suresi_ffprobe(video_yolu):
         res = subprocess.run(
             cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, creationflags=bayrak
         )
-        if res.returncode != 0 or not res.stdout.strip():
-            return 0.0
+        if res.returncode != 0 or not res.stdout.strip(): return 0.0
         veri = json.loads(res.stdout)
         akislar = veri.get("streams", [])
         ham_sure = akislar[0].get("duration") if akislar else None
-        if not ham_sure or ham_sure == "N/A":
-            ham_sure = veri.get("format", {}).get("duration")
+        if not ham_sure or ham_sure == "N/A": ham_sure = veri.get("format", {}).get("duration")
         return float(ham_sure) if ham_sure and ham_sure != "N/A" else 0.0
-    except Exception:
-        return 0.0
+    except Exception: return 0.0
 def _fps_hesapla(r_frame_rate):
     """Kesirli FPS metnini (ör. '30000/1001') float değere çevirir."""
     try:
@@ -201,19 +185,15 @@ def _fps_hesapla(r_frame_rate):
         if "/" in metin:
             pay, payda = metin.split("/", 1)
             p_val, d_val = float(pay), float(payda)
-            if p_val > 0 and d_val > 0:
-                return p_val / d_val
+            if p_val > 0 and d_val > 0: return p_val / d_val
         val = float(metin)
-        if val > 0:
-            return val
-    except Exception:
-        pass
+        if val > 0: return val
+    except Exception: pass
     return 30.0
 def _sonraki_keyframe_bul(video_yolu, baslangic, bitis):
     """Başlangıç zamanındaki veya hemen sonrasındaki ilk keyframe PTS değerini bulur."""
     bas = float(baslangic)
-    if bas <= 0.02:
-        return 0.0
+    if bas <= 0.02: return 0.0
     pencere = min(25.0, max(15.0, float(bitis) - bas + 2.0))
     okuma_araligi = f"{max(0.0, bas - 0.5):.3f}%+{pencere:.3f}"
     bayrak = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -228,38 +208,27 @@ def _sonraki_keyframe_bul(video_yolu, baslangic, bitis):
         res = subprocess.run(
             cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, creationflags=bayrak
         )
-        if res.returncode != 0:
-            return None
-    except Exception:
-        return None
+        if res.returncode != 0: return None
+    except Exception: return None
     keyframeler = []
     for satir in res.stdout.splitlines():
         parcalar = [p.strip() for p in satir.split(",")]
-        if not parcalar:
-            continue
-        if len(parcalar) >= 3 and "K" not in parcalar[2]:
-            continue
+        if not parcalar: continue
+        if len(parcalar) >= 3 and "K" not in parcalar[2]: continue
         zaman_metin = parcalar[0]
-        if (not zaman_metin or zaman_metin == "N/A") and len(parcalar) >= 2:
-            zaman_metin = parcalar[1]
-        try:
-            keyframeler.append(float(zaman_metin))
-        except ValueError:
-            continue
-    if not keyframeler:
-        return None
+        if (not zaman_metin or zaman_metin == "N/A") and len(parcalar) >= 2: zaman_metin = parcalar[1]
+        try: keyframeler.append(float(zaman_metin))
+        except ValueError: continue
+    if not keyframeler: return None
     keyframeler.sort()
     for kf in keyframeler:
-        if abs(kf - bas) <= 0.04:
-            return kf
+        if abs(kf - bas) <= 0.04: return kf
     for kf in keyframeler:
-        if kf > bas + 0.04:
-            return kf
+        if kf > bas + 0.04: return kf
     return None
 def _ses_parcalarini_hazirla(kaynak, ses_yolu, araliklar, ses_bilgisi, tmp_path, iptal_fn, popen):
     """Seçili aralıkların sesini video keyframe'lerine takılmadan keser ve birleştirir."""
-    if ses_bilgisi is None:
-        return None
+    if ses_bilgisi is None: return None
     if ses_bilgisi.get("codec_name") == "aac":
         if len(araliklar) == 1:
             s, e = araliklar[0]
@@ -274,8 +243,7 @@ def _ses_parcalarini_hazirla(kaynak, ses_yolu, araliklar, ses_bilgisi, tmp_path,
         else:
             ses_parcalari = []
             for i, (s, e) in enumerate(araliklar):
-                if iptal_fn():
-                    raise InterruptedError("Video kırpma işlemi iptal edildi.")
+                if iptal_fn(): raise InterruptedError("Video kırpma işlemi iptal edildi.")
                 parca_yolu = tmp_path / f"a{i}.aac"
                 parca_sure = max(0.05, float(e) - float(s))
                 komut = [
@@ -309,8 +277,7 @@ def _ses_parcalarini_hazirla(kaynak, ses_yolu, araliklar, ses_bilgisi, tmp_path,
             etiketler = "".join(f"[a{i}]" for i in range(len(araliklar)))
             filtre.append(f"{etiketler}concat=n={len(araliklar)}:v=0:a=1[outa]")
             ses_esleme = "[outa]"
-        else:
-            ses_esleme = "[a0]"
+        else: ses_esleme = "[a0]"
         komut = [
             "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
             "-discard:v", "all", "-i", str(kaynak), "-vn",
@@ -320,8 +287,7 @@ def _ses_parcalarini_hazirla(kaynak, ses_yolu, araliklar, ses_bilgisi, tmp_path,
         ]
         toplam_sure = sum(max(0.0, float(e) - float(s)) for s, e in araliklar)
         _ffmpeg_calistir(komut, max(0.1, toplam_sure), lambda _y, _k: None, iptal_fn, popen)
-    if not ses_yolu.is_file() or ses_yolu.stat().st_size <= 0:
-        raise RuntimeError("Ses akışı hazırlanırken boş çıktı oluştu.")
+    if not ses_yolu.is_file() or ses_yolu.stat().st_size <= 0: raise RuntimeError("Ses akışı hazırlanırken boş çıktı oluştu.")
     return ses_yolu
 def _akilli_hizli_kirp(kaynak, cikis, araliklar, ilerleme_fn, iptal_fn, popen):
     """
@@ -337,12 +303,9 @@ def _akilli_hizli_kirp(kaynak, cikis, araliklar, ilerleme_fn, iptal_fn, popen):
     ):
         raise RuntimeError("Akıllı kesim bu video biçimi için desteklenmiyor.")
     prof_ham = str(v_bilgi.get("profile", "high")).lower()
-    if "baseline" in prof_ham:
-        profil = "baseline"
-    elif "main" in prof_ham:
-        profil = "main"
-    else:
-        profil = "high"
+    if "baseline" in prof_ham: profil = "baseline"
+    elif "main" in prof_ham: profil = "main"
+    else: profil = "high"
     r_fps = v_bilgi.get("r_frame_rate") or "30/1"
     fps = _fps_hesapla(r_fps)
     kare_dt = 1.0 / max(1.0, fps)
@@ -353,8 +316,7 @@ def _akilli_hizli_kirp(kaynak, cikis, araliklar, ilerleme_fn, iptal_fn, popen):
         gorevler = []
         idx = 0
         for s_ham, e_ham in araliklar:
-            if iptal_fn():
-                raise InterruptedError("Video kırpma işlemi iptal edildi.")
+            if iptal_fn(): raise InterruptedError("Video kırpma işlemi iptal edildi.")
             s, e = float(s_ham), float(e_ham)
             kf = _sonraki_keyframe_bul(kaynak, s, e)
             if kf is not None and abs(kf - s) <= 0.04:
@@ -386,8 +348,7 @@ def _akilli_hizli_kirp(kaynak, cikis, araliklar, ilerleme_fn, iptal_fn, popen):
                 kalan = max(0.0, gecen * ((1.0 - oran) / max(oran, 0.001))) if oran > 0.0 else 0.0
                 ilerleme_fn(10.0 + (70.0 * oran), kalan)
         def _parca_isle(tur, bas, bit, cikti_yolu):
-            if iptal_fn():
-                raise InterruptedError("Video kırpma işlemi iptal edildi.")
+            if iptal_fn(): raise InterruptedError("Video kırpma işlemi iptal edildi.")
             if tur == "copy":
                 ss_deger = (bas + 0.005) if bas > 0.02 else 0.0
                 sure = max(0.05, bit - ss_deger)
@@ -421,12 +382,10 @@ def _akilli_hizli_kirp(kaynak, cikis, araliklar, ilerleme_fn, iptal_fn, popen):
         max_isci = min(6, max(1, toplam_is))
         with concurrent.futures.ThreadPoolExecutor(max_workers=max_isci) as havuz:
             gelecekler = [havuz.submit(_parca_isle, *g) for g in gorevler]
-            if ses_var:
-                gelecekler.append(havuz.submit(_ses_gorevi))
+            if ses_var: gelecekler.append(havuz.submit(_ses_gorevi))
             for g in concurrent.futures.as_completed(gelecekler):
                 if iptal_fn():
-                    for bekleyen in gelecekler:
-                        bekleyen.cancel()
+                    for bekleyen in gelecekler: bekleyen.cancel()
                     raise InterruptedError("Video kırpma işlemi iptal edildi.")
                 g.result()
         liste_yolu = tmp_path / "list.txt"
@@ -439,14 +398,11 @@ def _akilli_hizli_kirp(kaynak, cikis, araliklar, ilerleme_fn, iptal_fn, popen):
             "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
             "-f", "concat", "-safe", "0", "-i", str(liste_yolu),
         ]
-        if ses_var and ses_yolu.is_file():
-            concat_komut += ["-i", str(ses_yolu), "-map", "0:v:0", "-map", "1:a:0"]
-        else:
-            concat_komut += ["-map", "0:v:0"]
+        if ses_var and ses_yolu.is_file(): concat_komut += ["-i", str(ses_yolu), "-map", "0:v:0", "-map", "1:a:0"]
+        else: concat_komut += ["-map", "0:v:0"]
         concat_komut += ["-c", "copy", *faststart, "-progress", "pipe:1", "-nostats", str(cikis)]
         _ffmpeg_calistir(concat_komut, max(0.1, toplam_hedef_sure), ilerleme_fn, iptal_fn, popen, 80.0, 15.0)
-    if not cikis.is_file() or cikis.stat().st_size <= 0:
-        raise RuntimeError("Akıllı kesim çıktısı boş oluştu.")
+    if not cikis.is_file() or cikis.stat().st_size <= 0: raise RuntimeError("Akıllı kesim çıktısı boş oluştu.")
     gercek_sure = _video_suresi_ffprobe(cikis)
     tolerans = max(0.6, min(1.8, 0.03 * toplam_hedef_sure))
     if gercek_sure <= 0.0 or abs(gercek_sure - toplam_hedef_sure) > tolerans:
@@ -464,8 +420,7 @@ def _paralel_yeniden_kodla(kaynak, cikis, araliklar, ilerleme_fn, iptal_fn, pope
         mevcut, bitis = float(s_ham), float(e_ham)
         while mevcut < bitis - 0.05:
             sonraki = min(bitis, mevcut + parca_uzunlugu)
-            if bitis - sonraki < 3.0:
-                sonraki = bitis
+            if bitis - sonraki < 3.0: sonraki = bitis
             dilimler.append((mevcut, sonraki))
             mevcut = sonraki
     thread_basi = max(1, min(4, (os.cpu_count() or 4) // max(1, min(isciler, len(dilimler)))))
@@ -477,8 +432,7 @@ def _paralel_yeniden_kodla(kaynak, cikis, araliklar, ilerleme_fn, iptal_fn, pope
         baslangic_ani = time.monotonic()
         kilit = threading.Lock()
         def _dilim_kodla(indeks, s, e):
-            if iptal_fn():
-                raise InterruptedError("Video kırpma işlemi iptal edildi.")
+            if iptal_fn(): raise InterruptedError("Video kırpma işlemi iptal edildi.")
             sure = max(0.05, e - s)
             komut = [
                 "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
@@ -510,8 +464,7 @@ def _paralel_yeniden_kodla(kaynak, cikis, araliklar, ilerleme_fn, iptal_fn, pope
                 )
             for g in concurrent.futures.as_completed(gelecekler):
                 if iptal_fn():
-                    for bekleyen in gelecekler:
-                        bekleyen.cancel()
+                    for bekleyen in gelecekler: bekleyen.cancel()
                     raise InterruptedError("Video kırpma işlemi iptal edildi.")
                 g.result()
         liste_yolu = tmp_path / "list.txt"
@@ -524,69 +477,50 @@ def _paralel_yeniden_kodla(kaynak, cikis, araliklar, ilerleme_fn, iptal_fn, pope
             "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
             "-f", "concat", "-safe", "0", "-i", str(liste_yolu),
         ]
-        if ses_var and ses_yolu.is_file():
-            concat_komut += ["-i", str(ses_yolu), "-map", "0:v:0", "-map", "1:a:0"]
-        else:
-            concat_komut += ["-map", "0:v:0"]
+        if ses_var and ses_yolu.is_file(): concat_komut += ["-i", str(ses_yolu), "-map", "0:v:0", "-map", "1:a:0"]
+        else: concat_komut += ["-map", "0:v:0"]
         concat_komut += ["-c", "copy", *faststart, "-progress", "pipe:1", "-nostats", str(cikis)]
         _ffmpeg_calistir(concat_komut, max(0.1, toplam_hedef_sure), ilerleme_fn, iptal_fn, popen, 80.0, 15.0)
-    if not cikis.is_file() or cikis.stat().st_size <= 0:
-        raise RuntimeError("Paralel yeniden kodlama çıktısı boş oluştu.")
+    if not cikis.is_file() or cikis.stat().st_size <= 0: raise RuntimeError("Paralel yeniden kodlama çıktısı boş oluştu.")
 def _dosyayi_guvenli_degistir(cikis: Path, kaynak: Path) -> Path:
     """Windows dosya kilidi, salt-okunur bayrağı ve paylaşımlı okuma engellerini aşarak dosyayı değiştirir."""
     gc.collect()
-    try:
-        os.chmod(kaynak, stat.S_IWRITE)
-    except OSError:
-        pass
+    try: os.chmod(kaynak, stat.S_IWRITE)
+    except OSError: pass
     son_hata = None
     for deneme in range(12):
         try:
             os.replace(cikis, kaynak)
             return kaynak
-        except PermissionError as err:
-            son_hata = err
+        except PermissionError as err: son_hata = err
         yedek = kaynak.with_name(f"{kaynak.stem}_tmp_{int(time.time() * 1000)}{kaynak.suffix}")
         try:
             os.rename(kaynak, yedek)
-            try:
-                os.replace(cikis, kaynak)
+            try: os.replace(cikis, kaynak)
             except Exception:
                 if yedek.exists() and not kaynak.exists():
-                    try:
-                        os.rename(yedek, kaynak)
-                    except OSError:
-                        pass
+                    try: os.rename(yedek, kaynak)
+                    except OSError: pass
                 raise
-            try:
-                yedek.unlink(missing_ok=True)
-            except OSError:
-                pass
+            try: yedek.unlink(missing_ok=True)
+            except OSError: pass
             return kaynak
-        except PermissionError as err:
-            son_hata = err
-        except OSError:
-            pass
+        except PermissionError as err: son_hata = err
+        except OSError: pass
         if deneme >= 2:
             try:
                 with open(cikis, "rb") as src_f, open(kaynak, "wb") as dst_f:
                     shutil.copyfileobj(src_f, dst_f, length=4 * 1024 * 1024)
                     dst_f.flush()
-                try:
-                    cikis.unlink(missing_ok=True)
-                except OSError:
-                    pass
+                try: cikis.unlink(missing_ok=True)
+                except OSError: pass
                 return kaynak
-            except PermissionError as err:
-                son_hata = err
+            except PermissionError as err: son_hata = err
         time.sleep(0.2)
     korunan = kaynak.with_name(f"{kaynak.stem}_kirpilmis{kaynak.suffix}")
-    if korunan.exists():
-        korunan = kaynak.with_name(f"{kaynak.stem}_kirpilmis_{int(time.time())}{kaynak.suffix}")
-    try:
-        os.replace(cikis, korunan)
-    except OSError:
-        korunan = cikis
+    if korunan.exists(): korunan = kaynak.with_name(f"{kaynak.stem}_kirpilmis_{int(time.time())}{kaynak.suffix}")
+    try: os.replace(cikis, korunan)
+    except OSError: korunan = cikis
     detay = f" ({son_hata})" if son_hata else ""
     raise PermissionError(
         f"Orijinal dosya başka bir program tarafından kilitli olduğu için üzerine yazılamadı: {kaynak}{detay}\n"
@@ -601,11 +535,9 @@ def video_coklu_kirp_uzerine(
     araliklar: list of (baslangic_saniye, bitis_saniye)
     """
     kaynak = Path(video_yolu)
-    if not kaynak.is_file():
-        raise FileNotFoundError(str(kaynak))
+    if not kaynak.is_file(): raise FileNotFoundError(str(kaynak))
     toplam_hedef_sure = sum(max(0.0, e - s) for s, e in araliklar)
-    if toplam_hedef_sure <= 0.05:
-        raise ValueError("Kırpma sonrası video süresi çok kısa veya geçersiz.")
+    if toplam_hedef_sure <= 0.05: raise ValueError("Kırpma sonrası video süresi çok kısa veya geçersiz.")
     cikis = Path(f"{kaynak}.kirpiliyor{kaynak.suffix}")
     ilerleme_fn = ilerleme_fn or (lambda _yuzde, _kalan: None)
     iptal_fn = iptal_fn or (lambda: False)
@@ -613,39 +545,28 @@ def video_coklu_kirp_uzerine(
     degistirme_basladi = False
     try:
         if islem_fn is None:
-            try:
-                _akilli_hizli_kirp(kaynak, cikis, araliklar, ilerleme_fn, iptal_fn, popen)
-            except InterruptedError:
-                raise
+            try: _akilli_hizli_kirp(kaynak, cikis, araliklar, ilerleme_fn, iptal_fn, popen)
+            except InterruptedError: raise
             except Exception:
-                try:
-                    cikis.unlink(missing_ok=True)
-                except OSError:
-                    pass
-                try:
-                    _paralel_yeniden_kodla(kaynak, cikis, araliklar, ilerleme_fn, iptal_fn, popen)
-                except InterruptedError:
-                    raise
+                try: cikis.unlink(missing_ok=True)
+                except OSError: pass
+                try: _paralel_yeniden_kodla(kaynak, cikis, araliklar, ilerleme_fn, iptal_fn, popen)
+                except InterruptedError: raise
                 except Exception:
-                    try:
-                        cikis.unlink(missing_ok=True)
-                    except OSError:
-                        pass
+                    try: cikis.unlink(missing_ok=True)
+                    except OSError: pass
                     komut = coklu_aralik_komutu(kaynak, cikis, araliklar)
                     _ffmpeg_calistir(komut, toplam_hedef_sure, ilerleme_fn, iptal_fn, popen, 0.0, 100.0)
         else:
             komut = coklu_aralik_komutu(kaynak, cikis, araliklar)
             _ffmpeg_calistir(komut, toplam_hedef_sure, ilerleme_fn, iptal_fn, popen, 0.0, 100.0)
-        if not cikis.is_file() or cikis.stat().st_size <= 0:
-            raise RuntimeError("FFmpeg kırpma işlemini tamamlayamadı.")
+        if not cikis.is_file() or cikis.stat().st_size <= 0: raise RuntimeError("FFmpeg kırpma işlemini tamamlayamadı.")
         degistirme_basladi = True
         _dosyayi_guvenli_degistir(cikis, kaynak)
         ilerleme_fn(100.0, 0.0)
         return kaynak
     except Exception:
         if not degistirme_basladi:
-            try:
-                cikis.unlink(missing_ok=True)
-            except OSError:
-                pass
+            try: cikis.unlink(missing_ok=True)
+            except OSError: pass
         raise

@@ -117,11 +117,9 @@ def frame_cek_islem(
         hedef_ornek, *_ = folder_manager.get_current_folder()
         if list(Path(hedef_ornek).glob(f"{video_stem_temiz}_*.jpg")):
             v_idx = 2
-            while list(Path(hedef_ornek).glob(f"{video_stem_temiz}_v{v_idx}_*.jpg")):
-                v_idx += 1
+            while list(Path(hedef_ornek).glob(f"{video_stem_temiz}_v{v_idx}_*.jpg")): v_idx += 1
             video_stem_temiz = f"{video_stem_temiz}_v{v_idx}"
-    except Exception:
-        pass
+    except Exception: pass
     try:
         while not ilerleme.iptal_edildi and yakalama.grab():
             if frame_indeksi % int(frame_araligi) == 0:
@@ -129,8 +127,7 @@ def frame_cek_islem(
                 if okundu:
                     hedef, *_ = folder_manager.get_current_folder()
                     yol = Path(hedef) / f"{video_stem_temiz}_{siraya_alinan + 1:04d}.jpg"
-                    try:
-                        gorevler.put((frame, yol), timeout=2.0)
+                    try: gorevler.put((frame, yol), timeout=2.0)
                     except queue.Full:
                         if resim_kodla_kaydet(frame, str(yol), width, height):
                             if bos_txt_olustur: _etiket_yaz(yol)
@@ -144,12 +141,9 @@ def frame_cek_islem(
                     min(frame_indeksi, max(1, toplam_frame)),
                     f"İşlenen: {min(frame_indeksi, max(1, toplam_frame))} / {toplam_frame} | Sıraya alınan: {siraya_alinan}",)
                 if ilerleme_cb:
-                    try:
-                        ilerleme_cb(min(frame_indeksi, max(1, toplam_frame)), max(1, toplam_frame), f"{video.name} · {mesaj}")
-                    except Exception:
-                        pass
-            if toplam_frame > 0 and frame_indeksi >= toplam_frame:
-                break
+                    try: ilerleme_cb(min(frame_indeksi, max(1, toplam_frame)), max(1, toplam_frame), f"{video.name} · {mesaj}")
+                    except Exception: pass
+            if toplam_frame > 0 and frame_indeksi >= toplam_frame: break
         if ilerleme.iptal_edildi: gunluk_yaz(parent, f"[UYARI] İşlem kullanıcı tarafından iptal edildi: {video.name}")
     finally:
         yakalama.release()
@@ -157,8 +151,7 @@ def frame_cek_islem(
             try: gorevler.put(None, timeout=0.5)
             except Exception: pass
         t0 = time.time()
-        while gorevler.unfinished_tasks > 0 and (time.time() - t0 < 4.0):
-            time.sleep(0.04)
+        while gorevler.unfinished_tasks > 0 and (time.time() - t0 < 4.0): time.sleep(0.04)
         for thread in isciler:
             try: thread.join(timeout=1.5)
             except Exception: pass
@@ -166,10 +159,8 @@ def frame_cek_islem(
         except Exception: pass
         if gecici_klasor: shutil.rmtree(gecici_klasor, ignore_errors=True)
     if ilerleme_cb and not ilerleme.iptal_edildi:
-        try:
-            ilerleme_cb(toplam_frame, max(1, toplam_frame), f"{video.name} · Bitti | Kaydedilen: {sayaç['kaydedilen']}")
-        except Exception:
-            pass
+        try: ilerleme_cb(toplam_frame, max(1, toplam_frame), f"{video.name} · Bitti | Kaydedilen: {sayaç['kaydedilen']}")
+        except Exception: pass
     gunluk_yaz(
         parent,
         f"[OK] Bitti: {video.name} | {sayaç['kaydedilen']} frame başarıyla çıkarıldı.",)

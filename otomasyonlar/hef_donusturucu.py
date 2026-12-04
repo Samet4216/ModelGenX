@@ -6,6 +6,10 @@ Cozunurluk Standardi:
 - Kamera Uyumu        : 1456 x 1088 (~4:3) -> 768 x 576 (4:3)
 """
 from __future__ import annotations
+
+from ortak.arayuz import etiket, stil_entry
+
+from ortak.arayuz import duz_buton, kart_olustur
 import logging
 import os
 import shutil
@@ -52,10 +56,8 @@ class HefDonusturucuPaneli:
         HefDonusturucuPaneli.SON_PANEL = self
         self._calisiyor = False
         self._son_progress_zamani = 0.0
-        if hasattr(root, "title"):
-            root.title("Dönüştürücü — PyTorch (.pt) ➔ Hailo-8 (.hef) 26 TOPS")
-        if getattr(root, "_panel_host", None) is None and hasattr(root, "geometry"):
-            root.geometry("1200x780")
+        if hasattr(root, "title"): root.title("Dönüştürücü — PyTorch (.pt) ➔ Hailo-8 (.hef) 26 TOPS")
+        if getattr(root, "_panel_host", None) is None and hasattr(root, "geometry"): root.geometry("1200x780")
         root.configure(bg=BG_PANEL)
         self.pt_yolu_var = tk.StringVar()
         self.calib_klasor_var = tk.StringVar()
@@ -84,8 +86,7 @@ class HefDonusturucuPaneli:
     def _stil_hazirla(self):
         try:
             stil = ttk.Style()
-            if "clam" in stil.theme_names():
-                stil.theme_use("clam")
+            if "clam" in stil.theme_names(): stil.theme_use("clam")
             stil.configure(
                 "Hef.Horizontal.TProgressbar",
                 troughcolor=BG_PANEL,
@@ -94,8 +95,7 @@ class HefDonusturucuPaneli:
                 lightcolor=FG_MUTED,
                 darkcolor=BTN_PRIMARY,
             )
-        except Exception:
-            pass
+        except Exception: pass
     def _arayuzu_kur(self):
         ana = tk.Frame(self.root, bg=BG_PANEL, padx=14, pady=10)
         ana.pack(fill="both", expand=True)
@@ -108,111 +108,51 @@ class HefDonusturucuPaneli:
         sol.rowconfigure(0, weight=1)
         sol.rowconfigure(1, weight=1)
         sol.rowconfigure(2, weight=1)
-        k_dosya = tk.Frame(
-            sol, bg=BG_KART, padx=14, pady=10,
-            highlightthickness=1, highlightbackground=BORDER,
-        )
+        k_dosya = kart_olustur(sol, bg=BG_KART, padx=14, pady=10, border=BORDER)
         k_dosya.grid(row=0, column=0, sticky="nsew", pady=(0, 6))
         k_dosya.columnconfigure(1, weight=1)
         k_dosya.rowconfigure((1, 3, 5), weight=1)
-        tk.Label(
-            k_dosya, text="1. Model (.pt) & Kalibrasyon Kaynakları",
-            bg=BG_KART, fg=FG_CYAN, font=("Segoe UI", 10, "bold"),
-        ).grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 6))
+        etiket(k_dosya, "1. Model (.pt) & Kalibrasyon Kaynakları", bg=BG_KART, fg=FG_CYAN, font=("Segoe UI", 10, "bold")).grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 6))
         tk.Label(k_dosya, text="Eğitilmiş Model (.pt / .zip):", bg=BG_KART, fg="white", font=("Segoe UI", 8, "bold")).grid(
             row=1, column=0, sticky="w", padx=(0, 8), pady=2
         )
-        self.ent_pt = tk.Entry(
-            k_dosya, textvariable=self.pt_yolu_var, bg=BG_ENTRY, fg="white",
-            insertbackground="white", relief="flat", font=("Segoe UI", 9),
-            highlightthickness=1, highlightbackground=BORDER,
-        )
+        self.ent_pt = stil_entry(k_dosya, textvariable=self.pt_yolu_var, bg=BG_ENTRY, fg="white", insertbackground="white", font=("Segoe UI", 9), highlightbackground=BORDER)
         self.ent_pt.grid(row=1, column=1, sticky="ew", ipady=3, padx=(0, 6), pady=2)
         self.ent_pt.bind("<FocusOut>", lambda e: self._on_pt_yolu_degisti())
         self.ent_pt.bind("<Return>", lambda e: self._on_pt_yolu_degisti())
         pt_btn_box = tk.Frame(k_dosya, bg=BG_KART)
         pt_btn_box.grid(row=1, column=2, pady=2, sticky="ew")
-        tk.Button(
-            pt_btn_box, text="Model Seç", command=self._pt_sec,
-            bg=BTN_PRIMARY, activebackground=BTN_PRIMARY_HOVER, fg="white",
-            font=("Segoe UI", 8, "bold"), relief="flat", cursor="hand2", bd=0, padx=8, pady=3,
-        ).pack(side="left", padx=(0, 3))
-        tk.Button(
-            pt_btn_box, text="ZIP Seç", command=self._pt_sec_zip,
-            bg=BTN_SECONDARY, activebackground=BTN_SECONDARY_HOVER, fg=FG_CYAN,
-            font=("Segoe UI", 8, "bold"), relief="flat", cursor="hand2", bd=0, padx=8, pady=3,
-        ).pack(side="left")
-        self.lbl_model_bilgi = tk.Label(
-            k_dosya,
-            text="Henüz .pt veya .zip modeli seçilmedi",
-            bg=BG_INFO, fg=FG_MUTED, font=("Segoe UI", 8, "bold"),
-            anchor="w", padx=8, pady=3,
-        )
+        duz_buton(pt_btn_box, "Model Seç", command=self._pt_sec, bg=BTN_PRIMARY, activebackground=BTN_PRIMARY_HOVER, fg="white", font=("Segoe UI", 8, "bold"), padx=8, pady=3).pack(side="left", padx=(0, 3))
+        duz_buton(pt_btn_box, "ZIP Seç", command=self._pt_sec_zip, bg=BTN_SECONDARY, activebackground=BTN_SECONDARY_HOVER, fg=FG_CYAN, font=("Segoe UI", 8, "bold"), padx=8, pady=3).pack(side="left")
+        self.lbl_model_bilgi = etiket(k_dosya, "Henüz .pt veya .zip modeli seçilmedi", bg=BG_INFO, fg=FG_MUTED, font=("Segoe UI", 8, "bold"), anchor="w", padx=8, pady=3)
         self.lbl_model_bilgi.grid(row=2, column=0, columnspan=3, sticky="ew", pady=(1, 4))
         tk.Label(k_dosya, text="Kalibrasyon Resimleri:", bg=BG_KART, fg="white", font=("Segoe UI", 8, "bold")).grid(
             row=3, column=0, sticky="w", padx=(0, 8), pady=2
         )
-        self.ent_calib = tk.Entry(
-            k_dosya, textvariable=self.calib_klasor_var, bg=BG_ENTRY, fg="white",
-            insertbackground="white", relief="flat", font=("Segoe UI", 9),
-            highlightthickness=1, highlightbackground=BORDER,
-        )
+        self.ent_calib = stil_entry(k_dosya, textvariable=self.calib_klasor_var, bg=BG_ENTRY, fg="white", insertbackground="white", font=("Segoe UI", 9), highlightbackground=BORDER)
         self.ent_calib.grid(row=3, column=1, sticky="ew", ipady=3, padx=(0, 6), pady=2)
         self.ent_calib.bind("<FocusOut>", lambda e: self._on_calib_yolu_degisti())
         self.ent_calib.bind("<Return>", lambda e: self._on_calib_yolu_degisti())
         calib_btn_box = tk.Frame(k_dosya, bg=BG_KART)
         calib_btn_box.grid(row=3, column=2, pady=2, sticky="ew")
-        tk.Button(
-            calib_btn_box, text="Klasör Seç", command=self._calib_sec,
-            bg=BTN_PRIMARY, activebackground=BTN_PRIMARY_HOVER, fg="white",
-            font=("Segoe UI", 8, "bold"), relief="flat", cursor="hand2", bd=0, padx=8, pady=3,
-        ).pack(side="left", padx=(0, 3))
-        tk.Button(
-            calib_btn_box, text="ZIP Seç", command=self._calib_sec_zip,
-            bg=BTN_SECONDARY, activebackground=BTN_SECONDARY_HOVER, fg=FG_CYAN,
-            font=("Segoe UI", 8, "bold"), relief="flat", cursor="hand2", bd=0, padx=8, pady=3,
-        ).pack(side="left")
+        duz_buton(calib_btn_box, "Klasör Seç", command=self._calib_sec, bg=BTN_PRIMARY, activebackground=BTN_PRIMARY_HOVER, fg="white", font=("Segoe UI", 8, "bold"), padx=8, pady=3).pack(side="left", padx=(0, 3))
+        duz_buton(calib_btn_box, "ZIP Seç", command=self._calib_sec_zip, bg=BTN_SECONDARY, activebackground=BTN_SECONDARY_HOVER, fg=FG_CYAN, font=("Segoe UI", 8, "bold"), padx=8, pady=3).pack(side="left")
         calib_info_row = tk.Frame(k_dosya, bg=BG_INFO)
         calib_info_row.grid(row=4, column=0, columnspan=3, sticky="ew", pady=(1, 4))
-        self.lbl_calib_bilgi = tk.Label(
-            calib_info_row,
-            text="🧠 Akıllı Çeşitlilik Motoru Hazır",
-            bg=BG_INFO, fg=FG_CYAN, font=("Segoe UI", 8, "bold"),
-            anchor="w", padx=8, pady=3,
-        )
+        self.lbl_calib_bilgi = etiket(calib_info_row, "🧠 Akıllı Çeşitlilik Motoru Hazır", bg=BG_INFO, fg=FG_CYAN, font=("Segoe UI", 8, "bold"), anchor="w", padx=8, pady=3)
         self.lbl_calib_bilgi.pack(side="left", fill="x", expand=True)
-        self.btn_calib_analiz = tk.Button(
-            calib_info_row,
-            text="🧠 Çeşitliliği Test Et",
-            command=self._akilli_kalibrasyon_test_et,
-            bg=BTN_SECONDARY, activebackground=BTN_PRIMARY, fg=FG_CYAN,
-            font=("Segoe UI", 7, "bold"), relief="flat", cursor="hand2", bd=0, padx=8, pady=2,
-        )
+        self.btn_calib_analiz = duz_buton(calib_info_row, "🧠 Çeşitliliği Test Et", command=self._akilli_kalibrasyon_test_et, bg=BTN_SECONDARY, activebackground=BTN_PRIMARY, fg=FG_CYAN, font=("Segoe UI", 7, "bold"), padx=8, pady=2)
         self.btn_calib_analiz.pack(side="right", padx=4, pady=1)
         tk.Label(k_dosya, text="Hedef Çıktı Klasörü:", bg=BG_KART, fg="white", font=("Segoe UI", 8, "bold")).grid(
             row=5, column=0, sticky="w", padx=(0, 8), pady=2
         )
-        tk.Entry(
-            k_dosya, textvariable=self.cikti_klasor_var, bg=BG_ENTRY, fg=FG_CYAN,
-            insertbackground="white", relief="flat", font=("Segoe UI", 9),
-            highlightthickness=1, highlightbackground=BORDER,
-        ).grid(row=5, column=1, sticky="ew", ipady=3, padx=(0, 6), pady=2)
-        tk.Button(
-            k_dosya, text="Hedef Seç", command=self._cikti_sec,
-            bg=BTN_SECONDARY, activebackground=BTN_SECONDARY_HOVER, fg="white",
-            font=("Segoe UI", 8, "bold"), relief="flat", cursor="hand2", bd=0, padx=12, pady=3,
-        ).grid(row=5, column=2, pady=2)
-        k_mimari = tk.Frame(
-            sol, bg=BG_KART, padx=14, pady=10,
-            highlightthickness=1, highlightbackground=BORDER,
-        )
+        stil_entry(k_dosya, textvariable=self.cikti_klasor_var, bg=BG_ENTRY, fg=FG_CYAN, insertbackground="white", font=("Segoe UI", 9), highlightbackground=BORDER).grid(row=5, column=1, sticky="ew", ipady=3, padx=(0, 6), pady=2)
+        duz_buton(k_dosya, "Hedef Seç", command=self._cikti_sec, bg=BTN_SECONDARY, activebackground=BTN_SECONDARY_HOVER, fg="white", font=("Segoe UI", 8, "bold"), padx=12, pady=3).grid(row=5, column=2, pady=2)
+        k_mimari = kart_olustur(sol, bg=BG_KART, padx=14, pady=10, border=BORDER)
         k_mimari.grid(row=1, column=0, sticky="nsew", pady=(0, 6))
         k_mimari.columnconfigure((0, 1), weight=1, uniform="m_col")
         k_mimari.rowconfigure(3, weight=1)
-        tk.Label(
-            k_mimari, text="2. Mimari Versiyonu & Çözünürlük Standardı",
-            bg=BG_KART, fg=FG_CYAN, font=("Segoe UI", 10, "bold"),
-        ).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 6))
+        etiket(k_mimari, "2. Mimari Versiyonu & Çözünürlük Standardı", bg=BG_KART, fg=FG_CYAN, font=("Segoe UI", 10, "bold")).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 6))
         tk.Label(k_mimari, text="YOLO Versiyonu:", bg=BG_KART, fg=FG_MUTED, font=("Segoe UI", 8, "bold")).grid(
             row=1, column=0, columnspan=2, sticky="w", pady=(0, 2)
         )
@@ -226,11 +166,7 @@ class HefDonusturucuPaneli:
             ("yolov10", "YOLOv10"),
             ("yolov9", "YOLOv9"),
         ]):
-            b = tk.Button(
-                arch_bar, text=text, font=("Segoe UI", 9, "bold"),
-                relief="flat", bd=0, cursor="hand2", pady=4,
-                command=lambda v=val: self._sec_mimari(v),
-            )
+            b = duz_buton(arch_bar, text, font=("Segoe UI", 9, "bold"), pady=4, command=lambda v=val: self._sec_mimari(v))
             b.grid(row=0, column=idx, sticky="ew", padx=1, pady=1)
             self._arch_btns[val] = b
         self._sec_mimari("yolo11")
@@ -256,15 +192,7 @@ class HefDonusturucuPaneli:
             command=self._cozunurluk_etiket_guncelle,
         )
         sp_h.pack(side="left", ipady=1)
-        tk.Button(
-            res_row, text="768×576 (Standart)", command=lambda: self._hizli_cozunurluk(768, 576),
-            bg=BTN_SECONDARY, activebackground=BTN_PRIMARY, fg=FG_CYAN,
-            font=("Segoe UI", 7, "bold"), relief="flat", bd=0, cursor="hand2", padx=6, pady=2,
-        ).pack(side="right")
-        self.lbl_export_sira = tk.Label(
-            f_res, text="Export Sırası (Y, G): (576, 768)  |  Oran: 4:3 (1456×1088 Uyumlu)",
-            bg=BG_KUTU, fg="#34d399", font=("Segoe UI", 7, "bold"), anchor="w",
-        )
+        self.lbl_export_sira = etiket(f_res, "Export Sırası (Y, G): (576, 768)  |  Oran: 4:3 (1456×1088 Uyumlu)", bg=BG_KUTU, fg="#34d399", font=("Segoe UI", 7, "bold"), anchor="w")
         self.lbl_export_sira.pack(fill="x", pady=(3, 0))
         f_hw = tk.Frame(k_mimari, bg=BG_KUTU, padx=8, pady=6, highlightthickness=1, highlightbackground=BORDER)
         f_hw.grid(row=3, column=1, sticky="nsew", padx=(5, 0))
@@ -278,11 +206,7 @@ class HefDonusturucuPaneli:
             ("hailo8", "Hailo-8 (26 TOPS)"),
             ("hailo8l", "Hailo-8L (13 TOPS)"),
         ]):
-            hb = tk.Button(
-                hw_row, text=htxt, font=("Segoe UI", 8, "bold"),
-                relief="flat", bd=0, cursor="hand2", pady=3, padx=6,
-                command=lambda v=hval: self._sec_donanim(v),
-            )
+            hb = duz_buton(hw_row, htxt, font=("Segoe UI", 8, "bold"), pady=3, padx=6, command=lambda v=hval: self._sec_donanim(v))
             hb.pack(side="left", expand=True, fill="x", padx=(0, 3 if idx == 0 else 0))
             self._hw_btns[hval] = hb
         self._sec_donanim("hailo8")
@@ -294,50 +218,24 @@ class HefDonusturucuPaneli:
             width=5, bg=BG_ENTRY, fg="white", buttonbackground=BORDER,
             font=("Segoe UI", 9, "bold"), relief="flat", highlightthickness=1, highlightbackground=BORDER,
         ).pack(side="right", ipady=1)
-        k_kalite = tk.Frame(
-            sol, bg=BG_KART, padx=14, pady=10,
-            highlightthickness=1, highlightbackground=BORDER,
-        )
+        k_kalite = kart_olustur(sol, bg=BG_KART, padx=14, pady=10, border=BORDER)
         k_kalite.grid(row=2, column=0, sticky="nsew")
         k_kalite.columnconfigure((0, 1), weight=1, uniform="kal_col")
         k_kalite.rowconfigure(1, weight=1)
         k_kalite.rowconfigure(2, weight=1)
-        tk.Label(
-            k_kalite, text="3. Kalibrasyon Ön İşleme & Donanım NMS Standardı",
-            bg=BG_KART, fg=FG_CYAN, font=("Segoe UI", 10, "bold"),
-        ).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 6))
+        etiket(k_kalite, "3. Kalibrasyon Ön İşleme & Donanım NMS Standardı", bg=BG_KART, fg=FG_CYAN, font=("Segoe UI", 10, "bold")).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 6))
         f_c_left = tk.Frame(k_kalite, bg=BG_KUTU, padx=10, pady=8, highlightthickness=1, highlightbackground=BORDER)
         f_c_left.grid(row=1, column=0, sticky="nsew", padx=(0, 4))
         f_calib_header = tk.Frame(f_c_left, bg=BG_KUTU)
         f_calib_header.pack(fill="x", pady=(0, 4))
-        tk.Label(
-            f_calib_header, text="Kalibrasyon Resim Sayısı:", bg=BG_KUTU, fg=FG_CYAN, font=("Segoe UI", 8, "bold")
-        ).pack(side="left")
-        self.btn_bias_corr = tk.Button(
-            f_calib_header,
-            text="Bias Correction: Kapalı",
-            font=("Segoe UI", 7, "bold"),
-            relief="flat",
-            bd=0,
-            cursor="hand2",
-            padx=6,
-            pady=1,
-            bg=BG_INACTIVE,
-            fg=FG_MUTED,
-            activebackground=BTN_PRIMARY,
-            activeforeground="white",
-            command=self._toggle_bias_correction,
-        )
+        etiket(f_calib_header, "Kalibrasyon Resim Sayısı:", bg=BG_KUTU, fg=FG_CYAN, font=("Segoe UI", 8, "bold")).pack(side="left")
+        self.btn_bias_corr = duz_buton(f_calib_header, "Bias Correction: Kapalı", font=("Segoe UI", 7, "bold"), padx=6, pady=1, bg=BG_INACTIVE, fg=FG_MUTED, activebackground=BTN_PRIMARY, activeforeground="white", command=self._toggle_bias_correction)
         self.btn_bias_corr.pack(side="right")
         adet_bar = tk.Frame(f_c_left, bg=BG_KUTU)
         adet_bar.pack(fill="x", pady=(2, 0))
         self._adet_btns = {}
         for aval, atxt in [(1024, "1024"), (512, "512"), (256, "256 (Önerilen)")]:
-            ab = tk.Button(
-                adet_bar, text=atxt, font=("Segoe UI", 8, "bold"),
-                relief="flat", bd=0, cursor="hand2", pady=4,
-                command=lambda v=aval: self._sec_calib_adet(v),
-            )
+            ab = duz_buton(adet_bar, atxt, font=("Segoe UI", 8, "bold"), pady=4, command=lambda v=aval: self._sec_calib_adet(v))
             ab.pack(side="left", expand=True, fill="x", padx=1)
             self._adet_btns[aval] = ab
         self._sec_calib_adet(256)
@@ -351,11 +249,7 @@ class HefDonusturucuPaneli:
         nms_bar.pack(fill="x", pady=(2, 0))
         self._nms_btns = {}
         for nval, ntxt in [("code", "Kod İçinde (Varsayılan)"), ("hef", "HEF Cihaz İçi")]:
-            nb = tk.Button(
-                nms_bar, text=ntxt, font=("Segoe UI", 8, "bold"),
-                relief="flat", bd=0, cursor="hand2", pady=4,
-                command=lambda v=nval: self._sec_nms_modu(v),
-            )
+            nb = duz_buton(nms_bar, ntxt, font=("Segoe UI", 8, "bold"), pady=4, command=lambda v=nval: self._sec_nms_modu(v))
             nb.pack(side="left", expand=True, fill="x", padx=1)
             self._nms_btns[nval] = nb
         self._sec_nms_modu("code")
@@ -363,16 +257,10 @@ class HefDonusturucuPaneli:
         sag.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
         sag.columnconfigure(0, weight=1)
         sag.rowconfigure(0, weight=1)
-        k_pipe = tk.Frame(
-            sag, bg=BG_KART, padx=16, pady=14,
-            highlightthickness=1, highlightbackground=BORDER,
-        )
+        k_pipe = kart_olustur(sag, bg=BG_KART, padx=16, pady=14, border=BORDER)
         k_pipe.grid(row=0, column=0, sticky="nsew")
         k_pipe.columnconfigure(0, weight=1)
-        tk.Label(
-            k_pipe, text="🚀  Otonom 5 Aşamalı HEF Dönüşüm Hattı",
-            bg=BG_KART, fg=FG_CYAN, font=("Segoe UI", 10, "bold"),
-        ).pack(anchor="w", pady=(0, 10))
+        etiket(k_pipe, "🚀  Otonom 5 Aşamalı HEF Dönüşüm Hattı", bg=BG_KART, fg=FG_CYAN, font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(0, 10))
         adim_tanimlari = [
             (1, "[1/5] PyTorch (.pt) ➔ ONNX"),
             (2, "[2/5] ONNX Grafiği Analizi"),
@@ -381,10 +269,7 @@ class HefDonusturucuPaneli:
             (5, "[5/5] Hailo (.hef) Derlemesi"),
         ]
         for idx, baslik in adim_tanimlari:
-            f_step = tk.Frame(
-                k_pipe, bg=BG_KUTU, padx=12, pady=12,
-                highlightthickness=1, highlightbackground=BORDER,
-            )
+            f_step = kart_olustur(k_pipe, bg=BG_KUTU, padx=12, pady=12, border=BORDER)
             f_step.pack(fill="x", pady=(0, 9))
             ust = tk.Frame(f_step, bg=BG_KUTU)
             ust.pack(fill="x")
@@ -398,11 +283,7 @@ class HefDonusturucuPaneli:
                 "durum": lbl_st,
             }
         tk.Frame(k_pipe, bg=BG_KART).pack(fill="both", expand=True)
-        self.lbl_durum = tk.Label(
-            k_pipe,
-            text="Dönüşümü başlatmak için .pt modelini ve kalibrasyon klasörünü seçin.",
-            bg=BG_KART, fg=FG_CYAN, font=("Segoe UI", 9, "bold"), anchor="w",
-        )
+        self.lbl_durum = etiket(k_pipe, "Dönüşümü başlatmak için .pt modelini ve kalibrasyon klasörünü seçin.", bg=BG_KART, fg=FG_CYAN, font=("Segoe UI", 9, "bold"), anchor="w")
         self.lbl_durum.pack(fill="x", pady=(4, 6))
         self.progress = ttk.Progressbar(
             k_pipe, orient="horizontal", mode="determinate",
@@ -414,35 +295,11 @@ class HefDonusturucuPaneli:
         btn_row.columnconfigure(0, weight=3)
         btn_row.columnconfigure(1, weight=1)
         btn_row.columnconfigure(2, weight=1)
-        self.btn_baslat = tk.Button(
-            btn_row,
-            text="⚡  Otonom HEF Dönüşümünü Başlat",
-            bg=BTN_PRIMARY, activebackground=BTN_PRIMARY_HOVER,
-            fg="white", activeforeground="white",
-            font=("Segoe UI", 11, "bold"),
-            relief="flat", bd=0, cursor="hand2", pady=11,
-            command=self._donusumu_baslat,
-        )
+        self.btn_baslat = duz_buton(btn_row, "⚡  Otonom HEF Dönüşümünü Başlat", bg=BTN_PRIMARY, activebackground=BTN_PRIMARY_HOVER, fg="white", activeforeground="white", font=("Segoe UI", 11, "bold"), pady=11, command=self._donusumu_baslat)
         self.btn_baslat.grid(row=0, column=0, sticky="ew", padx=(0, 6))
-        self.btn_yenile = tk.Button(
-            btn_row,
-            text="🔄 Yenile",
-            bg=BTN_SECONDARY, activebackground=BTN_SECONDARY_HOVER,
-            fg=FG_CYAN, activeforeground="white",
-            font=("Segoe UI", 9, "bold"),
-            relief="flat", bd=0, cursor="hand2", pady=11,
-            command=self._formu_yenile,
-        )
+        self.btn_yenile = duz_buton(btn_row, "🔄 Yenile", bg=BTN_SECONDARY, activebackground=BTN_SECONDARY_HOVER, fg=FG_CYAN, activeforeground="white", font=("Segoe UI", 9, "bold"), pady=11, command=self._formu_yenile)
         self.btn_yenile.grid(row=0, column=1, sticky="ew", padx=(0, 6))
-        self.btn_klasor_ac = tk.Button(
-            btn_row,
-            text="📂 Çıktı Klasörü",
-            bg=BTN_SECONDARY, activebackground=BTN_SECONDARY_HOVER,
-            fg="white", activeforeground="white",
-            font=("Segoe UI", 9, "bold"),
-            relief="flat", bd=0, cursor="hand2", pady=11,
-            command=self._cikti_klasorunu_ac,
-        )
+        self.btn_klasor_ac = duz_buton(btn_row, "📂 Çıktı Klasörü", bg=BTN_SECONDARY, activebackground=BTN_SECONDARY_HOVER, fg="white", activeforeground="white", font=("Segoe UI", 9, "bold"), pady=11, command=self._cikti_klasorunu_ac)
         self.btn_klasor_ac.grid(row=0, column=2, sticky="ew")
     def _sec_mimari(self, val: str):
         self.model_ailesi_var.set(val)
@@ -474,8 +331,7 @@ class HefDonusturucuPaneli:
         self.bias_corr_var.set(not mevcut)
         self._guncelle_bias_corr_butonu()
     def _guncelle_bias_corr_butonu(self):
-        if not hasattr(self, "btn_bias_corr"):
-            return
+        if not hasattr(self, "btn_bias_corr"): return
         aktif = bool(self.bias_corr_var.get())
         if aktif:
             self.btn_bias_corr.config(
@@ -501,16 +357,11 @@ class HefDonusturucuPaneli:
                 bg=BTN_PRIMARY if aktif else BG_INACTIVE,
                 fg="white" if aktif else FG_MUTED,
             )
-    def _hizli_cozunurluk(self, w: int, h: int):
-        self.genislik_var.set(w)
-        self.yukseklik_var.set(h)
-        self._cozunurluk_etiket_guncelle()
     def _cozunurluk_etiket_guncelle(self):
         try:
             w = int(self.genislik_var.get())
             h = int(self.yukseklik_var.get())
-        except Exception:
-            w, h = 768, 576
+        except Exception: w, h = 768, 576
         self.lbl_export_sira.config(
             text=f"Export Sırası (Y, G): ({h}, {w})  |  Kod Boyutu: ({w}, {h})"
         )
@@ -531,20 +382,16 @@ class HefDonusturucuPaneli:
                 and not m.filename.startswith("__MACOSX")
                 and not m.is_dir()
             ]
-            if not pt_members:
-                raise FileNotFoundError(f"'{zip_path.name}' ZIP arşivi içinde hiçbir .pt model dosyası bulunamadı!")
+            if not pt_members: raise FileNotFoundError(f"'{zip_path.name}' ZIP arşivi içinde hiçbir .pt model dosyası bulunamadı!")
             def _score(m):
                 fn = Path(m.filename).name.lower()
-                if fn == "best.pt":
-                    return (10, m.file_size)
-                if fn == "last.pt":
-                    return (5, m.file_size)
+                if fn == "best.pt": return (10, m.file_size)
+                if fn == "last.pt": return (5, m.file_size)
                 return (1, m.file_size)
             pt_members.sort(key=_score, reverse=True)
             secilen = pt_members[0]
             cikarilan_pt = extract_dir / Path(secilen.filename).name
-            with zf.open(secilen) as src, open(cikarilan_pt, "wb") as dst:
-                shutil.copyfileobj(src, dst)
+            with zf.open(secilen) as src, open(cikarilan_pt, "wb") as dst: shutil.copyfileobj(src, dst)
             return cikarilan_pt
     @staticmethod
     def _zip_calib_sync_cikar(zip_yolu: str) -> Path:
@@ -553,15 +400,12 @@ class HefDonusturucuPaneli:
         extract_base.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(zip_path, "r") as zf:
             for member in zf.infolist():
-                if member.is_dir() or member.filename.startswith("__MACOSX"):
-                    continue
+                if member.is_dir() or member.filename.startswith("__MACOSX"): continue
                 norm_name = os.path.normpath(member.filename).lstrip(r"\/")
-                if norm_name.startswith("..") or os.path.isabs(norm_name):
-                    continue
+                if norm_name.startswith("..") or os.path.isabs(norm_name): continue
                 out_target = extract_base / norm_name
                 out_target.parent.mkdir(parents=True, exist_ok=True)
-                with zf.open(member) as src, open(out_target, "wb") as dst:
-                    shutil.copyfileobj(src, dst)
+                with zf.open(member) as src, open(out_target, "wb") as dst: shutil.copyfileobj(src, dst)
         return extract_base
     def _pt_sec(self):
         secilen = filedialog.askopenfilename(
@@ -574,8 +418,7 @@ class HefDonusturucuPaneli:
             ],
             parent=self.root,
         )
-        if not secilen:
-            return
+        if not secilen: return
         self._model_dosyasi_isle(secilen)
     def _pt_sec_zip(self):
         secilen = filedialog.askopenfilename(
@@ -583,8 +426,7 @@ class HefDonusturucuPaneli:
             filetypes=[("ZIP Arşivi (*.zip)", "*.zip"), ("Tüm Dosyalar", "*.*")],
             parent=self.root,
         )
-        if not secilen:
-            return
+        if not secilen: return
         self._model_dosyasi_isle(secilen)
     def _model_dosyasi_isle(self, secilen: str):
         p = Path(secilen)
@@ -604,8 +446,7 @@ class HefDonusturucuPaneli:
                         messagebox.showerror("Model ZIP Hatası", f"Model ZIP arşivi açılamadı:\n{e}", parent=self.root)
                     self._ui_after(_hata)
             threading.Thread(target=_zip_ac, daemon=True).start()
-        else:
-            self._pt_model_analiz_et(secilen)
+        else: self._pt_model_analiz_et(secilen)
     def _pt_model_analiz_et(self, secilen: str, zip_kaynak: str | None = None):
         self.pt_yolu_var.set(secilen)
         self.lbl_model_bilgi.config(text="Model analiz ediliyor...", fg=FG_WARN)
@@ -622,19 +463,15 @@ class HefDonusturucuPaneli:
         threading.Thread(target=_oku, daemon=True).start()
     def _on_pt_yolu_degisti(self):
         yol = self.pt_yolu_var.get().strip()
-        if not yol or not os.path.isfile(yol):
-            return
-        if yol.lower().endswith(".zip"):
-            self._model_dosyasi_isle(yol)
-        elif yol.lower().endswith(".pt"):
-            self._pt_model_analiz_et(yol)
+        if not yol or not os.path.isfile(yol): return
+        if yol.lower().endswith(".zip"): self._model_dosyasi_isle(yol)
+        elif yol.lower().endswith(".pt"): self._pt_model_analiz_et(yol)
     def _calib_sec(self):
         secilen = filedialog.askdirectory(
             title="Kalibrasyon Resimlerinin Bulunduğu Klasörü Seçin (Train/Valid/Test Kök Klasörü Olabilir)",
             parent=self.root,
         )
-        if not secilen:
-            return
+        if not secilen: return
         self.calib_klasor_var.set(secilen)
         resimler = kalibrasyon_resimlerini_bul(secilen)
         self.lbl_durum.config(
@@ -647,8 +484,7 @@ class HefDonusturucuPaneli:
             filetypes=[("ZIP Arşivi (*.zip)", "*.zip"), ("Tüm Dosyalar", "*.*")],
             parent=self.root,
         )
-        if not secilen:
-            return
+        if not secilen: return
         self._calib_zip_isle(secilen)
     def _calib_zip_isle(self, zip_yolu: str):
         zip_path = Path(zip_yolu)
@@ -678,10 +514,8 @@ class HefDonusturucuPaneli:
         threading.Thread(target=_zip_ac, daemon=True).start()
     def _on_calib_yolu_degisti(self):
         yol = self.calib_klasor_var.get().strip()
-        if not yol or not os.path.exists(yol):
-            return
-        if os.path.isfile(yol) and yol.lower().endswith(".zip"):
-            self._calib_zip_isle(yol)
+        if not yol or not os.path.exists(yol): return
+        if os.path.isfile(yol) and yol.lower().endswith(".zip"): self._calib_zip_isle(yol)
         elif os.path.isdir(yol):
             resimler = kalibrasyon_resimlerini_bul(yol)
             self.lbl_durum.config(text=f"Kalibrasyon klasöründe {len(resimler):,} adet resim bulundu.")
@@ -728,34 +562,24 @@ class HefDonusturucuPaneli:
             title="HEF ve Dönüşüm Dosyalarının Kaydedileceği Klasörü Seçin",
             parent=self.root,
         )
-        if secilen:
-            self.cikti_klasor_var.set(secilen)
+        if secilen: self.cikti_klasor_var.set(secilen)
     def _cikti_klasorunu_ac(self):
         hedef = Path(self.cikti_klasor_var.get().strip())
         hedef.mkdir(parents=True, exist_ok=True)
-        try:
-            os.startfile(str(hedef))
-        except Exception:
-            pass
+        try: os.startfile(str(hedef))
+        except Exception: pass
     def _adim_durumu_ayarla(self, adim_no: int, durum: str):
         kart = self._adim_kartlari.get(adim_no)
-        if not kart:
-            return
-        if durum == "running":
-            bg, border, st_txt, st_fg = BTN_SECONDARY, FG_MUTED, "⏳ Çalışıyor...", "#e2e8f0"
-        elif durum == "done":
-            bg, border, st_txt, st_fg = "#07261f", "#10b981", "✅ Tamamlandı", "#34d399"
-        elif durum == "ready":
-            bg, border, st_txt, st_fg = "#1d2410", "#fbbf24", "📦 Paket Hazır (WSL/DFC)", "#fbbf24"
-        elif durum == "error":
-            bg, border, st_txt, st_fg = "#2b1118", "#f43f5e", "❌ Hata", "#f43f5e"
-        else:
-            bg, border, st_txt, st_fg = BG_KUTU, BORDER, "Bekliyor", FG_MUTED
+        if not kart: return
+        if durum == "running": bg, border, st_txt, st_fg = BTN_SECONDARY, FG_MUTED, "⏳ Çalışıyor...", "#e2e8f0"
+        elif durum == "done": bg, border, st_txt, st_fg = "#07261f", "#10b981", "✅ Tamamlandı", "#34d399"
+        elif durum == "ready": bg, border, st_txt, st_fg = "#1d2410", "#fbbf24", "📦 Paket Hazır (WSL/DFC)", "#fbbf24"
+        elif durum == "error": bg, border, st_txt, st_fg = "#2b1118", "#f43f5e", "❌ Hata", "#f43f5e"
+        else: bg, border, st_txt, st_fg = BG_KUTU, BORDER, "Bekliyor", FG_MUTED
         kart["frame"].config(bg=bg, highlightbackground=border)
         kart["baslik"].config(bg=bg)
         kart["durum"].config(bg=bg, text=st_txt, fg=st_fg)
-        if "aciklama" in kart:
-            kart["aciklama"].config(bg=bg)
+        if "aciklama" in kart: kart["aciklama"].config(bg=bg)
     def log(self, mesaj: str):
         LOGGER.info(mesaj)
         target = self.app_parent
@@ -765,18 +589,14 @@ class HefDonusturucuPaneli:
         gunluk_yaz(target, mesaj)
     def _ui_after(self, callback):
         try:
-            if self.root.winfo_exists():
-                self.root.after(0, callback)
-        except Exception:
-            pass
+            if self.root.winfo_exists(): self.root.after(0, callback)
+        except Exception: pass
     def _set_progress(self, tamamlanan: int, toplam: int, mesaj: str):
         simdi = time.time()
-        if tamamlanan < toplam and (simdi - self._son_progress_zamani < 0.08):
-            return
+        if tamamlanan < toplam and (simdi - self._son_progress_zamani < 0.08): return
         self._son_progress_zamani = simdi
         def _guncelle():
-            if not self.root.winfo_exists():
-                return
+            if not self.root.winfo_exists(): return
             self.progress.configure(maximum=max(1, toplam), value=tamamlanan)
             self.lbl_durum.config(text=mesaj)
         self._ui_after(_guncelle)
@@ -789,8 +609,7 @@ class HefDonusturucuPaneli:
                 parent=self.root,
             )
             return
-        for i in range(1, 6):
-            self._adim_durumu_ayarla(i, "wait")
+        for i in range(1, 6): self._adim_durumu_ayarla(i, "wait")
         self.progress.configure(value=0, maximum=100)
         self.lbl_durum.config(
             text="Hazır: Yeni bir dönüşüm başlatmak için ayarları kontrol edip butona basabilirsiniz.",
@@ -805,8 +624,7 @@ class HefDonusturucuPaneli:
         )
         self.log(">> POYRAZ Dönüştürücü paneli sıfırlandı, yeni işleme hazır.")
     def _donusumu_baslat(self):
-        if self._calisiyor:
-            return
+        if self._calisiyor: return
         pt_yolu = self.pt_yolu_var.get().strip()
         calib_yolu = self.calib_klasor_var.get().strip()
         cikti_yolu = self.cikti_klasor_var.get().strip()
@@ -866,8 +684,7 @@ class HefDonusturucuPaneli:
         )
         self._calisiyor = True
         self.btn_baslat.config(state="disabled", text="⏳  Otonom Dönüşüm Çalışıyor...")
-        for i in range(1, 6):
-            self._adim_durumu_ayarla(i, "wait")
+        for i in range(1, 6): self._adim_durumu_ayarla(i, "wait")
         threading.Thread(target=self._worker, args=(ayarlar,), daemon=True).start()
     def _worker(self, ayarlar: HefDonusumAyarlari):
         try:
@@ -914,8 +731,7 @@ class HefDonusturucuPaneli:
         self.lbl_durum.config(text=f"Hata: {hata_mesaji}")
         messagebox.showerror("Dönüşüm Hatası", hata_mesaji, parent=self.root)
 def arayuzden_calistir(parent=None):
-    if parent is None:
-        return False
+    if parent is None: return False
     from arayuz.embedded import create_tk_panel
     panel = create_tk_panel(parent)
     HefDonusturucuPaneli(panel, app_parent=parent)

@@ -1,3 +1,5 @@
+from ortak.arayuz import etiket
+from ortak.arayuz import duz_buton, kart_olustur
 """POYRAZ ana pencere sınıfı ve kullanıcı gezinme akışı."""
 import logging
 import os
@@ -71,16 +73,12 @@ class KontrolPaneli(ctk.CTk):
         def _odagi_uzaklastir(event):
             try:
                 top = event.widget.winfo_toplevel()
-                if top and top.winfo_exists():
-                    top.focus_set()
-            except Exception:
-                pass
-        for cls in hedef_siniflar:
-            self.bind_class(cls, "<FocusIn>", _odagi_uzaklastir, add="+")
+                if top and top.winfo_exists(): top.focus_set()
+            except Exception: pass
+        for cls in hedef_siniflar: self.bind_class(cls, "<FocusIn>", _odagi_uzaklastir, add="+")
         try:
             stil = ttk.Style()
-            if "clam" in stil.theme_names():
-                stil.theme_use("clam")
+            if "clam" in stil.theme_names(): stil.theme_use("clam")
             stil.layout(
                 "TCheckbutton",
                 [(
@@ -141,15 +139,12 @@ class KontrolPaneli(ctk.CTk):
                     },
                 )],
             )
-        except Exception:
-            pass
+        except Exception: pass
     def _arka_plan_onceden_yukle(self):
         """Uygulama açıldıktan hemen sonra arka planda modül bağımlılıklarını önceden yükler (sıfır gecikmeli geçiş)."""
         def _yukle():
-            try:
-                self.modul_yukleyici.onceden_yukle(self.menu_data)
-            except Exception:
-                pass
+            try: self.modul_yukleyici.onceden_yukle(self.menu_data)
+            except Exception: pass
         threading.Thread(target=_yukle, daemon=True).start()
     def _maximize_on_start(self):
         self.attributes("-fullscreen", False)
@@ -158,8 +153,8 @@ class KontrolPaneli(ctk.CTk):
         """Pencere başlık çubuğu ve görev çubuğu ikonunu kurt logosu olarak ayarlar."""
         try:
             kok_dizin = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-            ico_yol = os.path.join(kok_dizin, "resimler", "logo.ico")
-            png_yol = os.path.join(kok_dizin, "resimler", "logo.png")
+            ico_yol = os.path.join(kok_dizin, "docs", "images", "logo.ico")
+            png_yol = os.path.join(kok_dizin, "docs", "images", "logo.png")
             if not os.path.exists(ico_yol) and os.path.exists(png_yol):
                 try:
                     im = Image.open(png_yol).convert("RGBA")
@@ -168,13 +163,10 @@ class KontrolPaneli(ctk.CTk):
                         format="ICO",
                         sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)],
                     )
-                except Exception:
-                    pass
+                except Exception: pass
             if os.path.exists(ico_yol):
-                try:
-                    self.iconbitmap(ico_yol)
-                except Exception:
-                    pass
+                try: self.iconbitmap(ico_yol)
+                except Exception: pass
             if os.path.exists(png_yol):
                 try:
                     pil_img = Image.open(png_yol).convert("RGBA")
@@ -182,10 +174,8 @@ class KontrolPaneli(ctk.CTk):
                         pil_img.resize((32, 32), Image.Resampling.LANCZOS)
                     )
                     self.iconphoto(True, self._window_icon)
-                except Exception:
-                    pass
-        except Exception as e:
-            logging.debug(f"Uygulama ikonu ayarlanamadi: {e}")
+                except Exception: pass
+        except Exception as e: logging.debug(f"Uygulama ikonu ayarlanamadi: {e}")
     def _ensure_maximized(self):
         if self.winfo_exists() and self.state() != "zoomed": self.state("zoomed")
     def _build_layout(self):
@@ -215,15 +205,11 @@ class KontrolPaneli(ctk.CTk):
         self.terminal_panel.place(relx=1.0, rely=0.0, relheight=1.0, anchor="ne", x=-6, y=9)
         self.terminal_panel.lift()
         self._terminal_acik = False
-    def _on_sidebar_toggle(self, width):
-        self.body.grid_columnconfigure(0, minsize=width)
+    def _on_sidebar_toggle(self, width): self.body.grid_columnconfigure(0, minsize=width)
     def _on_terminal_toggle(self, is_open=None):
-        if is_open is not None:
-            self._terminal_acik = bool(is_open)
-        else:
-            self._terminal_acik = not self._terminal_acik
-        if self._terminal_acik and hasattr(self, "terminal_panel"):
-            self.terminal_panel.lift()
+        if is_open is not None: self._terminal_acik = bool(is_open)
+        else: self._terminal_acik = not self._terminal_acik
+        if self._terminal_acik and hasattr(self, "terminal_panel"): self.terminal_panel.lift()
     def _topbar_olustur(self):
         """ModelGenX logo, başlık, anlık saat ve çıkış butonunu içeren üst bar."""
         topbar_container = ctk.CTkFrame(self, height=78, corner_radius=0, fg_color=BG_TOPBAR)
@@ -235,17 +221,15 @@ class KontrolPaneli(ctk.CTk):
         topbar.pack(fill="both", expand=True, padx=20, pady=6)
         brand_frame = ctk.CTkFrame(topbar, fg_color="transparent")
         brand_frame.pack(side="left", fill="y", padx=(2, 0))
-        logo_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "resimler", "logo.png")
-        if not os.path.exists(logo_path):
-            logo_path = "resimler/logo.png"
+        logo_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "docs", "images", "logo.png")
+        if not os.path.exists(logo_path): logo_path = "docs/images/logo.png"
         if os.path.exists(logo_path):
             try:
                 from PIL import Image
                 pil_img = Image.open(logo_path)
                 logo_img = ctk.CTkImage(light_image=pil_img, dark_image=pil_img, size=(62, 62))
                 ctk.CTkLabel(brand_frame, image=logo_img, text="").pack(side="left", padx=(0, 16))
-            except Exception:
-                pass
+            except Exception: pass
         title_box = ctk.CTkFrame(brand_frame, fg_color="transparent")
         title_box.pack(side="left", fill="y")
         title_line = ctk.CTkFrame(title_box, fg_color="transparent")
@@ -307,138 +291,80 @@ class KontrolPaneli(ctk.CTk):
         divider = ctk.CTkFrame(self, height=2, corner_radius=0, fg_color="#162e4a")
         divider.grid(row=0, column=0, sticky="sew")
     def _toggle_version_menu(self):
-        if getattr(self, "_version_popover", None) and self._version_popover.winfo_exists():
-            self._close_version_menu()
-        else:
-            self._open_version_menu()
+        if getattr(self, "_version_popover", None) and self._version_popover.winfo_exists(): self._close_version_menu()
+        else: self._open_version_menu()
     def _close_version_menu(self):
         pop = getattr(self, "_version_popover", None)
         if pop and pop.winfo_exists():
-            try:
-                pop.destroy()
-            except Exception:
-                pass
+            try: pop.destroy()
+            except Exception: pass
         self._version_popover = None
         self._version_menu_rect = None
         self.popover_clock_label = None
         self.popover_ram_label = None
         self.popover_ram_btn = None
-        if hasattr(self, "version_btn") and self.version_btn.winfo_exists():
-            self.version_btn.configure(text=f"v{APP_VERSION}  ▾", fg_color="#0c253d")
+        if hasattr(self, "version_btn") and self.version_btn.winfo_exists(): self.version_btn.configure(text=f"v{APP_VERSION}  ▾", fg_color="#0c253d")
     def _on_global_click_version_menu(self, event):
         pop = getattr(self, "_version_popover", None)
-        if not pop or not pop.winfo_exists():
-            return
+        if not pop or not pop.winfo_exists(): return
         try:
             x, y = event.x_root, event.y_root
             px, py = pop.winfo_rootx(), pop.winfo_rooty()
             pw, ph = pop.winfo_width(), pop.winfo_height()
-            if px <= x <= px + pw and py <= y <= py + ph:
-                return
+            if px <= x <= px + pw and py <= y <= py + ph: return
             bx, by = self.version_btn.winfo_rootx(), self.version_btn.winfo_rooty()
             bw, bh = self.version_btn.winfo_width(), self.version_btn.winfo_height()
-            if bx <= x <= bx + bw and by <= y <= by + bh:
-                return
-        except Exception:
-            pass
+            if bx <= x <= bx + bw and by <= y <= by + bh: return
+        except Exception: pass
         self._close_version_menu()
     def _on_window_configure(self, event=None):
         """Yalnızca ana pencerenin konumu veya boyutu gerçekten değiştiğinde menüyü kapatır."""
         pop = getattr(self, "_version_popover", None)
-        if not pop or not pop.winfo_exists():
-            return
-        if event is not None and event.widget is not self:
-            return
+        if not pop or not pop.winfo_exists(): return
+        if event is not None and event.widget is not self: return
         mevcut_rect = (self.winfo_x(), self.winfo_y(), self.winfo_width(), self.winfo_height())
-        if getattr(self, "_version_menu_rect", None) != mevcut_rect:
-            self._close_version_menu()
+        if getattr(self, "_version_menu_rect", None) != mevcut_rect: self._close_version_menu()
     def _on_window_unmap(self, event=None):
         """Ana pencere küçültüldüğünde açık olan versiyon menüsünü kapatır."""
-        if event is not None and event.widget is not self:
-            return
-        if getattr(self, "_version_popover", None):
-            self._close_version_menu()
+        if event is not None and event.widget is not self: return
+        if getattr(self, "_version_popover", None): self._close_version_menu()
     def _on_window_focus_out(self, event=None):
         """Uygulama arka plana düştüğünde açık olan versiyon menüsünü kapatır."""
-        if event is not None and event.widget is not self:
-            return
+        if event is not None and event.widget is not self: return
         pop = getattr(self, "_version_popover", None)
-        if not pop or not pop.winfo_exists():
-            return
+        if not pop or not pop.winfo_exists(): return
         def _kontrol():
-            if not self.winfo_exists():
-                return
+            if not self.winfo_exists(): return
             aktif_pop = getattr(self, "_version_popover", None)
-            if not aktif_pop or not aktif_pop.winfo_exists():
-                return
+            if not aktif_pop or not aktif_pop.winfo_exists(): return
             try:
-                if self.focus_displayof() is None:
-                    self._close_version_menu()
-            except Exception:
-                self._close_version_menu()
+                if self.focus_displayof() is None: self._close_version_menu()
+            except Exception: self._close_version_menu()
         self.after(60, _kontrol)
     def _open_version_menu(self):
         self._close_version_menu()
         pop = tk.Frame(self, bg="#051322", bd=0, highlightthickness=0)
         self._version_popover = pop
         self.version_btn.configure(text=f"v{APP_VERSION}  ▴", fg_color="#13395c")
-        govde = tk.Frame(
-            pop,
-            bg="#071728",
-            bd=1,
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground="#1e496d",
-            padx=10,
-            pady=8,
-        )
+        govde = kart_olustur(pop, bg="#071728", bd=1, border="#1e496d", padx=10, pady=8)
         govde.pack(fill="both", expand=True)
         ust_baslik = tk.Frame(govde, bg="#071728")
         ust_baslik.pack(fill="x", pady=(0, 5))
-        tk.Label(
-            ust_baslik,
-            text="MODELGEN-X",
-            font=("Segoe UI", 9, "bold"),
-            fg="#ffffff",
-            bg="#071728",
-        ).pack(side="left")
-        tk.Label(
-            ust_baslik,
-            text=f"v{APP_VERSION}",
-            font=("Segoe UI", 8, "bold"),
-            fg="#38bdf8",
-            bg="#0c253d",
-            padx=5,
-            pady=1,
-        ).pack(side="right")
+        etiket(ust_baslik, "MODELGEN-X", font=("Segoe UI", 9, "bold"), fg="#ffffff", bg="#071728").pack(side="left")
+        etiket(ust_baslik, f"v{APP_VERSION}", font=("Segoe UI", 8, "bold"), fg="#38bdf8", bg="#0c253d", padx=5, pady=1).pack(side="right")
         tk.Frame(govde, height=1, bg="#132a42").pack(fill="x", pady=(0, 5))
-        durum_kutu = tk.Frame(
-            govde, bg="#05121f", bd=1, relief="flat",
-            highlightthickness=1, highlightbackground="#16382b", padx=8, pady=4
-        )
+        durum_kutu = kart_olustur(govde, bg="#05121f", bd=1, border="#16382b", padx=8, pady=4)
         durum_kutu.pack(fill="x", pady=(0, 4))
         tk.Label(durum_kutu, text="●", font=("Segoe UI", 8), fg="#10b981", bg="#05121f").pack(side="left", padx=(0, 5))
         tk.Label(durum_kutu, text="Sistem Hazır", font=("Segoe UI", 8, "bold"), fg="#e4f9ed", bg="#05121f").pack(side="left")
         tk.Label(durum_kutu, text="Optimize", font=("Segoe UI", 7, "bold"), fg="#6ee7b7", bg="#05121f").pack(side="right")
-        saat_kutu = tk.Frame(
-            govde, bg="#05121f", bd=1, relief="flat",
-            highlightthickness=1, highlightbackground="#162e4a", padx=8, pady=4
-        )
+        saat_kutu = kart_olustur(govde, bg="#05121f", bd=1, border="#162e4a", padx=8, pady=4)
         saat_kutu.pack(fill="x", pady=(0, 5))
         tk.Label(saat_kutu, text="📅", font=("Segoe UI", 8), fg="#94a3b8", bg="#05121f").pack(side="left", padx=(0, 5))
         now_str = datetime.now().strftime("%d.%m.%Y   %H:%M:%S")
-        self.popover_clock_label = tk.Label(
-            saat_kutu,
-            text=now_str,
-            font=("Consolas", 8, "bold"),
-            fg="#38bdf8",
-            bg="#05121f",
-        )
+        self.popover_clock_label = etiket(saat_kutu, now_str, font=("Consolas", 8, "bold"), fg="#38bdf8", bg="#05121f")
         self.popover_clock_label.pack(side="left")
-        ram_kutu = tk.Frame(
-            govde, bg="#05121f", bd=1, relief="flat",
-            highlightthickness=1, highlightbackground="#1e3a5f", padx=8, pady=6
-        )
+        ram_kutu = kart_olustur(govde, bg="#05121f", bd=1, border="#1e3a5f", padx=8, pady=6)
         ram_kutu.pack(fill="x")
         ram_ust = tk.Frame(ram_kutu, bg="#05121f")
         ram_ust.pack(fill="x", pady=(0, 4))
@@ -448,23 +374,14 @@ class KontrolPaneli(ctk.CTk):
                 import psutil
                 vm = psutil.virtual_memory()
                 return f"%{vm.percent:.0f} · {vm.used / (1024**3):.1f}/{vm.total / (1024**3):.1f} GB"
-            except Exception:
-                return "Aktif"
-        self.popover_ram_label = tk.Label(
-            ram_ust,
-            text=_get_ram_str(),
-            font=("Segoe UI", 8, "bold"),
-            fg="#a5f3fc",
-            bg="#05121f",
-        )
+            except Exception: return "Aktif"
+        self.popover_ram_label = etiket(ram_ust, _get_ram_str(), font=("Segoe UI", 8, "bold"), fg="#a5f3fc", bg="#05121f")
         self.popover_ram_label.pack(side="right")
         def _popover_ram_bosalt():
             self._ram_bosalt(logla=True)
             if hasattr(self, "popover_ram_label") and self.popover_ram_label:
-                try:
-                    self.popover_ram_label.config(text=_get_ram_str())
-                except Exception:
-                    pass
+                try: self.popover_ram_label.config(text=_get_ram_str())
+                except Exception: pass
             if hasattr(self, "popover_ram_btn") and self.popover_ram_btn:
                 try:
                     self.popover_ram_btn.config(text="✓ Boşaltıldı!", bg="#047857")
@@ -473,23 +390,8 @@ class KontrolPaneli(ctk.CTk):
                         lambda: self.popover_ram_btn.config(text="🧹  RAM & GPU Boşalt", bg="#0d293e")
                         if hasattr(self, "popover_ram_btn") and self.popover_ram_btn else None
                     )
-                except Exception:
-                    pass
-        self.popover_ram_btn = tk.Button(
-            ram_kutu,
-            text="🧹  RAM & GPU Boşalt",
-            font=("Segoe UI", 8, "bold"),
-            fg="#38bdf8",
-            bg="#0d293e",
-            activebackground="#153e5c",
-            activeforeground="#ffffff",
-            bd=0,
-            relief="flat",
-            cursor="hand2",
-            padx=6,
-            pady=3,
-            command=_popover_ram_bosalt,
-        )
+                except Exception: pass
+        self.popover_ram_btn = duz_buton(ram_kutu, "🧹  RAM & GPU Boşalt", font=("Segoe UI", 8, "bold"), fg="#38bdf8", bg="#0d293e", activebackground="#153e5c", activeforeground="#ffffff", padx=6, pady=3, command=_popover_ram_bosalt)
         self.popover_ram_btn.pack(fill="x")
         pop.bind("<Escape>", lambda e: self._close_version_menu())
         self.update_idletasks()
@@ -509,15 +411,12 @@ class KontrolPaneli(ctk.CTk):
         if not self.winfo_exists(): return
         now_str = datetime.now().strftime("%d.%m.%Y   %H:%M:%S")
         if hasattr(self, "popover_clock_label") and self.popover_clock_label and self.popover_clock_label.winfo_exists():
-            try:
-                self.popover_clock_label.config(text=now_str)
-            except Exception:
-                pass
+            try: self.popover_clock_label.config(text=now_str)
+            except Exception: pass
         self.after(1000, self._update_clock)
     def set_fullscreen_mode(self, aktif: bool):
         """Modül isteğine göre gerçek tam ekrana geçer veya ana çerçeveyi geri yükler."""
-        if not self.winfo_exists():
-            return
+        if not self.winfo_exists(): return
         hedef = bool(aktif)
         if hedef:
             self._fullscreen_aktif = True
@@ -527,26 +426,18 @@ class KontrolPaneli(ctk.CTk):
             self.terminal_panel.place_forget()
             self.panel_host.header.pack_forget()
             self.panel_host.grid_configure(padx=0, pady=0)
-            try:
-                self.attributes("-fullscreen", True)
+            try: self.attributes("-fullscreen", True)
             except tk.TclError:
-                try:
-                    self.state("zoomed")
-                except tk.TclError:
-                    pass
+                try: self.state("zoomed")
+                except tk.TclError: pass
             self.after(60, self.panel_host._update_scroll_region)
             return
-        if not getattr(self, "_fullscreen_aktif", False):
-            return
+        if not getattr(self, "_fullscreen_aktif", False): return
         self._fullscreen_aktif = False
-        try:
-            self.attributes("-fullscreen", False)
-        except tk.TclError:
-            pass
-        try:
-            self.state("zoomed")
-        except tk.TclError:
-            pass
+        try: self.attributes("-fullscreen", False)
+        except tk.TclError: pass
+        try: self.state("zoomed")
+        except tk.TclError: pass
         self.topbar_container.grid(row=0, column=0, sticky="ew")
         self.panel_host.grid_configure(padx=(12, 12), pady=9)
         self.panel_host.header.pack(fill="x", padx=1, pady=1, before=self.panel_host.surface)
@@ -558,8 +449,7 @@ class KontrolPaneli(ctk.CTk):
             self.body.grid_columnconfigure(0, minsize=target_w)
         self.after(60, self.panel_host._update_scroll_region)
     def show_home(self):
-        if getattr(self, "_fullscreen_aktif", False):
-            self.set_fullscreen_mode(False)
+        if getattr(self, "_fullscreen_aktif", False): self.set_fullscreen_mode(False)
         self._navigation_token += 1
         self.sidebar.select_home()
         self.sidebar.grid_remove()
@@ -581,8 +471,7 @@ class KontrolPaneli(ctk.CTk):
             self.sidebar.select_item(item)
             self.panel_host.switch_to_view(view_id)
             return
-        if getattr(self, "_fullscreen_aktif", False):
-            self.set_fullscreen_mode(False)
+        if getattr(self, "_fullscreen_aktif", False): self.set_fullscreen_mode(False)
         self.panel_host._hide_active_view()
         self.sidebar.grid(row=0, column=0, sticky="nsw")
         target_w = self.sidebar.EXPANDED_WIDTH if self.sidebar.is_expanded else self.sidebar.COLLAPSED_WIDTH
@@ -620,8 +509,7 @@ class KontrolPaneli(ctk.CTk):
             try:
                 modul = self.modul_yukleyici.yukle(modul_adi)
                 try:
-                    if self._closing_app or not self.winfo_exists():
-                        return
+                    if self._closing_app or not self.winfo_exists(): return
                     self.after(
                         10,
                         lambda: self._run_module(
@@ -632,12 +520,10 @@ class KontrolPaneli(ctk.CTk):
                             target_view_id=view_id,
                         ),
                     )
-                except Exception:
-                    return
+                except Exception: return
             except Exception as hata:
                 try:
-                    if self._closing_app or not self.winfo_exists():
-                        return
+                    if self._closing_app or not self.winfo_exists(): return
                     self.after(
                         0,
                         lambda yakalanan=hata: self._modul_yukleme_hatasi(
@@ -645,10 +531,8 @@ class KontrolPaneli(ctk.CTk):
                             yakalanan,
                         ),
                     )
-                except Exception:
-                    pass
-            finally:
-                self._loading = False
+                except Exception: pass
+            finally: self._loading = False
         threading.Thread(target=yukle, daemon=True).start()
     def _modul_yukleme_hatasi(self, etiket, hata):
         self.panel_host.show_message(
@@ -669,8 +553,7 @@ class KontrolPaneli(ctk.CTk):
                 try:
                     import psutil
                     onceki_mb = psutil.virtual_memory().used / (1024 * 1024)
-                except Exception:
-                    pass
+                except Exception: pass
                 gc.collect()
                 if "torch" in sys.modules:
                     try:
@@ -678,15 +561,13 @@ class KontrolPaneli(ctk.CTk):
                         if torch.cuda.is_available():
                             torch.cuda.empty_cache()
                             torch.cuda.ipc_collect()
-                    except Exception:
-                        pass
+                    except Exception: pass
                 if os.name == "nt":
                     try:
                         psapi = ctypes.windll.psapi
                         kernel32 = ctypes.windll.kernel32
                         psapi.EmptyWorkingSet(kernel32.GetCurrentProcess())
-                    except Exception:
-                        pass
+                    except Exception: pass
                 if logla:
                     try:
                         import psutil
@@ -696,22 +577,17 @@ class KontrolPaneli(ctk.CTk):
                         self.CanliLog(
                             f"[OK] RAM ve GPU önbelleği temizlendi! Açılan: ~{kazanc:.0f} MB | Güncel RAM Kullanımı: %{vm.percent:.1f}"
                         )
-                    except Exception:
-                        self.CanliLog("[OK] RAM ve GPU (VRAM) önbelleği başarıyla temizlendi.")
-            except Exception as e:
-                logging.debug("RAM temizleme hatasi: %s", e)
+                    except Exception: self.CanliLog("[OK] RAM ve GPU (VRAM) önbelleği başarıyla temizlendi.")
+            except Exception as e: logging.debug("RAM temizleme hatasi: %s", e)
         threading.Thread(target=_temizle, daemon=True).start()
     def _periyodik_ram_kontrolu(self):
         """Her 45 saniyede bir RAM kullanımını denetler, %75'i aştıysa otomatik boşaltır (sessizce)."""
         try:
             import psutil
             vm = psutil.virtual_memory()
-            if vm.percent >= 75.0:
-                self._ram_bosalt(logla=False)
-        except Exception:
-            pass
-        if not self._closing_app and self.winfo_exists():
-            self.after(45000, self._periyodik_ram_kontrolu)
+            if vm.percent >= 75.0: self._ram_bosalt(logla=False)
+        except Exception: pass
+        if not self._closing_app and self.winfo_exists(): self.after(45000, self._periyodik_ram_kontrolu)
     def _run_module(self, modul, fonksiyon_adi, etiket, token, target_view_id=None):
         from ortak.hata_yonetimi import guvenli_islem
         if token != self._navigation_token and (
@@ -738,16 +614,13 @@ class KontrolPaneli(ctk.CTk):
     def CanliLog(self, message, seviye=None):
         if not message: return
         if threading.current_thread() is not threading.main_thread():
-            try:
-                self._log_queue.put_nowait((message, seviye))
-            except Exception:
-                pass
+            try: self._log_queue.put_nowait((message, seviye))
+            except Exception: pass
             return
         self._islem_log(message, seviye)
     def _flush_log_queue(self):
         """Kuyruktaki logları ve arka plan UI çağrılarını ana thread'i dondurmadan paketler halinde işler."""
-        if self._closing_app or not self.winfo_exists():
-            return
+        if self._closing_app or not self.winfo_exists(): return
         self._log_flush_job = None
         arka_plan_ui_kuyrugunu_isle(max_islem=64)
         sayac = 0
@@ -756,20 +629,16 @@ class KontrolPaneli(ctk.CTk):
                 msg, sev = self._log_queue.get_nowait()
                 self._islem_log(msg, sev)
                 sayac += 1
-            except Exception:
-                break
+            except Exception: break
         try:
             gecikme = 12 if not self._log_queue.empty() else 30
             self._log_flush_job = self.after(gecikme, self._flush_log_queue)
-        except Exception:
-            pass
+        except Exception: pass
     def _islem_log(self, message, seviye=None):
         metin, etiket, log_lvl = arayuz_logunu_bicimlendir(message, seviye)
         logging.getLogger("CanliLog").log(log_lvl, metin)
-        try:
-            self.terminal_panel.write(metin, etiket)
-        except Exception:
-            pass
+        try: self.terminal_panel.write(metin, etiket)
+        except Exception: pass
     def _on_closing(self):
         if self._closing_app: return
         self._closing_app = True

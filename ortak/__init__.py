@@ -12,10 +12,8 @@ from ortak.arkaplan import arkaplanda_baslat
 from ortak.dosya import dosya_listesi_al, klasorleri_dogrula, natural_sort_key, yolo_etiket_yolu
 from ortak.gorsel import guvenli_resim_oku, resim_kodla_kaydet
 from ortak.iou import bbox_iou_cxcywh, cxcywh_to_xyxy, iou_hesapla
-from ortak.kalman import Kalman2DFiltre
 from ortak.log import gunluk_yaz
 __all__ = [
-    "Kalman2DFiltre",
     "arkaplanda_baslat",
     "bbox_iou_cxcywh",
     "boyut_metnini_coz",

@@ -1,3 +1,5 @@
+from ortak.arayuz import etiket
+from ortak.arayuz import duz_buton
 """Videonun istenmeyen kısımlarını bayrak atarak kırpma ve orijinal video üzerine yazma ekranı."""
 import gc
 import queue
@@ -36,49 +38,22 @@ class _VideoKirpPenceresi:
         self.pencere.title("Video Kırpıcı - Bayrak Atarak İstenmeyen Bölümleri Sil")
         self.pencere.configure(bg="#030712")
         self.pencere.geometry("1240x840")
-        try:
-            self.pencere.state("zoomed")
-        except tk.TclError:
-            pass
+        try: self.pencere.state("zoomed")
+        except tk.TclError: pass
         self.pencere.transient(parent)
         self.pencere.grab_set()
         ust_bar = tk.Frame(self.pencere, bg="#081322", padx=16, pady=10)
         ust_bar.pack(fill="x")
-        tk.Label(
-            ust_bar,
-            text=f"🎬  {Path(video_yolu).name}",
-            anchor="w",
-            bg="#081322",
-            fg="#f8fafc",
-            font=("Segoe UI", 11, "bold"),
-        ).pack(side="left")
-        self.sure_ozet_lbl = tk.Label(
-            ust_bar,
-            text=f"Toplam Süre: {sureyi_bicimlendir(self.toplam_sure)}",
-            bg="#081322",
-            fg="#94a3b8",
-            font=("Segoe UI", 10),
-        )
+        etiket(ust_bar, f"🎬  {Path(video_yolu).name}", anchor="w", bg="#081322", fg="#f8fafc", font=("Segoe UI", 11, "bold")).pack(side="left")
+        self.sure_ozet_lbl = etiket(ust_bar, f"Toplam Süre: {sureyi_bicimlendir(self.toplam_sure)}", bg="#081322", fg="#94a3b8", font=("Segoe UI", 10))
         self.sure_ozet_lbl.pack(side="right")
         self.goruntu = tk.Canvas(self.pencere, bg="#000000", highlightthickness=0)
         self.goruntu.pack(fill="both", expand=True, padx=16, pady=8)
         self.zaman_metni = tk.StringVar(value=f"Konum: 00:00:00.0 / {sureyi_bicimlendir(self.toplam_sure)}")
         bilgi_bar = tk.Frame(self.pencere, bg="#030712", padx=16)
         bilgi_bar.pack(fill="x", pady=(2, 4))
-        tk.Label(
-            bilgi_bar,
-            textvariable=self.zaman_metni,
-            bg="#030712",
-            fg="#38bdf8",
-            font=("Segoe UI", 10, "bold"),
-        ).pack(side="left")
-        self.secili_bilgi_lbl = tk.Label(
-            bilgi_bar,
-            text="Aralık seçmek için zaman çubuğunda iki bayrak arasına tıklayın.",
-            bg="#030712",
-            fg="#94a3b8",
-            font=("Segoe UI", 9),
-        )
+        etiket(bilgi_bar, textvariable=self.zaman_metni, bg="#030712", fg="#38bdf8", font=("Segoe UI", 10, "bold")).pack(side="left")
+        self.secili_bilgi_lbl = etiket(bilgi_bar, "Aralık seçmek için zaman çubuğunda iki bayrak arasına tıklayın.", bg="#030712", fg="#94a3b8", font=("Segoe UI", 9))
         self.secili_bilgi_lbl.pack(side="right")
         self.zaman_cubugu = tk.Canvas(
             self.pencere, height=64, bg="#081322", highlightthickness=1, highlightbackground="#172b42"
@@ -88,113 +63,28 @@ class _VideoKirpPenceresi:
         kontroller.pack(fill="x")
         sol_btn_kutu = tk.Frame(kontroller, bg="#030712")
         sol_btn_kutu.pack(side="left")
-        self.oynat_butonu = tk.Button(
-            sol_btn_kutu,
-            text="▶ Oynat [SPACE]",
-            width=14,
-            command=self.oynat,
-            bg="#0f2b48",
-            activebackground="#1e4e7c",
-            fg="#38bdf8",
-            font=("Segoe UI", 9, "bold"),
-            relief="flat",
-            bd=0,
-            cursor="hand2",
-            pady=5,
-        )
+        self.oynat_butonu = duz_buton(sol_btn_kutu, "▶ Oynat [SPACE]", width=14, command=self.oynat, bg="#0f2b48", activebackground="#1e4e7c", fg="#38bdf8", font=("Segoe UI", 9, "bold"), pady=5)
         self.oynat_butonu.pack(side="left", padx=(0, 8))
-        self.bayrak_ekle_btn = tk.Button(
-            sol_btn_kutu,
-            text="🚩 Bayrak At [B]",
-            command=self.bayrak_at_mevcut_konum,
-            bg="#184e77",
-            activebackground="#216c9e",
-            fg="#ffffff",
-            font=("Segoe UI", 9, "bold"),
-            relief="flat",
-            bd=0,
-            cursor="hand2",
-            padx=12,
-            pady=5,
-        )
+        self.bayrak_ekle_btn = duz_buton(sol_btn_kutu, "🚩 Bayrak At [B]", command=self.bayrak_at_mevcut_konum, bg="#184e77", activebackground="#216c9e", fg="#ffffff", font=("Segoe UI", 9, "bold"), padx=12, pady=5)
         self.bayrak_ekle_btn.pack(side="left", padx=(0, 8))
-        self.secili_kirp_btn = tk.Button(
-            sol_btn_kutu,
-            text="✂ Seçili Aralığı Kırp (Sil)",
-            command=self.secili_araligi_kirp,
-            bg="#451a24",
-            activebackground="#be123c",
-            fg="#ff4d6d",
-            font=("Segoe UI", 9, "bold"),
-            relief="flat",
-            bd=1,
-            highlightthickness=1,
-            highlightbackground="#be123c",
-            cursor="hand2",
-            state="disabled",
-            padx=12,
-            pady=5,
-        )
+        self.secili_kirp_btn = duz_buton(sol_btn_kutu, "✂ Seçili Aralığı Kırp (Sil)", command=self.secili_araligi_kirp, bg="#451a24", activebackground="#be123c", fg="#ff4d6d", font=("Segoe UI", 9, "bold"), bd=1, highlightthickness=1, highlightbackground="#be123c", state="disabled", padx=12, pady=5)
         self.secili_kirp_btn.pack(side="left", padx=(0, 8))
-        self.geri_al_btn = tk.Button(
-            sol_btn_kutu,
-            text="↺ Kırpmaları Geri Al",
-            command=self.kirpmalari_sifirla,
-            bg="#1e293b",
-            activebackground="#334155",
-            fg="#cbd5e1",
-            font=("Segoe UI", 9),
-            relief="flat",
-            bd=0,
-            cursor="hand2",
-            padx=10,
-            pady=5,
-        )
+        self.geri_al_btn = duz_buton(sol_btn_kutu, "↺ Kırpmaları Geri Al", command=self.kirpmalari_sifirla, bg="#1e293b", activebackground="#334155", fg="#cbd5e1", font=("Segoe UI", 9), padx=10, pady=5)
         self.geri_al_btn.pack(side="left")
         sag_btn_kutu = tk.Frame(kontroller, bg="#030712")
         sag_btn_kutu.pack(side="right")
-        self.kaydet_butonu = tk.Button(
-            sag_btn_kutu,
-            text="✓ Onayla ve Orijinal Üzerine Yaz",
-            command=self.uygula,
-            bg="#be123c",
-            activebackground="#e11d48",
-            fg="#ffffff",
-            font=("Segoe UI", 10, "bold"),
-            relief="flat",
-            bd=0,
-            cursor="hand2",
-            padx=16,
-            pady=6,
-        )
+        self.kaydet_butonu = duz_buton(sag_btn_kutu, "✓ Onayla ve Orijinal Üzerine Yaz", command=self.uygula, bg="#be123c", activebackground="#e11d48", fg="#ffffff", font=("Segoe UI", 10, "bold"), padx=16, pady=6)
         self.kaydet_butonu.pack(side="right", padx=(8, 0))
-        tk.Button(
-            sag_btn_kutu,
-            text="✕ Vazgeç",
-            command=self.kapat,
-            bg="#1e293b",
-            activebackground="#334155",
-            fg="#94a3b8",
-            font=("Segoe UI", 9),
-            relief="flat",
-            bd=0,
-            cursor="hand2",
-            padx=12,
-            pady=6,
-        ).pack(side="right")
+        duz_buton(sag_btn_kutu, "✕ Vazgeç", command=self.kapat, bg="#1e293b", activebackground="#334155", fg="#94a3b8", font=("Segoe UI", 9), padx=12, pady=6).pack(side="right")
         alt_bilgi = tk.Frame(self.pencere, bg="#030712", padx=16, pady=4)
         alt_bilgi.pack(fill="x")
         self.durum = tk.StringVar(value="Hazır")
-        tk.Label(
-            alt_bilgi, textvariable=self.durum, bg="#030712", fg="#94a3b8", font=("Segoe UI", 9), anchor="w"
-        ).pack(fill="x", pady=(2, 4))
+        etiket(alt_bilgi, textvariable=self.durum, bg="#030712", fg="#94a3b8", font=("Segoe UI", 9), anchor="w").pack(fill="x", pady=(2, 4))
         self.ilerleme = ttk.Progressbar(alt_bilgi, orient="horizontal", mode="determinate", maximum=100)
         self.ilerleme.pack(fill="x", pady=(0, 8))
         cap = cv2.VideoCapture(self.video_yolu)
-        try:
-            self.fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
-        finally:
-            cap.release()
+        try: self.fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
+        finally: cap.release()
         self.zaman_cubugu.bind("<ButtonPress-1>", self.cubuk_bas)
         self.zaman_cubugu.bind("<B1-Motion>", self.cubuk_surukle)
         self.zaman_cubugu.bind("<ButtonRelease-1>", self.cubuk_birak)
@@ -220,8 +110,7 @@ class _VideoKirpPenceresi:
         cubuk = self.zaman_cubugu
         cubuk.delete("all")
         w = cubuk.winfo_width()
-        if w <= 10:
-            return
+        if w <= 10: return
         sol, sag = 30, max(35, w - 30)
         y_cizgi = 30
         h_bar = 14
@@ -362,15 +251,12 @@ class _VideoKirpPenceresi:
         self.durum.set(f"🚩 {sureyi_bicimlendir(t)} konumuna yeni bayrak eklendi! Şimdi aralık seçip kırpabilirsiniz.")
     def secili_araligi_kirp(self):
         """Kullanıcının iki bayrak arasında seçtiği bölgeyi silinecekler listesine ekler."""
-        if self.secili_aralik_indeksi is None:
-            return
+        if self.secili_aralik_indeksi is None: return
         idx = self.secili_aralik_indeksi
-        if idx >= len(self.bayraklar) - 1:
-            return
+        if idx >= len(self.bayraklar) - 1: return
         s = self.bayraklar[idx]
         e = self.bayraklar[idx + 1]
-        if (s, e) not in self.silinen_araliklar:
-            self.silinen_araliklar.append((s, e))
+        if (s, e) not in self.silinen_araliklar: self.silinen_araliklar.append((s, e))
         self.secili_aralik_indeksi = None
         self.secili_kirp_btn.configure(state="disabled")
         self.cubugu_ciz()
@@ -392,27 +278,21 @@ class _VideoKirpPenceresi:
         self.secili_bilgi_lbl.configure(text="Aralık seçmek için zaman çubuğunda iki bayrak arasına tıklayın.", fg="#94a3b8")
     def hesapla_korunacak_araliklar(self):
         """Silinen aralıkları videonun tamamından çıkararak korunacak (birleştirilecek) parçaları çıkarır."""
-        if not self.silinen_araliklar:
-            return [(0.0, self.toplam_sure)]
+        if not self.silinen_araliklar: return [(0.0, self.toplam_sure)]
         sirali_silinenler = sorted(self.silinen_araliklar, key=lambda x: x[0])
         birlestirilmis_silinenler = []
         for s, e in sirali_silinenler:
-            if not birlestirilmis_silinenler:
-                birlestirilmis_silinenler.append([s, e])
+            if not birlestirilmis_silinenler: birlestirilmis_silinenler.append([s, e])
             else:
                 son = birlestirilmis_silinenler[-1]
-                if s <= son[1]:
-                    son[1] = max(son[1], e)
-                else:
-                    birlestirilmis_silinenler.append([s, e])
+                if s <= son[1]: son[1] = max(son[1], e)
+                else: birlestirilmis_silinenler.append([s, e])
         korunanlar = []
         mevcut_pos = 0.0
         for s, e in birlestirilmis_silinenler:
-            if s > mevcut_pos + 0.05:
-                korunanlar.append((round(mevcut_pos, 2), round(s, 2)))
+            if s > mevcut_pos + 0.05: korunanlar.append((round(mevcut_pos, 2), round(s, 2)))
             mevcut_pos = max(mevcut_pos, e)
-        if self.toplam_sure > mevcut_pos + 0.05:
-            korunanlar.append((round(mevcut_pos, 2), round(self.toplam_sure, 2)))
+        if self.toplam_sure > mevcut_pos + 0.05: korunanlar.append((round(mevcut_pos, 2), round(self.toplam_sure, 2)))
         return korunanlar
     def hesapla_kalan_sure(self):
         korunanlar = self.hesapla_korunacak_araliklar()
@@ -422,81 +302,57 @@ class _VideoKirpPenceresi:
             f"Konum: {sureyi_bicimlendir(oynatma)} / {sureyi_bicimlendir(self.toplam_sure)}"
         )
     def kare_iste(self, saniye):
-        if self.durdur.is_set():
-            return
+        if self.durdur.is_set(): return
         self.istek_no += 1
         while not self.istekler.empty():
-            try:
-                self.istekler.get_nowait()
-            except queue.Empty:
-                break
-        try:
-            self.istekler.put_nowait((self.istek_no, saniye))
-        except queue.Full:
-            pass
+            try: self.istekler.get_nowait()
+            except queue.Empty: break
+        try: self.istekler.put_nowait((self.istek_no, saniye))
+        except queue.Full: pass
     def _kuyruklari_bosalt(self):
         for q in (self.istekler, self.sonuclar):
             while True:
-                try:
-                    q.get_nowait()
-                except queue.Empty:
-                    break
+                try: q.get_nowait()
+                except queue.Empty: break
     def _cozucuyu_durdur(self, timeout=8.0):
         """Önizleme çözücü thread'ini deadlocksız durdurur ve cv2.VideoCapture kilidini serbest bırakır."""
         self.durdur.set()
         self._kuyruklari_bosalt()
-        try:
-            self.istekler.put_nowait((self.istek_no, -1))
-        except queue.Full:
-            pass
+        try: self.istekler.put_nowait((self.istek_no, -1))
+        except queue.Full: pass
         if hasattr(self, "cozucu_thread") and self.cozucu_thread.is_alive():
-            if threading.current_thread() is not self.cozucu_thread:
-                self.cozucu_thread.join(timeout=timeout)
+            if threading.current_thread() is not self.cozucu_thread: self.cozucu_thread.join(timeout=timeout)
         gc.collect()
     def frame_cozucu(self):
         cap = cv2.VideoCapture(self.video_yolu)
         try:
             while not self.durdur.is_set():
-                try:
-                    istek_no, saniye = self.istekler.get(timeout=0.1)
-                except queue.Empty:
-                    continue
-                if self.durdur.is_set() or saniye < 0:
-                    break
+                try: istek_no, saniye = self.istekler.get(timeout=0.1)
+                except queue.Empty: continue
+                if self.durdur.is_set() or saniye < 0: break
                 cap.set(cv2.CAP_PROP_POS_MSEC, max(0.0, saniye) * 1000)
                 okundu, kare = cap.read()
-                if self.durdur.is_set():
-                    break
+                if self.durdur.is_set(): break
                 if not okundu or kare is None:
                     cap.release()
-                    if self.durdur.is_set():
-                        break
+                    if self.durdur.is_set(): break
                     cap = cv2.VideoCapture(self.video_yolu)
                     cap.set(cv2.CAP_PROP_POS_MSEC, max(0.0, saniye) * 1000)
                     okundu, kare = cap.read()
-                if self.durdur.is_set():
-                    break
+                if self.durdur.is_set(): break
                 if okundu and kare is not None:
                     while not self.sonuclar.empty():
-                        try:
-                            self.sonuclar.get_nowait()
-                        except queue.Empty:
-                            break
-                    try:
-                        self.sonuclar.put_nowait((istek_no, saniye, kare))
-                    except queue.Full:
-                        pass
+                        try: self.sonuclar.get_nowait()
+                        except queue.Empty: break
+                    try: self.sonuclar.put_nowait((istek_no, saniye, kare))
+                    except queue.Full: pass
         finally:
-            try:
-                cap.release()
-            except Exception:
-                pass
+            try: cap.release()
+            except Exception: pass
             del cap
     def kare_sonucunu_goster(self):
-        if self.durdur.is_set():
-            return
-        try:
-            _istek, saniye, kare = self.sonuclar.get_nowait()
+        if self.durdur.is_set(): return
+        try: _istek, saniye, kare = self.sonuclar.get_nowait()
         except queue.Empty:
             self.pencere.after(30, self.kare_sonucunu_goster)
             return
@@ -516,14 +372,11 @@ class _VideoKirpPenceresi:
     def oynat(self):
         self.oynuyor = not self.oynuyor
         self.oynat_butonu.config(text="⏸ Duraklat [SPACE]" if self.oynuyor else "▶ Oynat [SPACE]")
-        if self.oynuyor:
-            self.ilerlet()
+        if self.oynuyor: self.ilerlet()
     def ilerlet(self):
-        if not self.oynuyor or self.durdur.is_set():
-            return
+        if not self.oynuyor or self.durdur.is_set(): return
         self.oynatma_zamani += 1 / self.fps
-        if self.oynatma_zamani >= self.toplam_sure:
-            self.oynatma_zamani = 0.0
+        if self.oynatma_zamani >= self.toplam_sure: self.oynatma_zamani = 0.0
         self.kare_iste(self.oynatma_zamani)
         self.cubugu_ciz()
         self.pencere.after(max(15, int(1000 / self.fps)), self.ilerlet)
@@ -548,8 +401,7 @@ class _VideoKirpPenceresi:
             f"İşlem orijinal dosya üzerine kaydedilecektir. Devam edilsin mi?",
             parent=self.pencere,
         )
-        if not onay:
-            return
+        if not onay: return
         self.kirpma_iptal.clear()
         self.oynuyor = False
         self.oynat_butonu.config(text="▶ Oynat [SPACE]")
@@ -558,8 +410,7 @@ class _VideoKirpPenceresi:
         self.bayrak_ekle_btn.config(state="disabled")
         self.secili_kirp_btn.config(state="disabled")
         self.durum.set("Video okuyucu durduruluyor ve hızlı kırpma başlatılıyor...")
-        def ilerleme(yuzde, kalan):
-            self.pencere.after(0, self._ilerleme_guncelle, yuzde, kalan)
+        def ilerleme(yuzde, kalan): self.pencere.after(0, self._ilerleme_guncelle, yuzde, kalan)
         def isci():
             try:
                 self._cozucuyu_durdur(timeout=10.0)
@@ -574,13 +425,10 @@ class _VideoKirpPenceresi:
                     iptal_fn=self.kirpma_iptal.is_set,
                 )
                 self.pencere.after(0, self.tamamlandi)
-            except InterruptedError:
-                pass
+            except InterruptedError: pass
             except Exception as hata:
-                try:
-                    self.pencere.after(0, self.basarisiz, hata)
-                except Exception:
-                    pass
+                try: self.pencere.after(0, self.basarisiz, hata)
+                except Exception: pass
         threading.Thread(target=isci, daemon=True).start()
     def _ilerleme_guncelle(self, yuzde, kalan):
         self.ilerleme["value"] = yuzde
@@ -593,10 +441,8 @@ class _VideoKirpPenceresi:
         self._cozucuyu_durdur(timeout=1.5)
         self.pencere.destroy()
         if callable(self.on_tamamlandi):
-            try:
-                self.on_tamamlandi(self.video_yolu)
-            except Exception:
-                pass
+            try: self.on_tamamlandi(self.video_yolu)
+            except Exception: pass
         messagebox.showinfo(
             "Başarılı",
             "İstenmeyen bölümler silindi, video kırpıldı ve orijinal dosyanın üzerine başarıyla kaydedildi.",
@@ -624,22 +470,17 @@ def video_kirp(parent, video_yolu, on_tamamlandi=None):
         messagebox.showerror("Hata", "Video dosyası bulunamadı.", parent=parent)
         return False
     def _video_kontrol():
-        try:
-            toplam_sure = video_bilgisi(video_yolu)
-        except Exception:
-            toplam_sure = 0.0
+        try: toplam_sure = video_bilgisi(video_yolu)
+        except Exception: toplam_sure = 0.0
         def _sonuc():
-            if not (hasattr(parent, "winfo_exists") and parent.winfo_exists()):
-                return
+            if not (hasattr(parent, "winfo_exists") and parent.winfo_exists()): return
             if toplam_sure <= 0:
                 messagebox.showerror(
                     "Hata", "Video süresi tespit edilemedi veya dosya okunamadı.", parent=parent
                 )
                 return
             _VideoKirpPenceresi(parent, video_yolu, toplam_sure, on_tamamlandi=on_tamamlandi)
-        try:
-            parent.after(0, _sonuc)
-        except Exception:
-            pass
+        try: parent.after(0, _sonuc)
+        except Exception: pass
     threading.Thread(target=_video_kontrol, daemon=True).start()
     return True

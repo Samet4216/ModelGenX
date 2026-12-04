@@ -72,15 +72,12 @@ class Sidebar(ctk.CTkFrame):
         self._bottom_exit_olustur()
         self.after_idle(self._scrollregion_guncelle)
     def _on_canvas_configure(self, event):
-        if event.width > 1:
-            self._canvas.itemconfigure(self._canvas_window, width=event.width)
+        if event.width > 1: self._canvas.itemconfigure(self._canvas_window, width=event.width)
         self._scrollregion_guncelle()
     def _scrollregion_guncelle(self, _event=None):
-        if not self._canvas.winfo_exists():
-            return
+        if not self._canvas.winfo_exists(): return
         bbox = self._canvas.bbox("all")
-        if not bbox:
-            return
+        if not bbox: return
         w = max(self._canvas.winfo_width(), 1)
         h = max(bbox[3], 1)
         self._canvas.configure(scrollregion=(0, 0, w, h))
@@ -142,29 +139,24 @@ class Sidebar(ctk.CTkFrame):
         target_width = self.EXPANDED_WIDTH if self.is_expanded else self.COLLAPSED_WIDTH
         self.configure(width=target_width)
         self._update_text_states()
-        if self.on_toggle:
-            self.on_toggle(target_width)
+        if self.on_toggle: self.on_toggle(target_width)
         self.after_idle(self._scrollregion_guncelle)
     def _update_text_states(self):
         """Genişleme durumuna göre buton ve başlık metinlerini günceller."""
         if self.is_expanded:
             self.logo_btn.configure(text="⌂  Ana Menü")
             self.exit_btn.configure(text="✕  Çıkış")
-            for header_lbl in self._section_headers:
-                header_lbl.pack(side="left", fill="both", expand=True)
+            for header_lbl in self._section_headers: header_lbl.pack(side="left", fill="both", expand=True)
             for btn in self._buttons:
                 data = getattr(btn, "_btn_data", None)
-                if data:
-                    btn.configure(text=f"{data['icon']}   {data['text']}", anchor="w")
+                if data: btn.configure(text=f"{data['icon']}   {data['text']}", anchor="w")
         else:
             self.logo_btn.configure(text="⌂")
             self.exit_btn.configure(text="✕")
-            for header_lbl in self._section_headers:
-                header_lbl.pack_forget()
+            for header_lbl in self._section_headers: header_lbl.pack_forget()
             for btn in self._buttons:
                 data = getattr(btn, "_btn_data", None)
-                if data:
-                    btn.configure(text=data['icon'], anchor="center")
+                if data: btn.configure(text=data['icon'], anchor="center")
     def _kategorileri_olustur(self, menu_data, on_module):
         for kategori in menu_data.get("categories", []):
             tema = kategori.get("theme", "general")
@@ -178,14 +170,12 @@ class Sidebar(ctk.CTkFrame):
                     tema,
                 )
                 dugme._poyraz_item = oge
-    def _scroll_with_wheel(self, event):
-        return canvas_tekerlek_kaydir(self._canvas, event, 72)
+    def _scroll_with_wheel(self, event): return canvas_tekerlek_kaydir(self._canvas, event, 72)
     def _bind_wheel_to_children(self, widget):
         widget.bind("<MouseWheel>", self._scroll_with_wheel, add="+")
         widget.bind("<Button-4>", self._scroll_with_wheel, add="+")
         widget.bind("<Button-5>", self._scroll_with_wheel, add="+")
-        for child in widget.winfo_children():
-            self._bind_wheel_to_children(child)
+        for child in widget.winfo_children(): self._bind_wheel_to_children(child)
     def _section(self, title, theme):
         renkler = SECTION_COLORS.get(theme, SECTION_COLORS["general"])
         bolum = ctk.CTkFrame(
@@ -240,13 +230,11 @@ class Sidebar(ctk.CTkFrame):
         self._buttons.append(dugme)
         return dugme
     def _set_active(self, selected):
-        for dugme in self._buttons:
-            dugme.configure(fg_color=dugme._poyraz_colors["base"])
+        for dugme in self._buttons: dugme.configure(fg_color=dugme._poyraz_colors["base"])
         selected.configure(fg_color=selected._poyraz_colors["active"])
         self._active_button = selected
     def select_home(self):
-        for dugme in self._buttons:
-            dugme.configure(fg_color=dugme._poyraz_colors["base"])
+        for dugme in self._buttons: dugme.configure(fg_color=dugme._poyraz_colors["base"])
         self._active_button = None
     def select_item(self, item):
         for dugme in self._buttons:
@@ -256,8 +244,7 @@ class Sidebar(ctk.CTkFrame):
                 self.after_idle(lambda secili=dugme: self._bring_into_view(secili))
                 return
     def _bring_into_view(self, button):
-        if not button.winfo_exists() or not self._canvas.winfo_exists():
-            return
+        if not button.winfo_exists() or not self._canvas.winfo_exists(): return
         self._scrollregion_guncelle()
         toplam_h = max(self.scroller.winfo_reqheight(), 1)
         ust = button.winfo_rooty() - self.scroller.winfo_rooty()

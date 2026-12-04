@@ -1,3 +1,5 @@
+from ortak.arayuz import etiket, stil_entry
+from ortak.arayuz import duz_buton, kart_olustur
 """Videodan veya hazır görsellerden dataset üretme ekranı."""
 import logging
 import re
@@ -85,10 +87,8 @@ class FrameCekPaneli:
         try:
             stil = ttk.Style()
             if "clam" in stil.theme_names():
-                try:
-                    stil.theme_use("clam")
-                except Exception:
-                    pass
+                try: stil.theme_use("clam")
+                except Exception: pass
             sb_stil = "FrameCek.Vertical.TScrollbar"
             stil.configure(
                 sb_stil,
@@ -119,29 +119,17 @@ class FrameCekPaneli:
                 thickness=8,
             )
             self._progressbar_stili = pb_stil
-        except Exception:
-            pass
+        except Exception: pass
     def _kur_arayuz(self, secili_kisiler):
         self._stilleri_yapilandir()
         ana = tk.Frame(self.pencere, bg=C_BG)
         ana.pack(fill="both", expand=True, padx=10, pady=10)
         self.sol_panel_genislik = 340
         self.sol_panel_acik = True
-        self.sol_kolon = tk.Frame(
-            ana,
-            bg=C_BG,
-            width=self.sol_panel_genislik,
-        )
+        self.sol_kolon = tk.Frame(ana, bg=C_BG, width=self.sol_panel_genislik)
         self.sol_kolon.pack(side="left", fill="y", padx=(0, 10))
         self.sol_kolon.pack_propagate(False)
-        self.sol_panel = tk.Frame(
-            self.sol_kolon,
-            bg=C_CARD,
-            bd=1,
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground=C_BORDER,
-        )
+        self.sol_panel = kart_olustur(self.sol_kolon, bg=C_CARD, bd=1, border=C_BORDER)
         self.sol_panel.pack(side="top", fill="both", expand=True)
         self._kur_sol_kisi_paneli(secili_kisiler)
         self._kur_canli_dagilim_paneli()
@@ -158,8 +146,7 @@ class FrameCekPaneli:
         self._canli_ozeti_guncelle()
     def _sol_paneli_toggle(self):
         """Kişiler panelini yukarı katlar/açar; katlandığında alttaki Canlı Dağılım tüm sütunu kaplar."""
-        if not hasattr(self, "sol_govde"):
-            return
+        if not hasattr(self, "sol_govde"): return
         if self.sol_panel_acik:
             self.sol_panel_acik = False
             self.sol_govde.pack_forget()
@@ -168,12 +155,9 @@ class FrameCekPaneli:
                 self.dagilim_onizleme_kart.pack_forget()
                 self.dagilim_onizleme_kart.pack_propagate(True)
             self.sol_panel.pack(side="top", fill="x", expand=False)
-            if hasattr(self, "dagilim_onizleme_kart"):
-                self.dagilim_onizleme_kart.pack(side="top", fill="both", expand=True, pady=(8, 0))
-            if hasattr(self, "btn_kisi_ac_kapat"):
-                self.btn_kisi_ac_kapat.config(text="▼", bg="#162232", fg="#ff4d6d")
-            if hasattr(self, "sol_baslik_kutusu"):
-                self.sol_baslik_kutusu.config(bg=C_CARD_HEADER)
+            if hasattr(self, "dagilim_onizleme_kart"): self.dagilim_onizleme_kart.pack(side="top", fill="both", expand=True, pady=(8, 0))
+            if hasattr(self, "btn_kisi_ac_kapat"): self.btn_kisi_ac_kapat.config(text="▼", bg="#162232", fg="#ff4d6d")
+            if hasattr(self, "sol_baslik_kutusu"): self.sol_baslik_kutusu.config(bg=C_CARD_HEADER)
         else:
             self.sol_panel_acik = True
             self.sol_panel.pack_forget()
@@ -183,45 +167,18 @@ class FrameCekPaneli:
                 self.dagilim_onizleme_kart.pack_propagate(False)
             self.sol_panel.pack(side="top", fill="both", expand=True)
             self.sol_govde.pack(fill="both", expand=True)
-            if hasattr(self, "dagilim_onizleme_kart"):
-                self.dagilim_onizleme_kart.pack(side="top", fill="x", expand=False, pady=(8, 0))
-            if hasattr(self, "btn_kisi_ac_kapat"):
-                self.btn_kisi_ac_kapat.config(text="▲", bg="#2a0d18", fg="#fda4af")
-            if hasattr(self, "sol_baslik_kutusu"):
-                self.sol_baslik_kutusu.config(bg="#0b1726")
+            if hasattr(self, "dagilim_onizleme_kart"): self.dagilim_onizleme_kart.pack(side="top", fill="x", expand=False, pady=(8, 0))
+            if hasattr(self, "btn_kisi_ac_kapat"): self.btn_kisi_ac_kapat.config(text="▲", bg="#2a0d18", fg="#fda4af")
+            if hasattr(self, "sol_baslik_kutusu"): self.sol_baslik_kutusu.config(bg="#0b1726")
     def _kur_canli_dagilim_paneli(self):
         """Sol sütunun alt kısmında yer alan Canlı Dağılım Önizlemesi kartını kurar."""
-        self.dagilim_onizleme_kart = tk.Frame(
-            self.sol_kolon,
-            bg=C_CARD,
-            bd=1,
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground=C_BORDER,
-            height=210,
-        )
+        self.dagilim_onizleme_kart = kart_olustur(self.sol_kolon, bg=C_CARD, bd=1, border=C_BORDER, height=210)
         self.dagilim_onizleme_kart.pack(side="top", fill="x", expand=False, pady=(8, 0))
         self.dagilim_onizleme_kart.pack_propagate(False)
         baslik = tk.Frame(self.dagilim_onizleme_kart, bg=C_CARD_HEADER, padx=10, pady=7)
         baslik.pack(fill="x")
-        tk.Label(
-            baslik,
-            text="📊 Canlı Dağılım Önizlemesi",
-            bg=C_CARD_HEADER,
-            fg=C_CYAN,
-            font=("Segoe UI", 9, "bold"),
-        ).pack(side="left")
-        self.dagilim_toplam_badge = tk.Label(
-            baslik,
-            text="0 kare",
-            bg=C_CYAN_BG,
-            fg=C_CYAN,
-            font=("Segoe UI", 8, "bold"),
-            padx=7,
-            pady=1,
-            highlightthickness=1,
-            highlightbackground=C_BORDER_ACTIVE,
-        )
+        etiket(baslik, "📊 Canlı Dağılım Önizlemesi", bg=C_CARD_HEADER, fg=C_CYAN, font=("Segoe UI", 9, "bold")).pack(side="left")
+        self.dagilim_toplam_badge = etiket(baslik, "0 kare", bg=C_CYAN_BG, fg=C_CYAN, font=("Segoe UI", 8, "bold"), padx=7, pady=1, highlightthickness=1, highlightbackground=C_BORDER_ACTIVE)
         self.dagilim_toplam_badge.pack(side="right")
         self.dagilim_split_bar = tk.Frame(self.dagilim_onizleme_kart, bg="#06101c", padx=10, pady=5)
         self.dagilim_split_bar.pack(fill="x")
@@ -256,35 +213,17 @@ class FrameCekPaneli:
         tuval_tekerlek_bagla(self.dagilim_canvas, adim_piksel=45)
     def _canli_dagilim_paneli_guncelle(self, secili_kisiler, toplam_frame, tr_sayi, va_sayi, te_sayi):
         """Sol sütundaki Canlı Dağılım Önizlemesi kartını anlık olarak yeniler."""
-        if not hasattr(self, "dagilim_icerik") or not self.dagilim_icerik.winfo_exists():
-            return
+        if not hasattr(self, "dagilim_icerik") or not self.dagilim_icerik.winfo_exists(): return
         self.dagilim_toplam_badge.configure(text=f"~{toplam_frame:,} kare" if toplam_frame > 0 else "0 kare")
         self.lbl_dag_tr.configure(text=f"Train: ~{tr_sayi:,}")
         self.lbl_dag_va.configure(text=f"Val: ~{va_sayi:,}")
         self.lbl_dag_te.configure(text=f"Test: ~{te_sayi:,}")
-        for w in self.dagilim_icerik.winfo_children():
-            w.destroy()
+        for w in self.dagilim_icerik.winfo_children(): w.destroy()
         if toplam_frame <= 0:
-            tk.Label(
-                self.dagilim_icerik,
-                text="Video veya frame eklendiğinde\ndağılım burada canlı görünür.",
-                bg=C_CARD,
-                fg=C_TEXT_DIM,
-                font=("Segoe UI", 8),
-                justify="center",
-                pady=18,
-            ).pack(fill="x")
+            etiket(self.dagilim_icerik, "Video veya frame eklendiğinde\ndağılım burada canlı görünür.", bg=C_CARD, fg=C_TEXT_DIM, font=("Segoe UI", 8), justify="center", pady=18).pack(fill="x")
             return
         if not secili_kisiler:
-            tk.Label(
-                self.dagilim_icerik,
-                text="⚠ Dağılımı görmek için yukarıdan\nen az bir kişi (veya Varsayılan) seçin.",
-                bg=C_CARD,
-                fg="#fbbf24",
-                font=("Segoe UI", 8, "bold"),
-                justify="center",
-                pady=18,
-            ).pack(fill="x")
+            etiket(self.dagilim_icerik, "⚠ Dağılımı görmek için yukarıdan\nen az bir kişi (veya Varsayılan) seçin.", bg=C_CARD, fg="#fbbf24", font=("Segoe UI", 8, "bold"), justify="center", pady=18).pack(fill="x")
             return
         if "Varsayılan" in secili_kisiler:
             paylar = [
@@ -296,8 +235,7 @@ class FrameCekPaneli:
                 )
             ]
         else:
-            if self.mod.get() == "hazir":
-                video_planlari = [("hazir", self.hazir_split, toplam_frame)]
+            if self.mod.get() == "hazir": video_planlari = [("hazir", self.hazir_split, toplam_frame)]
             else:
                 video_planlari = [
                     (v, self.video_splitleri.get(v, SPLIT_TRAIN), self._video_frame_sayisi_al(v))
@@ -306,8 +244,7 @@ class FrameCekPaneli:
             kisi_split_map = {k: {"train": 0, "val": 0, "test": 0} for k in secili_kisiler}
             for _yol, hedefler in video_hedeflerini_planla(video_planlari, secili_kisiler, self.kisiler):
                 for hedef_kisi, adet, split_adi in hedefler:
-                    if hedef_kisi in kisi_split_map and split_adi in kisi_split_map[hedef_kisi]:
-                        kisi_split_map[hedef_kisi][split_adi] += adet
+                    if hedef_kisi in kisi_split_map and split_adi in kisi_split_map[hedef_kisi]: kisi_split_map[hedef_kisi][split_adi] += adet
             kotalar = kisi_kotalari_hesapla(toplam_frame, secili_kisiler, self.kisiler)
             paylar = []
             for kisi in secili_kisiler:
@@ -315,32 +252,12 @@ class FrameCekPaneli:
                 yuzde = (kota / toplam_frame * 100.0) if toplam_frame > 0 else 0.0
                 paylar.append((kisi, kota, yuzde, kisi_split_map.get(kisi, {"train": 0, "val": 0, "test": 0})))
         for kisi_ad, kota, yuzde, sp_dagilim in paylar:
-            satir = tk.Frame(
-                self.dagilim_icerik,
-                bg="#0a1628",
-                highlightthickness=1,
-                highlightbackground="#152942",
-                padx=8,
-                pady=5,
-            )
+            satir = kart_olustur(self.dagilim_icerik, bg="#0a1628", border="#152942", padx=8, pady=5)
             satir.pack(fill="x", padx=2, pady=2)
             ust = tk.Frame(satir, bg="#0a1628")
             ust.pack(fill="x")
-            tk.Label(
-                ust,
-                text=kisi_ad,
-                bg="#0a1628",
-                fg=C_TEXT,
-                font=("Segoe UI", 8, "bold"),
-                anchor="w",
-            ).pack(side="left", fill="x", expand=True)
-            tk.Label(
-                ust,
-                text=f"~{kota:,}  (%{yuzde:.0f})",
-                bg="#0a1628",
-                fg=C_TEST if yuzde > 0 else C_TEXT_DIM,
-                font=("Consolas", 8, "bold"),
-            ).pack(side="right")
+            etiket(ust, kisi_ad, bg="#0a1628", fg=C_TEXT, font=("Segoe UI", 8, "bold"), anchor="w").pack(side="left", fill="x", expand=True)
+            etiket(ust, f"~{kota:,}  (%{yuzde:.0f})", bg="#0a1628", fg=C_TEST if yuzde > 0 else C_TEXT_DIM, font=("Consolas", 8, "bold")).pack(side="right")
             bar_bg = tk.Frame(satir, bg="#040b15", height=5)
             bar_bg.pack(fill="x", pady=(4, 0))
             bar_bg.pack_propagate(False)
@@ -349,8 +266,7 @@ class FrameCekPaneli:
                 cur_x = 0.0
                 for sp_key, sp_renk in (("train", C_TRAIN), ("val", C_VAL), ("test", C_TEST)):
                     adet = sp_dagilim.get(sp_key, 0)
-                    if adet <= 0:
-                        continue
+                    if adet <= 0: continue
                     seg_w = adet / kisi_top
                     tk.Frame(bar_bg, bg=sp_renk).place(
                         relx=cur_x, rely=0, relwidth=seg_w, relheight=1.0
@@ -368,70 +284,26 @@ class FrameCekPaneli:
         sol_baslik_grp = tk.Frame(self.sol_baslik_kutusu, bg=C_CARD_HEADER)
         sol_baslik_grp.pack(side="left")
         sol_baslik_grp.bind("<Button-1>", lambda _e: self._sol_paneli_toggle())
-        lbl_icon = tk.Label(
-            sol_baslik_grp,
-            text="👥",
-            bg=C_CARD_HEADER,
-            fg="#fda4af",
-            font=("Segoe UI", 10),
-            cursor="hand2",
-        )
+        lbl_icon = etiket(sol_baslik_grp, "👥", bg=C_CARD_HEADER, fg="#fda4af", font=("Segoe UI", 10), cursor="hand2")
         lbl_icon.pack(side="left", padx=(0, 5))
         lbl_icon.bind("<Button-1>", lambda _e: self._sol_paneli_toggle())
-        lbl_panel_baslik = tk.Label(
-            sol_baslik_grp,
-            text="Kişiler & Dağılım",
-            bg=C_CARD_HEADER,
-            fg=C_TEXT,
-            font=("Segoe UI", 9, "bold"),
-            cursor="hand2",
-        )
+        lbl_panel_baslik = etiket(sol_baslik_grp, "Kişiler & Dağılım", bg=C_CARD_HEADER, fg=C_TEXT, font=("Segoe UI", 9, "bold"), cursor="hand2")
         lbl_panel_baslik.pack(side="left")
         lbl_panel_baslik.bind("<Button-1>", lambda _e: self._sol_paneli_toggle())
         sag_baslik_grp = tk.Frame(self.sol_baslik_kutusu, bg=C_CARD_HEADER)
         sag_baslik_grp.pack(side="right", padx=(6, 0))
-        self.btn_kisi_ac_kapat = tk.Label(
-            sag_baslik_grp,
-            text="▲",
-            bg="#2a0d18",
-            fg="#fda4af",
-            font=("Segoe UI", 9, "bold"),
-            padx=7,
-            pady=2,
-            bd=1,
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground="#be123c",
-            cursor="hand2",
-        )
+        self.btn_kisi_ac_kapat = etiket(sag_baslik_grp, "▲", bg="#2a0d18", fg="#fda4af", font=("Segoe UI", 9, "bold"), padx=7, pady=2, bd=1, relief="flat", highlightthickness=1, highlightbackground="#be123c", cursor="hand2")
         self.btn_kisi_ac_kapat.pack(side="right", padx=(6, 0))
         self.btn_kisi_ac_kapat.bind("<Button-1>", lambda _e: self._sol_paneli_toggle())
         def _btn_enter(_e):
-            if not self.sol_panel_acik:
-                self.btn_kisi_ac_kapat.config(bg="#1f3148", highlightbackground="#ff4d6d")
-            else:
-                self.btn_kisi_ac_kapat.config(bg="#3d1423", highlightbackground="#f43f5e")
+            if not self.sol_panel_acik: self.btn_kisi_ac_kapat.config(bg="#1f3148", highlightbackground="#ff4d6d")
+            else: self.btn_kisi_ac_kapat.config(bg="#3d1423", highlightbackground="#f43f5e")
         def _btn_leave(_e):
-            if not self.sol_panel_acik:
-                self.btn_kisi_ac_kapat.config(bg="#162232", highlightbackground="#243b55")
-            else:
-                self.btn_kisi_ac_kapat.config(bg="#2a0d18", highlightbackground="#be123c")
+            if not self.sol_panel_acik: self.btn_kisi_ac_kapat.config(bg="#162232", highlightbackground="#243b55")
+            else: self.btn_kisi_ac_kapat.config(bg="#2a0d18", highlightbackground="#be123c")
         self.btn_kisi_ac_kapat.bind("<Enter>", _btn_enter)
         self.btn_kisi_ac_kapat.bind("<Leave>", _btn_leave)
-        self.kisi_sayac_badge = tk.Label(
-            sag_baslik_grp,
-            text="0 / 11 Seçili",
-            bg="#141c28",
-            fg="#94a3b8",
-            font=("Segoe UI", 9, "bold"),
-            padx=8,
-            pady=2,
-            bd=1,
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground="#1e293b",
-            cursor="hand2",
-        )
+        self.kisi_sayac_badge = etiket(sag_baslik_grp, "0 / 11 Seçili", bg="#141c28", fg="#94a3b8", font=("Segoe UI", 9, "bold"), padx=8, pady=2, bd=1, relief="flat", highlightthickness=1, highlightbackground="#1e293b", cursor="hand2")
         self.kisi_sayac_badge.pack(side="right")
         self.kisi_sayac_badge.bind("<Button-1>", lambda _e: self._sol_paneli_toggle())
         self.sol_govde = tk.Frame(self.sol_panel, bg=C_CARD)
@@ -479,30 +351,15 @@ class FrameCekPaneli:
         tuval_tekerlek_bagla(self.kisi_canvas, adim_piksel=50)
         self._kisi_karti_ekle("Varsayılan", baslangic_aktif=False)
         for kisi in sorted(self.kisiler):
-            if kisi == "Varsayılan":
-                continue
+            if kisi == "Varsayılan": continue
             aktif = False
-            if isinstance(secili_kisiler, dict):
-                aktif = bool(secili_kisiler.get(kisi, 0))
-            elif isinstance(secili_kisiler, list):
-                aktif = kisi in secili_kisiler
+            if isinstance(secili_kisiler, dict): aktif = bool(secili_kisiler.get(kisi, 0))
+            elif isinstance(secili_kisiler, list): aktif = kisi in secili_kisiler
             self._kisi_karti_ekle(kisi, aktif)
         ekle_kutusu = tk.Frame(self.sol_govde, bg=C_CARD_HEADER, padx=8, pady=10)
         ekle_kutusu.pack(fill="x", side="bottom")
         self.yeni_kisi_var = tk.StringVar()
-        giris = tk.Entry(
-            ekle_kutusu,
-            textvariable=self.yeni_kisi_var,
-            bg="#0d1c30",
-            fg=C_TEXT,
-            insertbackground="white",
-            relief="flat",
-            font=("Segoe UI", 9),
-            bd=1,
-            highlightthickness=1,
-            highlightbackground=C_BORDER,
-            highlightcolor=C_PRIMARY,
-        )
+        giris = stil_entry(ekle_kutusu, textvariable=self.yeni_kisi_var, bg="#0d1c30", fg=C_TEXT, insertbackground="white", font=("Segoe UI", 9), bd=1, highlightbackground=C_BORDER, highlightcolor=C_PRIMARY)
         giris.pack(side="left", fill="x", expand=True, padx=(0, 6), ipady=5)
         giris.bind("<Return>", self._kisi_ekle)
         self._dugme_olustur(
@@ -518,25 +375,14 @@ class FrameCekPaneli:
     def _kisi_karti_ekle(self, kisi, baslangic_aktif=False):
         var = tk.IntVar(value=1 if baslangic_aktif else 0)
         self.kisi_vars[kisi] = var
-        if baslangic_aktif and kisi not in self.kisi_sirasi:
-            self.kisi_sirasi.append(kisi)
+        if baslangic_aktif and kisi not in self.kisi_sirasi: self.kisi_sirasi.append(kisi)
         BG_PASIF = "#081322"
         BG_PASIF_HOVER = "#101e30"
         BG_AKTIF = "#1f0914"
         BG_AKTIF_HOVER = "#2a0d1c"
         BORDER_PASIF = "#172b42"
         BORDER_AKTIF = "#be123c"
-        kart = tk.Frame(
-            self.kisi_icerik,
-            bg=BG_AKTIF if var.get() else BG_PASIF,
-            bd=1,
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground=BORDER_AKTIF if var.get() else BORDER_PASIF,
-            padx=10,
-            pady=8,
-            cursor="hand2",
-        )
+        kart = kart_olustur(self.kisi_icerik, bg=BG_AKTIF if var.get() else BG_PASIF, bd=1, border=BORDER_AKTIF if var.get() else BORDER_PASIF, padx=10, pady=8, cursor="hand2")
         kart.pack(fill="x", pady=3)
         anim_data = {"anim_id": None, "t": 1.0 if var.get() else 0.0, "is_hover": False}
         def _tiklandi():
@@ -569,50 +415,24 @@ class FrameCekPaneli:
                 border_c = "#475569" if anim_data["is_hover"] else "#253a52"
                 chk_canvas.create_rectangle(1, 1, 20, 20, outline=border_c, fill="#040b15", width=1.5)
         _ciz_chk(1.0)
-        isim_lbl = tk.Label(
-            kart,
-            text=kisi,
-            bg=BG_AKTIF if var.get() else BG_PASIF,
-            fg=C_TEXT if var.get() else C_TEXT_MUTED,
-            font=("Segoe UI", 10, "bold" if var.get() else "normal"),
-            anchor="w",
-            cursor="hand2",
-        )
+        isim_lbl = etiket(kart, kisi, bg=BG_AKTIF if var.get() else BG_PASIF, fg=C_TEXT if var.get() else C_TEXT_MUTED, font=("Segoe UI", 10, "bold" if var.get() else "normal"), anchor="w", cursor="hand2")
         isim_lbl.pack(side="left", fill="x", expand=True)
         isim_lbl.bind("<Button-1>", lambda _e: _tiklandi())
-        pay_lbl = tk.Label(
-            kart,
-            text="",
-            bg=BG_AKTIF if var.get() else BG_PASIF,
-            fg=C_CYAN if var.get() else C_TEXT_DIM,
-            font=("Segoe UI", 8, "bold"),
-            cursor="hand2",
-        )
+        pay_lbl = etiket(kart, "", bg=BG_AKTIF if var.get() else BG_PASIF, fg=C_CYAN if var.get() else C_TEXT_DIM, font=("Segoe UI", 8, "bold"), cursor="hand2")
         pay_lbl.pack(side="left", padx=(4, 8))
         pay_lbl.bind("<Button-1>", lambda _e: _tiklandi())
         if kisi != "Varsayılan":
-            sil_btn = tk.Label(
-                kart,
-                text="✕",
-                bg=BG_AKTIF if var.get() else BG_PASIF,
-                fg="#64748b",
-                font=("Segoe UI", 10, "bold"),
-                cursor="hand2",
-                padx=6,
-                pady=2,
-            )
+            sil_btn = etiket(kart, "✕", bg=BG_AKTIF if var.get() else BG_PASIF, fg="#64748b", font=("Segoe UI", 10, "bold"), cursor="hand2", padx=6, pady=2)
             sil_btn.pack(side="right")
             sil_btn.bind("<Enter>", lambda _e: sil_btn.configure(fg=C_DANGER))
             sil_btn.bind("<Leave>", lambda _e: sil_btn.configure(fg="#64748b"))
             sil_btn.bind("<Button-1>", lambda _e, k=kisi: self._tek_kisi_sil(k))
-        else:
-            sil_btn = None
+        else: sil_btn = None
         def _uygula_renk(target_bg):
             kart.configure(bg=target_bg)
             isim_lbl.configure(bg=target_bg)
             pay_lbl.configure(bg=target_bg)
-            if sil_btn is not None:
-                sil_btn.configure(bg=target_bg)
+            if sil_btn is not None: sil_btn.configure(bg=target_bg)
             _ciz_chk(anim_data["t"])
         def _on_enter(_e):
             anim_data["is_hover"] = True
@@ -639,8 +459,7 @@ class FrameCekPaneli:
             "pay": pay_lbl,
         }
         def _animasyon_adim():
-            if not kart.winfo_exists():
-                return
+            if not kart.winfo_exists(): return
             hedef_t = 1.0 if var.get() else 0.0
             diff = hedef_t - anim_data["t"]
             if abs(diff) <= 0.15:
@@ -655,15 +474,11 @@ class FrameCekPaneli:
             aktif = bool(var.get())
             if kisi == "Varsayılan" and aktif:
                 for k, v in self.kisi_vars.items():
-                    if k != "Varsayılan" and v.get():
-                        v.set(0)
+                    if k != "Varsayılan" and v.get(): v.set(0)
             elif kisi != "Varsayılan" and aktif:
-                if "Varsayılan" in self.kisi_vars and self.kisi_vars["Varsayılan"].get():
-                    self.kisi_vars["Varsayılan"].set(0)
-            if aktif and kisi not in self.kisi_sirasi:
-                self.kisi_sirasi.append(kisi)
-            elif not aktif and kisi in self.kisi_sirasi:
-                self.kisi_sirasi.remove(kisi)
+                if "Varsayılan" in self.kisi_vars and self.kisi_vars["Varsayılan"].get(): self.kisi_vars["Varsayılan"].set(0)
+            if aktif and kisi not in self.kisi_sirasi: self.kisi_sirasi.append(kisi)
+            elif not aktif and kisi in self.kisi_sirasi: self.kisi_sirasi.remove(kisi)
             target_bg = (BG_AKTIF_HOVER if anim_data["is_hover"] else BG_AKTIF) if aktif else (BG_PASIF_HOVER if anim_data["is_hover"] else BG_PASIF)
             target_border = (BORDER_AKTIF if not anim_data["is_hover"] else "#e11d48") if aktif else (BORDER_PASIF if not anim_data["is_hover"] else "#223d5e")
             kart.configure(bg=target_bg, highlightbackground=target_border)
@@ -673,13 +488,10 @@ class FrameCekPaneli:
                 font=("Segoe UI", 10, "bold" if aktif else "normal"),
             )
             pay_lbl.configure(bg=target_bg)
-            if sil_btn is not None:
-                sil_btn.configure(bg=target_bg)
+            if sil_btn is not None: sil_btn.configure(bg=target_bg)
             if anim_data["anim_id"]:
-                try:
-                    self.pencere.after_cancel(anim_data["anim_id"])
-                except Exception:
-                    pass
+                try: self.pencere.after_cancel(anim_data["anim_id"])
+                except Exception: pass
             anim_data["anim_id"] = self.pencere.after(10, _animasyon_adim)
             self._kisi_sayacini_guncelle()
             self._canli_ozeti_guncelle()
@@ -709,18 +521,14 @@ class FrameCekPaneli:
     def _tum_kisileri_sec(self, deger):
         """Tümünü seç dendiğinde 'Varsayılan' hariç tüm 11 kişiyi seçer."""
         if deger:
-            if "Varsayılan" in self.kisi_vars:
-                self.kisi_vars["Varsayılan"].set(0)
+            if "Varsayılan" in self.kisi_vars: self.kisi_vars["Varsayılan"].set(0)
             for k, var in self.kisi_vars.items():
-                if k != "Varsayılan":
-                    var.set(1)
+                if k != "Varsayılan": var.set(1)
         else:
-            for var in self.kisi_vars.values():
-                var.set(0)
+            for var in self.kisi_vars.values(): var.set(0)
     def _kisi_ekle(self, _event=None):
         isim = " ".join(self.yeni_kisi_var.get().split())
-        if not isim or any(isim.casefold() == k.casefold() for k in self.kisiler):
-            return
+        if not isim or any(isim.casefold() == k.casefold() for k in self.kisiler): return
         self.kisiler[isim] = 1.0
         kisileri_kaydet(self.kisiler)
         self._kisi_karti_ekle(isim, baslangic_aktif=True)
@@ -735,8 +543,7 @@ class FrameCekPaneli:
             return
         self.kisiler.pop(kisi, None)
         self.kisi_vars.pop(kisi, None)
-        if kisi in self.kisi_sirasi:
-            self.kisi_sirasi.remove(kisi)
+        if kisi in self.kisi_sirasi: self.kisi_sirasi.remove(kisi)
         if kisi in self.kisi_kartlari:
             self.kisi_kartlari[kisi]["kart"].destroy()
             self.kisi_kartlari.pop(kisi)
@@ -748,16 +555,7 @@ class FrameCekPaneli:
         self.kaynak_karti.pack(side="top", fill="both", expand=True, pady=(0, 6))
         ust_cubuk = tk.Frame(self.kaynak_karti, bg=C_CARD, padx=12, pady=6)
         ust_cubuk.pack(side="top", fill="x")
-        tip_frame = tk.Frame(
-            ust_cubuk,
-            bg="#061220",
-            bd=1,
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground="#253a52",
-            padx=2,
-            pady=2,
-        )
+        tip_frame = kart_olustur(ust_cubuk, bg="#061220", bd=1, border="#253a52", padx=2, pady=2)
         tip_frame.pack(side="left")
         self.mod_butonlari = {}
         mod_tanimlari = [
@@ -765,26 +563,15 @@ class FrameCekPaneli:
             ("hazir", "🖼️ Frame"),
         ]
         for mod_kodu, baslik in mod_tanimlari:
-            btn = tk.Label(
-                tip_frame,
-                text=baslik,
-                bg=C_PRIMARY if self.mod.get() == mod_kodu else "#061220",
-                fg="#ffffff" if self.mod.get() == mod_kodu else C_TEXT_MUTED,
-                font=("Segoe UI", 9, "bold"),
-                cursor="hand2",
-                padx=10,
-                pady=4,
-            )
+            btn = etiket(tip_frame, baslik, bg=C_PRIMARY if self.mod.get() == mod_kodu else "#061220", fg="#ffffff" if self.mod.get() == mod_kodu else C_TEXT_MUTED, font=("Segoe UI", 9, "bold"), cursor="hand2", padx=10, pady=4)
             btn.pack(side="left")
             def _mod_sec(k=mod_kodu):
                 self.mod.set(k)
                 self._mod_butonlarini_guncelle()
                 self._kaynak_alanini_yenile()
                 self._canli_ozeti_guncelle()
-                if k == "video":
-                    self._video_sec()
-                elif k == "hazir":
-                    self._hazir_sec()
+                if k == "video": self._video_sec()
+                elif k == "hazir": self._hazir_sec()
             btn.bind("<Button-1>", lambda _e, k=mod_kodu: _mod_sec(k))
             self.mod_butonlari[mod_kodu] = btn
         self.btn_kaynak_ekle = self._dugme_olustur(
@@ -822,8 +609,7 @@ class FrameCekPaneli:
         self.kaynak_canvas.configure(yscrollcommand=self.kaynak_kaydirma.set)
         self.kaynak_canvas.pack(side="left", fill="both", expand=True)
         self.kaynak_kaydirma.pack(side="right", fill="y")
-        def _on_kaynak_configure(e):
-            self.kaynak_canvas.itemconfigure(self.kaynak_canvas_window, width=e.width)
+        def _on_kaynak_configure(e): self.kaynak_canvas.itemconfigure(self.kaynak_canvas_window, width=e.width)
         self.kaynak_liste_kapsayici.bind(
             "<Configure>",
             lambda _e: self.kaynak_canvas.configure(scrollregion=self.kaynak_canvas.bbox("all")),
@@ -831,10 +617,8 @@ class FrameCekPaneli:
         self.kaynak_canvas.bind("<Configure>", _on_kaynak_configure)
         tuval_tekerlek_bagla(self.kaynak_canvas, adim_piksel=50)
     def _hizli_kaynak_ekle_tiklandi(self):
-        if self.mod.get() == "hazir":
-            self._hazir_sec()
-        else:
-            self._video_sec()
+        if self.mod.get() == "hazir": self._hazir_sec()
+        else: self._video_sec()
     def _mod_butonlarini_guncelle(self):
         secili = self.mod.get()
         for k, btn in getattr(self, "mod_butonlari", {}).items():
@@ -844,10 +628,8 @@ class FrameCekPaneli:
                 fg="#ffffff" if aktif else C_TEXT_MUTED,
             )
         if hasattr(self, "btn_kaynak_ekle"):
-            if secili == "hazir":
-                self.btn_kaynak_ekle.configure(text="📂 Frame Klasörü Seç")
-            else:
-                self.btn_kaynak_ekle.configure(text="+ Video Ekle")
+            if secili == "hazir": self.btn_kaynak_ekle.configure(text="📂 Frame Klasörü Seç")
+            else: self.btn_kaynak_ekle.configure(text="+ Video Ekle")
     def _split_butonlari_ekle(self, parent_kart, mevcut_split, on_secim, side="left"):
         """Kaynak kartı içine TRAIN / VAL / TEST seçim butonlarını ekler (yerinde renk günceller, ekranı yenilemez)."""
         split_frame = tk.Frame(parent_kart, bg=C_CARD_ALT)
@@ -868,16 +650,7 @@ class FrameCekPaneli:
             on_secim(hedef_split)
         for split_kodu, split_adi, split_renk in split_tanimlari:
             secili_mi = (mevcut_split == split_kodu)
-            btn = tk.Label(
-                split_frame,
-                text=split_adi,
-                bg=split_renk if secili_mi else "#181f2a",
-                fg=C_BG if secili_mi else C_TEXT_MUTED,
-                font=("Segoe UI", 9, "bold"),
-                cursor="hand2",
-                padx=10,
-                pady=4,
-            )
+            btn = etiket(split_frame, split_adi, bg=split_renk if secili_mi else "#181f2a", fg=C_BG if secili_mi else C_TEXT_MUTED, font=("Segoe UI", 9, "bold"), cursor="hand2", padx=10, pady=4)
             btn.pack(side="left", padx=2)
             btn.bind("<Button-1>", lambda _e, s=split_kodu: _sec(s))
             butonlar.append((split_kodu, split_renk, btn))
@@ -890,27 +663,21 @@ class FrameCekPaneli:
         govde_temiz = re.sub(r"[\*\?:\"\\/<>\|]", "", govde_temiz)
         govde_temiz = re.sub(r"\s+", " ", govde_temiz).strip()
         govde_temiz = re.sub(r"[\s\.\-_]+$", "", govde_temiz).strip()
-        if not govde_temiz:
-            govde_temiz = govde
+        if not govde_temiz: govde_temiz = govde
         temiz_tam = f"{govde_temiz}{uzanti}"
-        if len(temiz_tam) <= max_karakter:
-            return temiz_tam
+        if len(temiz_tam) <= max_karakter: return temiz_tam
         kalan = max_karakter - len(uzanti) - 3
-        if kalan <= 10:
-            return f"{govde_temiz[:max(5, max_karakter - 3)]}...{uzanti}"
+        if kalan <= 10: return f"{govde_temiz[:max(5, max_karakter - 3)]}...{uzanti}"
         sol = int(kalan * 0.70)
         sag = kalan - sol
-        if sag > 0:
-            return f"{govde_temiz[:sol]}...{govde_temiz[-sag:]}{uzanti}"
-        else:
-            return f"{govde_temiz[:sol]}...{uzanti}"
+        if sag > 0: return f"{govde_temiz[:sol]}...{govde_temiz[-sag:]}{uzanti}"
+        else: return f"{govde_temiz[:sol]}...{uzanti}"
     @staticmethod
     def _ad_hover_bagla(label, tam_ad):
         """Uzun video isimlerinde fare üzerine gelindiğinde tam adı gösteren mini tooltip."""
         tip_ref = [None]
         def _goster(_e):
-            if tip_ref[0] or not label.winfo_exists():
-                return
+            if tip_ref[0] or not label.winfo_exists(): return
             try:
                 x = label.winfo_rootx() + 10
                 y = label.winfo_rooty() + label.winfo_height() + 4
@@ -918,73 +685,29 @@ class FrameCekPaneli:
                 tw.wm_overrideredirect(True)
                 tw.wm_geometry(f"+{x}+{y}")
                 tw.attributes("-topmost", True)
-                box = tk.Frame(
-                    tw,
-                    bg="#0f172a",
-                    bd=1,
-                    relief="solid",
-                    highlightthickness=1,
-                    highlightbackground="#38bdf8",
-                )
+                box = kart_olustur(tw, bg="#0f172a", bd=1, relief="solid", border="#38bdf8")
                 box.pack()
-                tk.Label(
-                    box,
-                    text=tam_ad,
-                    bg="#0f172a",
-                    fg="#f8fafc",
-                    font=("Segoe UI", 9, "bold"),
-                    padx=10,
-                    pady=5,
-                ).pack()
+                etiket(box, tam_ad, bg="#0f172a", fg="#f8fafc", font=("Segoe UI", 9, "bold"), padx=10, pady=5).pack()
                 tip_ref[0] = tw
-            except Exception:
-                pass
+            except Exception: pass
         def _gizle(_e):
             if tip_ref[0]:
-                try:
-                    tip_ref[0].destroy()
-                except Exception:
-                    pass
+                try: tip_ref[0].destroy()
+                except Exception: pass
                 tip_ref[0] = None
         label.bind("<Enter>", _goster)
         label.bind("<Leave>", _gizle)
     def _kaynak_alanini_yenile(self):
-        for oge in self.kaynak_liste_kapsayici.winfo_children():
-            oge.destroy()
+        for oge in self.kaynak_liste_kapsayici.winfo_children(): oge.destroy()
         if self.mod.get() == "hazir":
             adet = len(self.hazir_yollari)
-            if hasattr(self, "kaynak_sayac_lbl"):
-                self.kaynak_sayac_lbl.configure(text=f"{adet:,} görsel bulundu" if adet else "Klasör seçilmedi")
+            if hasattr(self, "kaynak_sayac_lbl"): self.kaynak_sayac_lbl.configure(text=f"{adet:,} görsel bulundu" if adet else "Klasör seçilmedi")
             if adet:
                 self.tumunu_temizle_btn.pack(side="right")
-                kutu = tk.Frame(
-                    self.kaynak_liste_kapsayici,
-                    bg=C_CARD_ALT,
-                    bd=1,
-                    relief="flat",
-                    highlightthickness=1,
-                    highlightbackground=C_BORDER,
-                    padx=14,
-                    pady=16,
-                )
+                kutu = kart_olustur(self.kaynak_liste_kapsayici, bg=C_CARD_ALT, bd=1, border=C_BORDER, padx=14, pady=16)
                 kutu.pack(fill="x", pady=4)
-                tk.Label(
-                    kutu,
-                    text=f"✓  Seçilen klasörde toplam {adet:,} adet görsel işlenmeye hazır.",
-                    bg=C_CARD_ALT,
-                    fg=C_TEXT,
-                    font=("Segoe UI", 10, "bold"),
-                ).pack(side="left", fill="x", expand=True)
-                degistir_btn = tk.Label(
-                    kutu,
-                    text="📂 Klasörü Değiştir",
-                    bg="#162e45",
-                    fg="#38bdf8",
-                    font=("Segoe UI", 9, "bold"),
-                    cursor="hand2",
-                    padx=10,
-                    pady=5,
-                )
+                etiket(kutu, f"✓  Seçilen klasörde toplam {adet:,} adet görsel işlenmeye hazır.", bg=C_CARD_ALT, fg=C_TEXT, font=("Segoe UI", 10, "bold")).pack(side="left", fill="x", expand=True)
+                degistir_btn = etiket(kutu, "📂 Klasörü Değiştir", bg="#162e45", fg="#38bdf8", font=("Segoe UI", 9, "bold"), cursor="hand2", padx=10, pady=5)
                 degistir_btn.pack(side="left", padx=8)
                 degistir_btn.bind("<Button-1>", lambda _e: self._hazir_sec())
                 self._split_butonlari_ekle(
@@ -1022,40 +745,14 @@ class FrameCekPaneli:
             return
         self.tumunu_temizle_btn.pack(side="right")
         for yol in self.video_yollari:
-            kart = tk.Frame(
-                self.kaynak_liste_kapsayici,
-                bg=C_CARD_ALT,
-                bd=1,
-                relief="flat",
-                highlightthickness=1,
-                highlightbackground=C_BORDER,
-                padx=14,
-                pady=11,
-            )
+            kart = kart_olustur(self.kaynak_liste_kapsayici, bg=C_CARD_ALT, bd=1, border=C_BORDER, padx=14, pady=11)
             kart.pack(fill="x", pady=4)
-            sil_btn = tk.Label(
-                kart,
-                text="✕",
-                bg=C_CARD_ALT,
-                fg=C_TEXT_DIM,
-                font=("Segoe UI", 11, "bold"),
-                cursor="hand2",
-                padx=8,
-            )
+            sil_btn = etiket(kart, "✕", bg=C_CARD_ALT, fg=C_TEXT_DIM, font=("Segoe UI", 11, "bold"), cursor="hand2", padx=8)
             sil_btn.pack(side="right")
             sil_btn.bind("<Enter>", lambda _e, w=sil_btn: w.configure(fg=C_DANGER))
             sil_btn.bind("<Leave>", lambda _e, w=sil_btn: w.configure(fg=C_TEXT_DIM))
             sil_btn.bind("<Button-1>", lambda _e, y=yol: self._video_sil(y))
-            kirp_btn = tk.Label(
-                kart,
-                text="✂ Kırp",
-                bg="#2a1420",
-                fg="#fca5a5",
-                font=("Segoe UI", 9, "bold"),
-                cursor="hand2",
-                padx=11,
-                pady=5,
-            )
+            kirp_btn = etiket(kart, "✂ Kırp", bg="#2a1420", fg="#fca5a5", font=("Segoe UI", 9, "bold"), cursor="hand2", padx=11, pady=5)
             kirp_btn.pack(side="right", padx=(4, 6))
             kirp_btn.bind(
                 "<Button-1>",
@@ -1069,59 +766,19 @@ class FrameCekPaneli:
                 side="right",
             )
             kare = self._video_frame_sayisi_al(yol)
-            kare_lbl = tk.Label(
-                kart,
-                text=f"~{kare:,} frame",
-                bg="#260b14",
-                fg=C_CYAN,
-                font=("Segoe UI", 9, "bold"),
-                padx=8,
-                pady=4,
-            )
+            kare_lbl = etiket(kart, f"~{kare:,} frame", bg="#260b14", fg=C_CYAN, font=("Segoe UI", 9, "bold"), padx=8, pady=4)
             kare_lbl.pack(side="right", padx=(6, 12))
-            if not hasattr(self, "_video_kare_rozetleri"):
-                self._video_kare_rozetleri = {}
+            if not hasattr(self, "_video_kare_rozetleri"): self._video_kare_rozetleri = {}
             self._video_kare_rozetleri[yol] = kare_lbl
-            tk.Label(
-                kart,
-                text="🎬",
-                bg=C_CARD_ALT,
-                fg=C_PRIMARY_HOVER,
-                font=("Segoe UI", 13),
-            ).pack(side="left", padx=(0, 10))
+            etiket(kart, "🎬", bg=C_CARD_ALT, fg=C_PRIMARY_HOVER, font=("Segoe UI", 13)).pack(side="left", padx=(0, 10))
             ad = Path(yol).name
             gorunen_ad = self._kisalt_video_adi(ad, max_karakter=42)
-            lbl_ad = tk.Label(
-                kart,
-                text=gorunen_ad,
-                bg=C_CARD_ALT,
-                fg=C_TEXT,
-                font=("Segoe UI", 10, "bold"),
-                anchor="w",
-            )
+            lbl_ad = etiket(kart, gorunen_ad, bg=C_CARD_ALT, fg=C_TEXT, font=("Segoe UI", 10, "bold"), anchor="w")
             lbl_ad.pack(side="left", fill="x", expand=True)
-            if gorunen_ad != ad:
-                self._ad_hover_bagla(lbl_ad, ad)
-        arti_kutu = tk.Frame(
-            self.kaynak_liste_kapsayici,
-            bg="#061220",
-            bd=1,
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground="#253a52",
-            padx=14,
-            pady=9,
-            cursor="hand2",
-        )
+            if gorunen_ad != ad: self._ad_hover_bagla(lbl_ad, ad)
+        arti_kutu = kart_olustur(self.kaynak_liste_kapsayici, bg="#061220", bd=1, border="#253a52", padx=14, pady=9, cursor="hand2")
         arti_kutu.pack(fill="x", pady=(6, 4))
-        lbl_plus = tk.Label(
-            arti_kutu,
-            text="+ Başka Video Ekle...",
-            bg="#061220",
-            fg=C_PRIMARY_HOVER,
-            font=("Segoe UI", 9, "bold"),
-            cursor="hand2",
-        )
+        lbl_plus = etiket(arti_kutu, "+ Başka Video Ekle...", bg="#061220", fg=C_PRIMARY_HOVER, font=("Segoe UI", 9, "bold"), cursor="hand2")
         lbl_plus.pack(side="left")
         def _on_plus_enter(_e):
             arti_kutu.config(bg="#0c1d30", highlightbackground=C_PRIMARY)
@@ -1134,73 +791,42 @@ class FrameCekPaneli:
         arti_kutu.bind("<Button-1>", lambda _e: self._video_sec())
         lbl_plus.bind("<Button-1>", lambda _e: self._video_sec())
     def _bos_kaynak_kutusu(self, parent, baslik, alt_bilgi, tiklama_fn):
-        kutu = tk.Frame(
-            parent,
-            bg="#06101c",
-            bd=1,
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground="#3b1422",
-            padx=20,
-            pady=36,
-            cursor="hand2",
-        )
+        kutu = kart_olustur(parent, bg="#06101c", bd=1, border="#3b1422", padx=20, pady=36, cursor="hand2")
         kutu.pack(fill="both", expand=True, pady=4)
         kutu.bind("<Button-1>", lambda _e: tiklama_fn())
         def _on_enter(_e):
             kutu.configure(bg="#0c1d30", highlightbackground=C_PRIMARY)
             l1.configure(bg="#0c1d30", fg="#ffffff")
-            if alt_bilgi:
-                l2.configure(bg="#0c1d30", fg=C_TEXT)
+            if alt_bilgi: l2.configure(bg="#0c1d30", fg=C_TEXT)
         def _on_leave(_e):
             kutu.configure(bg="#06101c", highlightbackground="#3b1422")
             l1.configure(bg="#06101c", fg=C_TEXT)
-            if alt_bilgi:
-                l2.configure(bg="#06101c", fg=C_TEXT_DIM)
+            if alt_bilgi: l2.configure(bg="#06101c", fg=C_TEXT_DIM)
         kutu.bind("<Enter>", _on_enter)
         kutu.bind("<Leave>", _on_leave)
-        l1 = tk.Label(
-            kutu,
-            text=baslik,
-            bg="#06101c",
-            fg=C_TEXT,
-            font=("Segoe UI", 12, "bold"),
-            cursor="hand2",
-        )
+        l1 = etiket(kutu, baslik, bg="#06101c", fg=C_TEXT, font=("Segoe UI", 12, "bold"), cursor="hand2")
         l1.pack(pady=(12, 0))
         l1.bind("<Button-1>", lambda _e: tiklama_fn())
         l1.bind("<Enter>", _on_enter)
         l1.bind("<Leave>", _on_leave)
         if alt_bilgi:
-            l2 = tk.Label(
-                kutu,
-                text=alt_bilgi,
-                bg="#06101c",
-                fg=C_TEXT_DIM,
-                font=("Segoe UI", 9),
-                cursor="hand2",
-            )
+            l2 = etiket(kutu, alt_bilgi, bg="#06101c", fg=C_TEXT_DIM, font=("Segoe UI", 9), cursor="hand2")
             l2.pack(pady=(6, 12))
             l2.bind("<Button-1>", lambda _e: tiklama_fn())
             l2.bind("<Enter>", _on_enter)
             l2.bind("<Leave>", _on_leave)
     def _video_ham_frame_sayisi_al(self, video_yolu):
         anahtar_ham = (video_yolu, "__raw__")
-        if anahtar_ham not in self._video_frame_onbellek:
-            return 500
+        if anahtar_ham not in self._video_frame_onbellek: return 500
         return self._video_frame_onbellek[anahtar_ham]
     def _video_frame_sayisi_al(self, video_yolu):
-        try:
-            aralik = max(1, int(self.frame_araligi.get() or "5"))
-        except ValueError:
-            aralik = 5
+        try: aralik = max(1, int(self.frame_araligi.get() or "5"))
+        except ValueError: aralik = 5
         anahtar = (video_yolu, aralik)
-        if anahtar in self._video_frame_onbellek:
-            return self._video_frame_onbellek[anahtar]
+        if anahtar in self._video_frame_onbellek: return self._video_frame_onbellek[anahtar]
         ham_toplam = self._video_ham_frame_sayisi_al(video_yolu)
         tahmin = max(1, ham_toplam // aralik)
-        if (video_yolu, "__raw__") in self._video_frame_onbellek:
-            self._video_frame_onbellek[anahtar] = tahmin
+        if (video_yolu, "__raw__") in self._video_frame_onbellek: self._video_frame_onbellek[anahtar] = tahmin
         return tahmin
     def _video_frame_sayilarini_arkaplanda_tara(self, yollar):
         """Ağır OpenCV VideoCapture işlemlerini ana GUI thread'ini dondurmadan arka planda çalıştırır."""
@@ -1209,20 +835,15 @@ class FrameCekPaneli:
             for y in list(yollar):
                 anahtar_ham = (y, "__raw__")
                 if anahtar_ham not in self._video_frame_onbellek:
-                    try:
-                        kare_sayisi = videonun_beklenen_frame_sayisi(y, 1)
-                    except Exception:
-                        kare_sayisi = 500
+                    try: kare_sayisi = videonun_beklenen_frame_sayisi(y, 1)
+                    except Exception: kare_sayisi = 500
                     self._video_frame_onbellek[anahtar_ham] = kare_sayisi
                     guncellendi = True
             if guncellendi:
                 def _ui_guncelle():
-                    if hasattr(self, "pencere") and self.pencere.winfo_exists():
-                        self._aralik_degisti()
-                try:
-                    self.pencere.after(0, _ui_guncelle)
-                except Exception:
-                    pass
+                    if hasattr(self, "pencere") and self.pencere.winfo_exists(): self._aralik_degisti()
+                try: self.pencere.after(0, _ui_guncelle)
+                except Exception: pass
         threading.Thread(target=_isci, daemon=True).start()
     @staticmethod
     def _kisa_frame_formatla(sayi: int) -> str:
@@ -1234,8 +855,7 @@ class FrameCekPaneli:
         yollar = filedialog.askopenfilenames(
             parent=self.pencere, title="Video Dosyaları Seçin", filetypes=VIDEO_TURLERI
         )
-        if yollar:
-            self._videolari_listeye_ekle(yollar)
+        if yollar: self._videolari_listeye_ekle(yollar)
     def _videolari_listeye_ekle(self, yollar):
         yeni_eklenenler = []
         for y in yollar:
@@ -1252,34 +872,28 @@ class FrameCekPaneli:
             self._video_frame_sayilarini_arkaplanda_tara(yeni_eklenenler)
     def _dosya_suruklendi(self, yollar):
         """Windows Gezgini'nden sürüklenip bırakılan video, görsel veya klasörleri işler."""
-        if not yollar:
-            return
+        if not yollar: return
         videolar = []
         gorseller = []
         for ham in yollar:
             p = Path(ham)
             if p.is_file():
                 ext = p.suffix.lower()
-                if ext in VIDEO_UZANTILARI:
-                    videolar.append(str(p))
-                elif ext in GORSEL_UZANTILARI:
-                    gorseller.append(str(p))
+                if ext in VIDEO_UZANTILARI: videolar.append(str(p))
+                elif ext in GORSEL_UZANTILARI: gorseller.append(str(p))
             elif p.is_dir():
                 for alt in sorted(p.rglob("*")):
                     if alt.is_file():
                         ext = alt.suffix.lower()
-                        if ext in VIDEO_UZANTILARI:
-                            videolar.append(str(alt))
-                        elif ext in GORSEL_UZANTILARI:
-                            gorseller.append(str(alt))
+                        if ext in VIDEO_UZANTILARI: videolar.append(str(alt))
+                        elif ext in GORSEL_UZANTILARI: gorseller.append(str(alt))
         if videolar:
             self._videolari_listeye_ekle(videolar)
             gunluk_yaz(self.parent, f"[BİLGİ] Sürükle-bırak ile {len(videolar)} video eklendi.")
         elif gorseller:
             self.video_yollari.clear()
             for g in gorseller:
-                if g not in self.hazir_yollari:
-                    self.hazir_yollari.append(g)
+                if g not in self.hazir_yollari: self.hazir_yollari.append(g)
             self.mod.set("hazir")
             self._mod_butonlarini_guncelle()
             self._kaynak_alanini_yenile()
@@ -1287,8 +901,7 @@ class FrameCekPaneli:
             gunluk_yaz(self.parent, f"[BİLGİ] Sürükle-bırak ile {len(gorseller)} görsel eklendi.")
     def _video_kirpildi(self, video_yolu):
         """Kırpma sonrası önbellekteki eski frame sayısını temizleyip yeniden tarar."""
-        for anahtar in [k for k in self._video_frame_onbellek if k[0] == video_yolu]:
-            self._video_frame_onbellek.pop(anahtar, None)
+        for anahtar in [k for k in self._video_frame_onbellek if k[0] == video_yolu]: self._video_frame_onbellek.pop(anahtar, None)
         self._video_frame_sayilarini_arkaplanda_tara([video_yolu])
     def _video_sil(self, yol):
         if yol in self.video_yollari:
@@ -1312,11 +925,9 @@ class FrameCekPaneli:
                         for yol in sorted(Path(klasor).rglob("*"))
                         if yol.suffix.lower() in GORSEL_UZANTILARI
                     ]
-                except Exception:
-                    bulunanlar = []
+                except Exception: bulunanlar = []
                 def _ui_bitti():
-                    if not (hasattr(self, "pencere") and self.pencere.winfo_exists()):
-                        return
+                    if not (hasattr(self, "pencere") and self.pencere.winfo_exists()): return
                     self.hazir_yollari = bulunanlar
                     if not self.hazir_yollari:
                         messagebox.showerror(
@@ -1325,10 +936,8 @@ class FrameCekPaneli:
                     self.video_yollari.clear()
                     self._kaynak_alanini_yenile()
                     self._canli_ozeti_guncelle()
-                try:
-                    self.pencere.after(0, _ui_bitti)
-                except Exception:
-                    pass
+                try: self.pencere.after(0, _ui_bitti)
+                except Exception: pass
             threading.Thread(target=_tara, daemon=True).start()
     def _kaynaklari_temizle(self):
         self.video_yollari.clear()
@@ -1344,8 +953,7 @@ class FrameCekPaneli:
         self.video_splitleri.clear()
         self._video_frame_onbellek.clear()
         self._kaynak_alanini_yenile()
-        if hasattr(self, "alt_ilerleme_cubugu"):
-            self.alt_ilerleme_cubugu["value"] = 0
+        if hasattr(self, "alt_ilerleme_cubugu"): self.alt_ilerleme_cubugu["value"] = 0
         if hasattr(self, "baslat_dugmesi"):
             self.baslat_dugmesi.configure(
                 state="normal",
@@ -1361,22 +969,8 @@ class FrameCekPaneli:
         icerik.pack(fill="x")
         hedef_hdr = tk.Frame(icerik, bg=C_CARD)
         hedef_hdr.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 4))
-        tk.Label(
-            hedef_hdr,
-            text="Kayıt Hedef Klasörü:",
-            bg=C_CARD,
-            fg=C_TEXT,
-            font=("Segoe UI", 9, "bold"),
-        ).pack(side="left")
-        zip_kapsayici = tk.Frame(
-            hedef_hdr,
-            bg="#061220",
-            highlightthickness=1,
-            highlightbackground="#253a52",
-            padx=10,
-            pady=4,
-            cursor="hand2",
-        )
+        etiket(hedef_hdr, "Kayıt Hedef Klasörü:", bg=C_CARD, fg=C_TEXT, font=("Segoe UI", 9, "bold")).pack(side="left")
+        zip_kapsayici = kart_olustur(hedef_hdr, bg="#061220", border="#253a52", padx=10, pady=4, cursor="hand2")
         zip_kapsayici.pack(side="left", padx=(16, 0))
         zip_canvas = tk.Canvas(
             zip_kapsayici,
@@ -1388,14 +982,7 @@ class FrameCekPaneli:
             cursor="hand2",
         )
         zip_canvas.pack(side="left", padx=(0, 8))
-        zip_lbl = tk.Label(
-            zip_kapsayici,
-            text="📦 ZIP",
-            bg="#061220",
-            fg=C_TEXT_MUTED,
-            font=("Segoe UI", 10, "bold"),
-            cursor="hand2",
-        )
+        zip_lbl = etiket(zip_kapsayici, "📦 ZIP", bg="#061220", fg=C_TEXT_MUTED, font=("Segoe UI", 10, "bold"), cursor="hand2")
         zip_lbl.pack(side="left")
         def _guncelle_zip_ui():
             zip_canvas.delete("all")
@@ -1413,25 +1000,12 @@ class FrameCekPaneli:
         def _toggle_zip(_e=None):
             self.zip_yap.set(not self.zip_yap.get())
             _guncelle_zip_ui()
-        for widget in (zip_kapsayici, zip_canvas, zip_lbl):
-            widget.bind("<Button-1>", _toggle_zip)
+        for widget in (zip_kapsayici, zip_canvas, zip_lbl): widget.bind("<Button-1>", _toggle_zip)
         _guncelle_zip_ui()
         klasor_kutu = tk.Frame(icerik, bg=C_CARD)
         klasor_kutu.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(0, 10))
         icerik.grid_columnconfigure(0, weight=1)
-        hedef_giris = tk.Entry(
-            klasor_kutu,
-            textvariable=self.hedef,
-            bg="#040b15",
-            fg=C_TEXT,
-            insertbackground="white",
-            relief="flat",
-            font=("Segoe UI", 9),
-            bd=1,
-            highlightthickness=1,
-            highlightbackground=C_BORDER,
-            highlightcolor=C_PRIMARY,
-        )
+        hedef_giris = stil_entry(klasor_kutu, textvariable=self.hedef, bg="#040b15", fg=C_TEXT, insertbackground="white", font=("Segoe UI", 9), bd=1, highlightbackground=C_BORDER, highlightcolor=C_PRIMARY)
         hedef_giris.pack(side="left", fill="x", expand=True, padx=(0, 8), ipady=5)
         self._dugme_olustur(
             klasor_kutu,
@@ -1446,24 +1020,9 @@ class FrameCekPaneli:
         param_kutu = tk.Frame(icerik, bg=C_CARD)
         param_kutu.grid(row=2, column=0, columnspan=2, sticky="ew")
         param_kutu.grid_columnconfigure((0, 1), weight=1)
-        p1 = tk.Frame(
-            param_kutu,
-            bg="#06101c",
-            bd=1,
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground=C_BORDER,
-            padx=10,
-            pady=8,
-        )
+        p1 = kart_olustur(param_kutu, bg="#06101c", bd=1, border=C_BORDER, padx=10, pady=8)
         p1.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
-        tk.Label(
-            p1,
-            text="Frame Çekim Sıklığı (Aralık):",
-            bg="#06101c",
-            fg=C_TEXT,
-            font=("Segoe UI", 9, "bold"),
-        ).pack(anchor="w", pady=(0, 6))
+        etiket(p1, "Frame Çekim Sıklığı (Aralık):", bg="#06101c", fg=C_TEXT, font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(0, 6))
         aralik_satir = tk.Frame(p1, bg="#06101c")
         aralik_satir.pack(fill="x", anchor="w")
         aralik_spin = tk.Spinbox(
@@ -1485,49 +1044,15 @@ class FrameCekPaneli:
             width=10,
         )
         aralik_spin.pack(side="left", ipady=4)
-        self.aralik_tahmin_lbl = tk.Label(
-            aralik_satir,
-            text="Video bekleniyor",
-            bg="#06101c",
-            fg=C_TEXT_DIM,
-            font=("Segoe UI", 9, "bold"),
-            padx=10,
-        )
+        self.aralik_tahmin_lbl = etiket(aralik_satir, "Video bekleniyor", bg="#06101c", fg=C_TEXT_DIM, font=("Segoe UI", 9, "bold"), padx=10)
         self.aralik_tahmin_lbl.pack(side="left", padx=(8, 0))
         self.frame_araligi.trace_add("write", lambda *_a: self._aralik_degisti())
-        p2 = tk.Frame(
-            param_kutu,
-            bg="#06101c",
-            bd=1,
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground=C_BORDER,
-            padx=10,
-            pady=8,
-        )
+        p2 = kart_olustur(param_kutu, bg="#06101c", bd=1, border=C_BORDER, padx=10, pady=8)
         p2.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
         p2_ust = tk.Frame(p2, bg="#06101c")
         p2_ust.pack(fill="x", pady=(0, 6))
-        tk.Label(
-            p2_ust,
-            text="Çıktı Çözünürlüğü:",
-            bg="#06101c",
-            fg=C_TEXT,
-            font=("Segoe UI", 9, "bold"),
-        ).pack(side="left")
-        self.boyut_ozet_lbl = tk.Label(
-            p2_ust,
-            text=self.boyut.get(),
-            bg=C_CYAN_BG,
-            fg=C_CYAN,
-            font=("Segoe UI", 8, "bold"),
-            padx=8,
-            pady=1,
-            bd=1,
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground=C_BORDER_ACTIVE,
-        )
+        etiket(p2_ust, "Çıktı Çözünürlüğü:", bg="#06101c", fg=C_TEXT, font=("Segoe UI", 9, "bold")).pack(side="left")
+        self.boyut_ozet_lbl = etiket(p2_ust, self.boyut.get(), bg=C_CYAN_BG, fg=C_CYAN, font=("Segoe UI", 8, "bold"), padx=8, pady=1, bd=1, relief="flat", highlightthickness=1, highlightbackground=C_BORDER_ACTIVE)
         self.boyut_ozet_lbl.pack(side="right")
         hap_satir = tk.Frame(p2, bg="#06101c")
         hap_satir.pack(fill="x", pady=(2, 0))
@@ -1556,42 +1081,10 @@ class FrameCekPaneli:
                 )
         self._boyut_sec_fn = _boyut_sec
         orj_aktif = (self.boyut.get() == "Orijinal Boyut")
-        btn_orijinal = tk.Button(
-            hap_satir,
-            text="Orijinal",
-            command=lambda: _boyut_sec("Orijinal Boyut"),
-            bg=C_PRIMARY if orj_aktif else "#040b15",
-            activebackground=C_PRIMARY_HOVER,
-            activeforeground="#ffffff",
-            fg="#ffffff" if orj_aktif else C_TEXT_DIM,
-            font=("Segoe UI", 8, "bold"),
-            relief="flat",
-            bd=1,
-            highlightthickness=1,
-            highlightbackground=C_PRIMARY_HOVER if orj_aktif else C_BORDER,
-            cursor="hand2",
-            padx=12,
-            pady=4,
-        )
+        btn_orijinal = duz_buton(hap_satir, "Orijinal", command=lambda: _boyut_sec("Orijinal Boyut"), bg=C_PRIMARY if orj_aktif else "#040b15", activebackground=C_PRIMARY_HOVER, activeforeground="#ffffff", fg="#ffffff" if orj_aktif else C_TEXT_DIM, font=("Segoe UI", 8, "bold"), bd=1, highlightthickness=1, highlightbackground=C_PRIMARY_HOVER if orj_aktif else C_BORDER, padx=12, pady=4)
         btn_orijinal.pack(side="left", padx=(0, 6))
         self._boyut_butonlari["Orijinal Boyut"] = btn_orijinal
-        btn_ozel = tk.Button(
-            hap_satir,
-            text="Özel",
-            command=self._ozel_cozunurluk_penceresi_ac,
-            bg="#040b15" if orj_aktif else C_PRIMARY,
-            activebackground=C_PRIMARY_HOVER,
-            activeforeground="#ffffff",
-            fg=C_TEXT_DIM if orj_aktif else "#ffffff",
-            font=("Segoe UI", 8, "bold"),
-            relief="flat",
-            bd=1,
-            highlightthickness=1,
-            highlightbackground=C_BORDER if orj_aktif else C_PRIMARY_HOVER,
-            cursor="hand2",
-            padx=14,
-            pady=4,
-        )
+        btn_ozel = duz_buton(hap_satir, "Özel", command=self._ozel_cozunurluk_penceresi_ac, bg="#040b15" if orj_aktif else C_PRIMARY, activebackground=C_PRIMARY_HOVER, activeforeground="#ffffff", fg=C_TEXT_DIM if orj_aktif else "#ffffff", font=("Segoe UI", 8, "bold"), bd=1, highlightthickness=1, highlightbackground=C_BORDER if orj_aktif else C_PRIMARY_HOVER, padx=14, pady=4)
         btn_ozel.pack(side="left", padx=(0, 4))
         self._boyut_butonlari["Ozel"] = btn_ozel
     def _aralik_degisti(self):
@@ -1603,17 +1096,14 @@ class FrameCekPaneli:
                 text=f"{toplam_video} video  ·  ~{toplam_tahmin:,} beklenen frame"
             )
             for v_yol, lbl in getattr(self, "_video_kare_rozetleri", {}).items():
-                if lbl.winfo_exists():
-                    lbl.configure(text=f"~{self._video_frame_sayisi_al(v_yol):,} frame")
+                if lbl.winfo_exists(): lbl.configure(text=f"~{self._video_frame_sayisi_al(v_yol):,} frame")
     def _ozel_cozunurluk_penceresi_ac(self):
         pop = tk.Toplevel(self.pencere)
         pop.title("Özel Çözünürlük")
         pop.configure(bg="#06101c")
         pop.resizable(False, False)
-        try:
-            pop.transient(self.pencere.winfo_toplevel())
-        except Exception:
-            pass
+        try: pop.transient(self.pencere.winfo_toplevel())
+        except Exception: pass
         pop_w, pop_h = 280, 120
         ozel_btn = self._boyut_butonlari.get("Ozel")
         if ozel_btn and ozel_btn.winfo_exists():
@@ -1624,84 +1114,31 @@ class FrameCekPaneli:
             x = max(10, bx + (bw // 2) - (pop_w // 2))
             y = max(10, by - pop_h - 10)
             pop.geometry(f"{pop_w}x{pop_h}+{x}+{y}")
-        else:
-            pop.geometry(f"{pop_w}x{pop_h}")
-        dis = tk.Frame(
-            pop,
-            bg="#06101c",
-            bd=1,
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground=C_PRIMARY_HOVER,
-            padx=14,
-            pady=12,
-        )
+        else: pop.geometry(f"{pop_w}x{pop_h}")
+        dis = kart_olustur(pop, bg="#06101c", bd=1, border=C_PRIMARY_HOVER, padx=14, pady=12)
         dis.pack(fill="both", expand=True)
         ust = tk.Frame(dis, bg="#06101c")
         ust.pack(fill="x", pady=(0, 10))
-        tk.Label(
-            ust,
-            text="Özel Çözünürlük Ayarla",
-            bg="#06101c",
-            fg=C_TEXT,
-            font=("Segoe UI", 9, "bold"),
-        ).pack(side="left")
+        etiket(ust, "Özel Çözünürlük Ayarla", bg="#06101c", fg=C_TEXT, font=("Segoe UI", 9, "bold")).pack(side="left")
         mevcut = self.boyut.get()
         if "x" in mevcut.lower():
             parcalar = mevcut.lower().split("x", 1)
             varsayilan_w, varsayilan_h = parcalar[0].strip(), parcalar[1].strip()
-        else:
-            varsayilan_w, varsayilan_h = getattr(self, "_son_ozel_cozunurluk", ("640", "640"))
+        else: varsayilan_w, varsayilan_h = getattr(self, "_son_ozel_cozunurluk", ("640", "640"))
         w_var = tk.StringVar(value=varsayilan_w)
         h_var = tk.StringVar(value=varsayilan_h)
         girdi_satir = tk.Frame(dis, bg="#06101c")
         girdi_satir.pack(fill="x")
-        ent_w = tk.Entry(
-            girdi_satir,
-            textvariable=w_var,
-            bg="#040b15",
-            fg=C_TEXT,
-            insertbackground="white",
-            font=("Segoe UI", 10, "bold"),
-            relief="flat",
-            bd=1,
-            highlightthickness=1,
-            highlightbackground=C_BORDER,
-            highlightcolor=C_PRIMARY_HOVER,
-            justify="center",
-            width=7,
-        )
+        ent_w = stil_entry(girdi_satir, textvariable=w_var, bg="#040b15", fg=C_TEXT, insertbackground="white", font=("Segoe UI", 10, "bold"), bd=1, highlightbackground=C_BORDER, highlightcolor=C_PRIMARY_HOVER, justify="center", width=7)
         ent_w.pack(side="left", ipady=4)
-        tk.Label(
-            girdi_satir,
-            text="×",
-            bg="#06101c",
-            fg=C_PRIMARY_HOVER,
-            font=("Segoe UI", 11, "bold"),
-            padx=8,
-        ).pack(side="left")
-        ent_h = tk.Entry(
-            girdi_satir,
-            textvariable=h_var,
-            bg="#040b15",
-            fg=C_TEXT,
-            insertbackground="white",
-            font=("Segoe UI", 10, "bold"),
-            relief="flat",
-            bd=1,
-            highlightthickness=1,
-            highlightbackground=C_BORDER,
-            highlightcolor=C_PRIMARY_HOVER,
-            justify="center",
-            width=7,
-        )
+        etiket(girdi_satir, "×", bg="#06101c", fg=C_PRIMARY_HOVER, font=("Segoe UI", 11, "bold"), padx=8).pack(side="left")
+        ent_h = stil_entry(girdi_satir, textvariable=h_var, bg="#040b15", fg=C_TEXT, insertbackground="white", font=("Segoe UI", 10, "bold"), bd=1, highlightbackground=C_BORDER, highlightcolor=C_PRIMARY_HOVER, justify="center", width=7)
         ent_h.pack(side="left", ipady=4)
         def _uygula(*_a):
             try:
                 w = int(w_var.get().strip())
                 h = int(h_var.get().strip())
-                if w < 16 or h < 16 or w > 16384 or h > 16384:
-                    raise ValueError
+                if w < 16 or h < 16 or w > 16384 or h > 16384: raise ValueError
             except ValueError:
                 messagebox.showerror(
                     "Geçersiz Çözünürlük",
@@ -1711,27 +1148,10 @@ class FrameCekPaneli:
                 return
             self._son_ozel_cozunurluk = (str(w), str(h))
             kod = f"{w}x{h}"
-            if hasattr(self, "_boyut_sec_fn"):
-                self._boyut_sec_fn(kod)
-            try:
-                pop.destroy()
-            except Exception:
-                pass
-        btn_uygula = tk.Button(
-            girdi_satir,
-            text="Uygula",
-            command=_uygula,
-            bg=C_PRIMARY,
-            activebackground=C_PRIMARY_HOVER,
-            fg="#ffffff",
-            activeforeground="#ffffff",
-            font=("Segoe UI", 9, "bold"),
-            relief="flat",
-            bd=0,
-            cursor="hand2",
-            padx=12,
-            pady=4,
-        )
+            if hasattr(self, "_boyut_sec_fn"): self._boyut_sec_fn(kod)
+            try: pop.destroy()
+            except Exception: pass
+        btn_uygula = duz_buton(girdi_satir, "Uygula", command=_uygula, bg=C_PRIMARY, activebackground=C_PRIMARY_HOVER, fg="#ffffff", activeforeground="#ffffff", font=("Segoe UI", 9, "bold"), padx=12, pady=4)
         btn_uygula.pack(side="right", padx=(8, 0))
         ent_w.bind("<Return>", _uygula)
         ent_h.bind("<Return>", _uygula)
@@ -1742,19 +1162,9 @@ class FrameCekPaneli:
         ent_w.select_range(0, "end")
     def _hedef_sec(self):
         yol = filedialog.askdirectory(parent=self.pencere, title="Kayıt Hedef Klasörünü Seçin")
-        if yol:
-            self.hedef.set(yol)
+        if yol: self.hedef.set(yol)
     def _kur_alt_eylem_cubugu(self):
-        cubuk = tk.Frame(
-            self.sag_panel,
-            bg=C_CARD_HEADER,
-            bd=1,
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground=C_BORDER,
-            padx=12,
-            pady=8,
-        )
+        cubuk = kart_olustur(self.sag_panel, bg=C_CARD_HEADER, bd=1, border=C_BORDER, padx=12, pady=8)
         cubuk.pack(side="bottom", fill="x", pady=(8, 0))
         self.alt_eylem_cubugu = cubuk
         sag_butonlar = tk.Frame(cubuk, bg=C_CARD_HEADER)
@@ -1775,21 +1185,8 @@ class FrameCekPaneli:
         self.baslat_dugmesi.pack(side="left")
         sol_info = tk.Frame(cubuk, bg=C_CARD_HEADER)
         sol_info.pack(side="left", fill="x", expand=True)
-        tk.Label(
-            sol_info,
-            text="GENEL DURUM VE TAHMİNİ DAĞILIM",
-            bg=C_CARD_HEADER,
-            fg="#ff4d6d",
-            font=("Segoe UI", 7, "bold"),
-        ).pack(anchor="w")
-        tk.Label(
-            sol_info,
-            textvariable=self.durum_ozet_metni,
-            bg=C_CARD_HEADER,
-            fg="#ffffff",
-            font=("Segoe UI", 8, "bold"),
-            anchor="w",
-        ).pack(anchor="w", fill="x", pady=(1, 2))
+        etiket(sol_info, "GENEL DURUM VE TAHMİNİ DAĞILIM", bg=C_CARD_HEADER, fg="#ff4d6d", font=("Segoe UI", 7, "bold")).pack(anchor="w")
+        etiket(sol_info, textvariable=self.durum_ozet_metni, bg=C_CARD_HEADER, fg="#ffffff", font=("Segoe UI", 8, "bold"), anchor="w").pack(anchor="w", fill="x", pady=(1, 2))
         self.alt_ilerleme_cubugu = ttk.Progressbar(
             sol_info,
             orient="horizontal",
@@ -1844,12 +1241,9 @@ class FrameCekPaneli:
                 for v in self.video_yollari
                 if self.video_splitleri.get(v, SPLIT_TRAIN) == SPLIT_TEST
             )
-        if "Varsayılan" in secili_kisiler:
-            kisi_bilgi = "Varsayılan Mod"
-        elif kisi_sayisi:
-            kisi_bilgi = f"{kisi_sayisi} Kişi Seçili"
-        else:
-            kisi_bilgi = "Kişi Seçilmedi!"
+        if "Varsayılan" in secili_kisiler: kisi_bilgi = "Varsayılan Mod"
+        elif kisi_sayisi: kisi_bilgi = f"{kisi_sayisi} Kişi Seçili"
+        else: kisi_bilgi = "Kişi Seçilmedi!"
         metin = (
             f"{kaynak_metni} · 👥 {kisi_bilgi} · "
             f"Train: ~{tr_sayi:,} | Val: ~{va_sayi:,} | Test: ~{te_sayi:,}"
@@ -1863,11 +1257,9 @@ class FrameCekPaneli:
                         fg="#f43f5e",
                     )
                 for k in self.kisiler:
-                    if k != "Varsayılan" and k in self.kisi_kartlari:
-                        self.kisi_kartlari[k]["pay"].configure(text="")
+                    if k != "Varsayılan" and k in self.kisi_kartlari: self.kisi_kartlari[k]["pay"].configure(text="")
             else:
-                if "Varsayılan" in self.kisi_kartlari:
-                    self.kisi_kartlari["Varsayılan"]["pay"].configure(text="")
+                if "Varsayılan" in self.kisi_kartlari: self.kisi_kartlari["Varsayılan"]["pay"].configure(text="")
                 kotalar = kisi_kotalari_hesapla(toplam_frame, secili_kisiler, self.kisiler)
                 for k in self.kisiler:
                     if k in self.kisi_kartlari:
@@ -1878,32 +1270,16 @@ class FrameCekPaneli:
                                 text=f"~{kisi_kare:,} kare (%{pay_pct:.0f})",
                                 fg=C_CYAN,
                             )
-                        else:
-                            self.kisi_kartlari[k]["pay"].configure(text="")
-        else:
-            self._kisi_paylarini_sifirla()
+                        else: self.kisi_kartlari[k]["pay"].configure(text="")
+        else: self._kisi_paylarini_sifirla()
         self._canli_dagilim_paneli_guncelle(secili_kisiler, toplam_frame, tr_sayi, va_sayi, te_sayi)
     def _kisi_paylarini_sifirla(self):
-        for k in self.kisi_kartlari:
-            self.kisi_kartlari[k]["pay"].configure(text="")
+        for k in self.kisi_kartlari: self.kisi_kartlari[k]["pay"].configure(text="")
     def _kart_iskeleti(self, parent, baslik_metni):
-        cerceve = tk.Frame(
-            parent,
-            bg=C_CARD,
-            bd=1,
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground=C_BORDER,
-        )
+        cerceve = kart_olustur(parent, bg=C_CARD, bd=1, border=C_BORDER)
         baslik_bari = tk.Frame(cerceve, bg=C_CARD_HEADER, padx=14, pady=8)
         baslik_bari.pack(fill="x")
-        tk.Label(
-            baslik_bari,
-            text=baslik_metni,
-            bg=C_CARD_HEADER,
-            fg=C_PRIMARY_HOVER,
-            font=("Segoe UI", 10, "bold"),
-        ).pack(side="left")
+        etiket(baslik_bari, baslik_metni, bg=C_CARD_HEADER, fg=C_PRIMARY_HOVER, font=("Segoe UI", 10, "bold")).pack(side="left")
         return cerceve
     def _dugme_olustur(
         self,
@@ -1919,60 +1295,37 @@ class FrameCekPaneli:
         padding=(10, 5),
     ):
         yazi_rengi = text_color or fg
-        btn = tk.Button(
-            parent,
-            text=text,
-            command=command,
-            bg=bg,
-            activebackground=hover,
-            fg=yazi_rengi,
-            activeforeground=yazi_rengi,
-            font=("Segoe UI", font_size, "bold" if bold else "normal"),
-            relief="flat",
-            bd=0,
-            cursor="hand2",
-            takefocus=False,
-            padx=padding[0],
-            pady=padding[1],
-        )
+        btn = duz_buton(parent, text, command=command, bg=bg, activebackground=hover, fg=yazi_rengi, activeforeground=yazi_rengi, font=("Segoe UI", font_size, "bold" if bold else "normal"), takefocus=False, padx=padding[0], pady=padding[1])
         btn.bind("<Enter>", lambda _e, b=btn, h=hover: b.configure(bg=h))
         btn.bind("<Leave>", lambda _e, b=btn, orig=bg: b.configure(bg=orig))
         return btn
     def _degerleri_dogrula(self, hedef_zorunlu=True):
         kaynaklar = self.hazir_yollari if self.mod.get() == "hazir" else self.video_yollari
-        if not kaynaklar:
-            raise ValueError("Lütfen en az bir video dosyası veya hazır frame klasörü seçin.")
-        if hedef_zorunlu and not self.hedef.get().strip():
-            raise ValueError("Lütfen çıktıların kaydedileceği hedef klasörü seçin.")
-        if not any(var.get() for var in self.kisi_vars.values()):
-            raise ValueError("Lütfen datasetin dağıtılacağı en az bir kişi seçin.")
+        if not kaynaklar: raise ValueError("Lütfen en az bir video dosyası veya hazır frame klasörü seçin.")
+        if hedef_zorunlu and not self.hedef.get().strip(): raise ValueError("Lütfen çıktıların kaydedileceği hedef klasörü seçin.")
+        if not any(var.get() for var in self.kisi_vars.values()): raise ValueError("Lütfen datasetin dağıtılacağı en az bir kişi seçin.")
         try:
             frame_araligi = int(self.frame_araligi.get())
-            if frame_araligi < 1:
-                raise ValueError
-        except ValueError:
-            raise ValueError("Frame sıklığı (aralığı) 1 veya daha büyük bir tam sayı olmalıdır.")
+            if frame_araligi < 1: raise ValueError
+        except ValueError: raise ValueError("Frame sıklığı (aralığı) 1 veya daha büyük bir tam sayı olmalıdır.")
         width = height = None
         if self.boyut.get() != "Orijinal Boyut":
             try:
                 width, height = (
                     int(parca) for parca in self.boyut.get().lower().split("x", 1)
                 )
-            except Exception:
-                width = height = None
+            except Exception: width = height = None
         return frame_araligi, width, height
     def _ayarlar(self, hedef_zorunlu=True):
         frame_araligi, width, height = self._degerleri_dogrula(hedef_zorunlu=hedef_zorunlu)
         secili = [k for k in self.kisi_sirasi if self.kisi_vars[k].get()]
         hedef_str = self.hedef.get().strip()
         varsayilan_mod_mu = ("Varsayılan" in secili) or (len(secili) == 0)
-        if not hedef_zorunlu:
-            cikti_yolu = Path(hedef_str) if hedef_str else Path("")
+        if not hedef_zorunlu: cikti_yolu = Path(hedef_str) if hedef_str else Path("")
         elif varsayilan_mod_mu:
             cikti_yolu = Path(hedef_str)
             cikti_yolu.mkdir(parents=True, exist_ok=True)
-        else:
-            cikti_yolu = benzersiz_cikti_yolu(hedef_str)
+        else: cikti_yolu = benzersiz_cikti_yolu(hedef_str)
         return FrameCekAyarlari(
             mod=self.mod.get(),
             cikti_yolu=cikti_yolu,
@@ -1989,8 +1342,7 @@ class FrameCekPaneli:
             zip_yap=self.zip_yap.get(),
         )
     def _baslat(self):
-        try:
-            ayarlar = self._ayarlar()
+        try: ayarlar = self._ayarlar()
         except (ValueError, tk.TclError) as hata:
             messagebox.showerror("Eksik veya Hatalı Bilgi", str(hata), parent=self.pencere)
             return
@@ -1998,25 +1350,20 @@ class FrameCekPaneli:
         self.durum_ozet_metni.set("⏳  İşlem başlatıldı, hazırlanıyor...")
         gunluk_yaz(self.parent, "[FRAME ÇEK] İşlem başlatıldı...")
         def _ilerleme_arayuz(islenen, toplam, mesaj):
-            if not self.pencere.winfo_exists():
-                return
+            if not self.pencere.winfo_exists(): return
             oran = int((islenen / max(1, toplam)) * 100)
             self.durum_ozet_metni.set(f"⏳  {mesaj} (%{oran})")
-            if hasattr(self, "alt_ilerleme_cubugu"):
-                self.alt_ilerleme_cubugu["value"] = oran
+            if hasattr(self, "alt_ilerleme_cubugu"): self.alt_ilerleme_cubugu["value"] = oran
         def _ilerleme_cb(islenen, toplam, mesaj):
-            try:
-                self.pencere.after(0, _ilerleme_arayuz, islenen, toplam, mesaj)
-            except Exception:
-                pass
+            try: self.pencere.after(0, _ilerleme_arayuz, islenen, toplam, mesaj)
+            except Exception: pass
         def _arkaplan():
             toplam_kayit = 0
             basarili_kaynak = 0
             hata_mesaji = None
             try:
                 sonuc = frame_cek_akisini_calistir(self.parent, ayarlar, ilerleme_cb=_ilerleme_cb)
-                if isinstance(sonuc, tuple):
-                    toplam_kayit, basarili_kaynak = sonuc
+                if isinstance(sonuc, tuple): toplam_kayit, basarili_kaynak = sonuc
                 else:
                     toplam_kayit = sonuc
                     basarili_kaynak = 1 if toplam_kayit > 0 else 0
@@ -2025,16 +1372,14 @@ class FrameCekPaneli:
                 gunluk_yaz(self.parent, f"[HATA] Frame çekme akışı çöktü: {e}")
             finally:
                 def _bitti():
-                    if not (hasattr(self, "pencere") and self.pencere.winfo_exists()):
-                        return
+                    if not (hasattr(self, "pencere") and self.pencere.winfo_exists()): return
                     if hasattr(self, "baslat_dugmesi"):
                         self.baslat_dugmesi.configure(
                             state="normal",
                             text="🚀 Başlat",
                         )
                     if hata_mesaji:
-                        if hasattr(self, "alt_ilerleme_cubugu"):
-                            self.alt_ilerleme_cubugu["value"] = 0
+                        if hasattr(self, "alt_ilerleme_cubugu"): self.alt_ilerleme_cubugu["value"] = 0
                         self.durum_ozet_metni.set(f"❌ Hata: {hata_mesaji}")
                         messagebox.showerror(
                             "İşlem Hatası",
@@ -2053,37 +1398,13 @@ class FrameCekPaneli:
                             f"Sayfa temizlendi ve yeni işlem için hazırlandı.",
                             parent=self.pencere,
                         )
-                try:
-                    self.pencere.after(0, _bitti)
+                try: self.pencere.after(0, _bitti)
                 except Exception:
                     try:
-                        if hasattr(self.parent, "after"):
-                            self.parent.after(0, _bitti)
-                    except Exception:
-                        pass
+                        if hasattr(self.parent, "after"): self.parent.after(0, _bitti)
+                    except Exception: pass
         threading.Thread(target=_arkaplan, daemon=True).start()
 def arayuzden_calistir(parent=None, secili_kisiler=None):
-    if parent is None:
-        return False
+    if parent is None: return False
     FrameCekPaneli(parent, secili_kisiler)
     return True
-def main(
-    parent=None,
-    video_path=None,
-    frame_araligi=5,
-    folder_manager=None,
-    width=None,
-    height=None,
-    bos_txt_olustur=True,
-    **kwargs,
-):
-    """Eski programatik çağrı imzasını korur."""
-    return frame_cek_islem(
-        parent,
-        video_path,
-        frame_araligi,
-        folder_manager,
-        width,
-        height,
-        bos_txt_olustur,
-    )

@@ -23,8 +23,7 @@ def natural_sort_key(deger):
     ]
 def dosya_listesi_al(klasor, uzantilar=RESIM_UZANTILARI):
     """Desteklenen dosya adlarını doğal sıralamayla döndürür. scandir kullanarak hızlı çalışır."""
-    if not os.path.isdir(klasor):
-        return []
+    if not os.path.isdir(klasor): return []
     uzantilar_set = {u.lower() for u in uzantilar}
     dosyalar = []
     try:
@@ -32,8 +31,7 @@ def dosya_listesi_al(klasor, uzantilar=RESIM_UZANTILARI):
             for entry in entries:
                 if entry.is_file():
                     ext = os.path.splitext(entry.name)[1].lower()
-                    if ext in uzantilar_set:
-                        dosyalar.append(entry.name)
+                    if ext in uzantilar_set: dosyalar.append(entry.name)
     except Exception:
         dosyalar = [
             ad for ad in os.listdir(klasor)

@@ -12,33 +12,24 @@ def arka_plan_ui_kuyrugunu_isle(max_islem=64):
     """Arka plan thread'lerinden kuyruğa atılan UI çağrılarını ana thread'de güvenle çalıştırır."""
     islenen = 0
     while islenen < max_islem:
-        try:
-            widget, ms, func, args = _ARKA_PLAN_UI_KUYRUGU.get_nowait()
-        except queue.Empty:
-            break
+        try: widget, ms, func, args = _ARKA_PLAN_UI_KUYRUGU.get_nowait()
+        except queue.Empty: break
         islenen += 1
         try:
-            if widget is None or not _ORIJINAL_TK_WINFO_EXISTS(widget):
-                continue
+            if widget is None or not _ORIJINAL_TK_WINFO_EXISTS(widget): continue
             gecikme = 0 if ms in (None, "idle") else int(ms)
-            if gecikme <= 0:
-                func(*args)
-            else:
-                _ORIJINAL_TK_AFTER(widget, gecikme, func, *args)
-        except Exception:
-            pass
+            if gecikme <= 0: func(*args)
+            else: _ORIJINAL_TK_AFTER(widget, gecikme, func, *args)
+        except Exception: pass
     return not _ARKA_PLAN_UI_KUYRUGU.empty()
 def _ana_thread_poller_baslat(widget):
     """Verilen widget'ın kök Tk penceresinde arka plan UI kuyruğu izleyicisini başlatır."""
-    if threading.current_thread() is not threading.main_thread():
-        return
+    if threading.current_thread() is not threading.main_thread(): return
     try:
         root = widget._root() if hasattr(widget, "_root") else widget.winfo_toplevel()
-        if root is None:
-            return
+        if root is None: return
         root_id = id(root)
-        if root_id in _POLLER_AKTIF_ROOTLAR:
-            return
+        if root_id in _POLLER_AKTIF_ROOTLAR: return
         _POLLER_AKTIF_ROOTLAR.add(root_id)
         def _tick():
             try:
@@ -47,39 +38,30 @@ def _ana_thread_poller_baslat(widget):
                     return
                 daha_var = arka_plan_ui_kuyrugunu_isle(max_islem=64)
                 _ORIJINAL_TK_AFTER(root, 10 if daha_var else 25, _tick)
-            except Exception:
-                _POLLER_AKTIF_ROOTLAR.discard(root_id)
+            except Exception: _POLLER_AKTIF_ROOTLAR.discard(root_id)
         _ORIJINAL_TK_AFTER(root, 20, _tick)
-    except Exception:
-        pass
+    except Exception: pass
 def _guvenli_tk_after(self, ms="idle", func=None, *args):
     """Arka plan thread'lerinden yapılan .after() çağrılarını Tcl C katmanına sokmadan kuyruğa alır."""
-    if threading.current_thread() is threading.main_thread():
-        return _ORIJINAL_TK_AFTER(self, ms, func, *args)
+    if threading.current_thread() is threading.main_thread(): return _ORIJINAL_TK_AFTER(self, ms, func, *args)
     if func is None:
-        try:
-            time.sleep(max(0.0, float(ms) / 1000.0))
-        except Exception:
-            pass
+        try: time.sleep(max(0.0, float(ms) / 1000.0))
+        except Exception: pass
         return None
     _ARKA_PLAN_UI_KUYRUGU.put_nowait((self, ms, func, args))
     return "bg_queued"
 def _guvenli_tk_winfo_exists(self):
     """Arka plan thread'lerinden yapılan .winfo_exists() çağrılarının Tcl C katmanını çökertmesini önler."""
     if threading.current_thread() is threading.main_thread():
-        try:
-            return bool(_ORIJINAL_TK_WINFO_EXISTS(self))
-        except Exception:
-            return False
+        try: return bool(_ORIJINAL_TK_WINFO_EXISTS(self))
+        except Exception: return False
     return (
         not getattr(self, "_closing_app", False)
         and not getattr(self, "_closing", False)
         and getattr(self, "_w", None) is not None
     )
-if getattr(tk.Misc.after, "__name__", "") != "_guvenli_tk_after":
-    tk.Misc.after = _guvenli_tk_after
-if getattr(tk.Misc.winfo_exists, "__name__", "") != "_guvenli_tk_winfo_exists":
-    tk.Misc.winfo_exists = _guvenli_tk_winfo_exists
+if getattr(tk.Misc.after, "__name__", "") != "_guvenli_tk_after": tk.Misc.after = _guvenli_tk_after
+if getattr(tk.Misc.winfo_exists, "__name__", "") != "_guvenli_tk_winfo_exists": tk.Misc.winfo_exists = _guvenli_tk_winfo_exists
 def _panel_host_bul(widget): return getattr(widget, "_panel_host", None) or getattr(widget, "panel_host", None)
 class _WindowMethods:
     """Toplevel için yazılmış ekranların kullandığı küçük pencere API'si."""
